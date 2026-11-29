@@ -68,12 +68,9 @@ export async function extrairTextoArquivo(
     progresso('Lendo PDF...');
     const pdfjs = await import('pdfjs-dist');
     pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
-    // isEvalSupported: false mitiga a falha do PDF.js < 6.2.108 que executa JavaScript
-    // embutido em PDF malicioso (fontes). Remover quando subir para pdfjs-dist 6.x.
-    const documento = await pdfjs.getDocument({
-      data: await arquivo.arrayBuffer(),
-      isEvalSupported: false
-    }).promise;
+    // Atenção: pdfjs-dist < 6.2.108 tem falha de execução de JavaScript com PDF malicioso
+    // (GHSA, npm audit). A 5.x não tem opção que desligue isso; a correção é subir para 6.x.
+    const documento = await pdfjs.getDocument({ data: await arquivo.arrayBuffer() }).promise;
     try {
       if (documento.numPages > LIMITE_PAGINAS)
         throw new Error('O PDF deve ter no máximo 10 páginas.');

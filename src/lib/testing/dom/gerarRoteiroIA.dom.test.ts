@@ -60,8 +60,8 @@ it('envia trechos e serviços escolhidos no formulário', async () => {
     digitar(cidades[4], 'Cusco');
     digitar(cidades[5], 'Águas Calientes');
 
-    digitar(document.querySelector<HTMLSelectElement>('#ia-regime')!, 'cafe');
-    digitar(document.querySelector<HTMLSelectElement>('#ia-traslados')!, 'so_chegada');
+    digitar(document.getElementById('ia-regime') as unknown as HTMLSelectElement, 'cafe');
+    digitar(document.getElementById('ia-traslados') as unknown as HTMLSelectElement, 'so_chegada');
     // Abrangência dos traslados: só em Cusco.
     [...document.querySelectorAll<HTMLButtonElement>('[aria-label="Onde: traslados"] button')]
       .find((b) => b.textContent?.trim() === 'Cusco')!
