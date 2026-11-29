@@ -41,7 +41,7 @@ function criarDependencias(): LembreteDeps {
   let remetente: Promise<{ apiKey?: string; from: string }> | null = null;
   const configEnvio = () =>
     (remetente ??= Promise.all([resolveResendApiKey(), resolveFromEmails()]).then(
-      ([apiKey, froms]) => ({ apiKey, from: froms.avisos || froms.default })
+      ([apiKey, froms]) => ({ apiKey, from: froms.avisos || froms.default || '' })
     ));
 
   return {
