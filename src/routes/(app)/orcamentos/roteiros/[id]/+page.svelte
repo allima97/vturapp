@@ -1742,19 +1742,13 @@
     // ── Moderno: Passagem Aérea — cards verticais com cores rot3
     let rot3FlightsHtml = '';
     if (transportesItems.length > 0) {
-      const groupsMap = new Map<string, typeof transportesItems>();
-      for (const t of transportesItems) {
-        const tipoVoo = String(t.tipo_voo || '').trim();
-        const tipoNorm = tipoVoo.toLowerCase();
-        const tipoLabel = tipoNorm.startsWith('internac')
-          ? 'Voos Internacionais'
-          : tipoNorm.startsWith('nacion') || tipoNorm.startsWith('domést') || tipoNorm.startsWith('domest')
-            ? 'Voos Nacionais'
-            : tipoVoo;
-        const gk = [tipoLabel, t.cia_aerea || ''].filter(Boolean).join(' • ') || 'Voos';
-        if (!groupsMap.has(gk)) groupsMap.set(gk, []);
-        groupsMap.get(gk)!.push(t);
-      }
+      // Um único grupo, na ordem de embarque: "Voos • LATAM • Airlink"
+      const cias = transportesItems
+        .map((t) => String(t.cia_aerea || '').trim())
+        .filter((cia, i, todas) => cia && todas.findIndex((c) => c.toLowerCase() === cia.toLowerCase()) === i);
+      const groupsMap = new Map<string, typeof transportesItems>([
+        [['Voos', ...cias].join(' • '), transportesItems]
+      ]);
       let inner = '';
       for (const [gk, grpItems] of groupsMap) {
         inner += `<div class="rot3-grupo-header">${escapePreviewHtml(gk)}</div>`;
