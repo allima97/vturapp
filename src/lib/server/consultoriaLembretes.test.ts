@@ -100,4 +100,36 @@ describe('lembretes de consultoria', () => {
     expect(html).not.toContain('<b>Zé</b>');
     expect(html).toContain('Olá, Ana!');
   });
+
+  it('push sai uma vez junto do e-mail e não se repete nas novas tentativas', async () => {
+    const enviarPush = vi.fn(async () => ({ enviados: 1 }));
+    const falha = vi.fn(async () => Promise.reject(new Error('Resend fora')));
+    const { d, registrados } = deps([row('a', 10, '15min')], { enviarPush, enviarEmail: falha });
+    await processarLembretesConsultoria(d);
+    expect(enviarPush).toHaveBeenCalledWith('u1', expect.objectContaining({ title: 'Consultoria com Cliente a', url: '/consultoria-online' }));
+    const envios = JSON.parse(registrados.a.lembrete_envios);
+    expect(envios.map((e: { canal: string }) => e.canal)).toEqual(['push', 'email']);
+
+    // próximo ciclo: e-mail tenta de novo, push não
+    const d2 = deps([row('a', 10, '15min', { lembrete_envios: registrados.a.lembrete_envios })], { enviarPush }).d;
+    await processarLembretesConsultoria(d2);
+    expect(enviarPush).toHaveBeenCalledTimes(1);
+  });
+
+  it('falha do push não impede o e-mail', async () => {
+    const enviarPush = vi.fn(async () => Promise.reject(new Error('sem chave')));
+    const { d } = deps([row('a', 10, '15min')], { enviarPush });
+    const r = await processarLembretesConsultoria(d);
+    expect(r.enviadas).toBe(1);
+    expect(d.enviarEmail).toHaveBeenCalledTimes(1);
+  });
+
+  it('sem e-mail mas com push entregue conta como enviada', async () => {
+    const { d } = deps([row('a', 10, '15min')], {
+      buscarUsuario: async () => ({ email: null, nome: null }),
+      enviarPush: async () => ({ enviados: 2 })
+    });
+    const r = await processarLembretesConsultoria(d);
+    expect(r).toMatchObject({ enviadas: 1, ignoradas: 0 });
+  });
 });

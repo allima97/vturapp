@@ -2,19 +2,20 @@
 
 Gerado por `node scripts/api-inventory.mjs` — **não editar à mão**. JSON completo em `docs/api-inventory.json`.
 
-- Endpoints: **274** (128 gravam no banco)
+- Endpoints: **277** (130 gravam no banco)
 - Domínios: 54
-- Migrados para Hono: **254** (marcados com <sub>hono</sub>)
+- Migrados para Hono: **256** (marcados com <sub>hono</sub>)
 
 ## Pontos de atenção (detectados automaticamente)
 
 Heurística por análise de texto — confirmar manualmente antes de agir.
 
-### Gravam no banco sem `requireAuthenticatedUser` (1)
+### Gravam no banco sem `requireAuthenticatedUser` (2)
 - `/api/auth/convite/activate` (POST)
+- `/api/auth/mfa/login` (POST)
 
-### Métodos de escrita sem `rejectCrossOriginRequest` (0)
-- nenhum
+### Métodos de escrita sem `rejectCrossOriginRequest` (1)
+- `/api/v1/cron/lembretes-consultoria` (POST)
 
 ### Gravam em tabelas de venda/conciliação sem invalidação explícita de cache (0)
 Desde a migration 20260924184114 o read model v4 é marcado dirty por trigger; ainda assim o cache em memória/KV depende da invalidação na aplicação.
@@ -81,7 +82,7 @@ Legenda: **Auth** = requireAuthenticatedUser · **Escopo** = resolveUserScope ·
 | `/arquivos/baixar` | GET | ✔ |  |  |  |  | — | — | — |
 | `/arquivos/publico/[bucket]/[...path]` | GET |  |  |  |  |  | — | — | — |
 
-### auth (13)
+### auth (14)
 
 | Rota | Métodos | Auth | Escopo | Perfis | CSRF | Body | Tabelas (operações) | RPC | Invalidação |
 |---|---|:-:|:-:|---|:-:|:-:|---|---|---|
@@ -90,6 +91,7 @@ Legenda: **Auth** = requireAuthenticatedUser · **Escopo** = resolveUserScope ·
 | `/auth/convite/activate` | POST |  |  |  | ✔ | ✔ | user_convites(R/U), users(UP) | — | — |
 | `/auth/login` <sub>turnstile</sub> | POST |  |  |  | ✔ | ✔ | — | — | — |
 | `/auth/mfa/fatores` | DELETE GET POST |  |  |  |  |  | — | — | — |
+| `/auth/mfa/login` | POST |  |  |  | ✔ | ✔ | mfa_fatores(R), user(R), verification(D/R) | — | — |
 | `/auth/mfa/nivel` | GET |  |  |  |  |  | — | — | — |
 | `/auth/mfa/verificar` | POST |  |  |  |  |  | — | — | — |
 | `/auth/passkeys` | DELETE GET | ✔ |  |  | ✔ | ✔ | — | — | — |
@@ -139,11 +141,11 @@ Legenda: **Auth** = requireAuthenticatedUser · **Escopo** = resolveUserScope ·
 | `/v1/clientes/avisos/history` <sub>hono</sub> | GET | ✔ | ✔ | Admin |  |  | cliente_avisos_historico(R) | — | — |
 | `/v1/clientes/avisos/send` <sub>hono</sub> | GET POST | ✔ | ✔ | Admin | ✔ | ✔ | cliente_avisos_historico(C/R), clientes(R) | — | — |
 | `/v1/clientes/avisos/templates` <sub>hono</sub> | GET | ✔ | ✔ | Admin |  |  | master_empresas(R), user_message_templates(R) | — | — |
-| `/v1/clientes/create` <sub>hono</sub> | POST | ✔ | ✔ | Admin | ✔ | ✔ | clientes(C) | — | invalidateClientReadModels |
+| `/v1/clientes/create` <sub>hono</sub> | POST | ✔ | ✔ | Admin Vendedor | ✔ | ✔ | clientes(C) | — | invalidateClientReadModels |
 | `/v1/clientes/delete` <sub>hono</sub> | DELETE |  |  |  | ✔ |  | — | — | — |
 | `/v1/clientes/historico` <sub>hono</sub> | GET | ✔ | ✔ |  |  |  | cidades(R), quote(R), vendas(R), vendas_recibos(R), viagem_passageiros(R), viagens(R) | — | — |
 | `/v1/clientes/list` <sub>hono</sub> | GET | ✔ | ✔ | Admin |  |  | clientes(R), quote(R), users(R), vendas(R) | — | — |
-| `/v1/clientes/resolve-import` <sub>hono</sub> | POST | ✔ | ✔ | Admin | ✔ | ✔ | clientes(C/R/U) | — | invalidateClientReadModels |
+| `/v1/clientes/resolve-import` <sub>hono</sub> | POST | ✔ | ✔ | Admin Vendedor | ✔ | ✔ | clientes(C/R/U) | — | invalidateClientReadModels |
 | `/v1/clientes/template-dispatches` <sub>hono</sub> | GET POST | ✔ | ✔ | Admin Gestor Master Vendedor | ✔ | ✔ | cliente_template_dispatches(C/R), clientes(R), vendas(R) | — | — |
 | `/v1/clientes/templates/send` <sub>hono</sub> | POST | ✔ | ✔ |  | ✔ | ✔ | master_empresas(R), user_message_template_themes(R), user_message_templates(R), users(R) | — | — |
 
@@ -174,8 +176,8 @@ Legenda: **Auth** = requireAuthenticatedUser · **Escopo** = resolveUserScope ·
 
 | Rota | Métodos | Auth | Escopo | Perfis | CSRF | Body | Tabelas (operações) | RPC | Invalidação |
 |---|---|:-:|:-:|---|:-:|:-:|---|---|---|
-| `/v1/consultorias` <sub>hono</sub> | GET PATCH POST | ✔ | ✔ | Admin Gestor Master | ✔ | ✔ | consultorias_online(C/R/U) | — | invalidateConsultoriaReadModels |
-| `/v1/consultorias/ics` <sub>hono</sub> | GET | ✔ |  |  |  |  | consultorias_online(R) | — | — |
+| `/v1/consultorias` <sub>hono</sub> | GET PATCH POST | ✔ | ✔ |  | ✔ | ✔ | consultorias_online(C/R/U) | — | invalidateConsultoriaReadModels |
+| `/v1/consultorias/ics` <sub>hono</sub> | GET | ✔ | ✔ |  |  |  | consultorias_online(R) | — | — |
 
 ### convites (2)
 
@@ -196,7 +198,7 @@ Legenda: **Auth** = requireAuthenticatedUser · **Escopo** = resolveUserScope ·
 | Rota | Métodos | Auth | Escopo | Perfis | CSRF | Body | Tabelas (operações) | RPC | Invalidação |
 |---|---|:-:|:-:|---|:-:|:-:|---|---|---|
 | `/v1/cron/alerta-comissao` <sub>hono cron-secret</sub> | GET POST |  |  |  |  | ✔ | — | — | — |
-| `/v1/cron/lembretes-consultoria` <sub>hono cron-secret</sub> | POST |  |  |  |  | ✔ | — | — | — |
+| `/v1/cron/lembretes-consultoria` <sub>hono cron-secret</sub> | POST |  |  |  |  | ✔ | consultorias_online(R), push_subscriptions(R/U), users(R) | — | — |
 
 ### dados (1)
 
@@ -328,10 +330,10 @@ Legenda: **Auth** = requireAuthenticatedUser · **Escopo** = resolveUserScope ·
 
 | Rota | Métodos | Auth | Escopo | Perfis | CSRF | Body | Tabelas (operações) | RPC | Invalidação |
 |---|---|:-:|:-:|---|:-:|:-:|---|---|---|
-| `/v1/orcamentos/[id]` <sub>hono</sub> | DELETE GET PATCH | ✔ | ✔ | Admin | ✔ | ✔ | clientes(R), quote(R/U), quote_item(C/R), quote_item_segment(R) | — | invalidateQuoteReadModels |
+| `/v1/orcamentos/[id]` <sub>hono</sub> | DELETE GET PATCH | ✔ | ✔ | Admin | ✔ | ✔ | clientes(R), legado_quote(U), legado_quote_item(D/C/U), quote(R/U), quote_item(R), quote_item_segment(R), quote_print_settings(R) | — | invalidateQuoteReadModels |
 | `/v1/orcamentos/[id]/resumo-venda` <sub>hono</sub> | GET | ✔ | ✔ | Admin Financeiro |  |  | clientes(R), quote(R) | — | — |
 | `/v1/orcamentos/cidades-busca` <sub>hono</sub> | GET | ✔ | ✔ | Admin Financeiro |  |  | — | — | — |
-| `/v1/orcamentos/cliente-create` <sub>hono</sub> | POST | ✔ | ✔ | Admin | ✔ | ✔ | clientes(C) | — | invalidateClientReadModels |
+| `/v1/orcamentos/cliente-create` <sub>hono</sub> | POST | ✔ | ✔ | Admin Vendedor | ✔ | ✔ | clientes(C) | — | invalidateClientReadModels |
 | `/v1/orcamentos/clientes` <sub>hono</sub> | GET | ✔ | ✔ | Admin |  |  | clientes(R) | — | — |
 | `/v1/orcamentos/create` <sub>hono</sub> | POST | ✔ | ✔ | Admin | ✔ | ✔ | clientes(R), quote(C), quote_item(C) | — | invalidateQuoteReadModels |
 | `/v1/orcamentos/delete` <sub>hono</sub> | POST | ✔ | ✔ | Admin | ✔ | ✔ | quote(R) | — | invalidateQuoteReadModels |
@@ -441,7 +443,7 @@ Legenda: **Auth** = requireAuthenticatedUser · **Escopo** = resolveUserScope ·
 | `/v1/relatorios/vendas-por-produto` <sub>hono</sub> | GET |  |  |  |  |  | — | — | — |
 | `/v1/relatorios/vendas` <sub>hono</sub> | GET | ✔ | ✔ | Admin Financeiro Gestor Master Vendedor |  |  | cidades(R), parametros_comissao(R), users(R), vendas(R), vendas_pagamentos(R), vendas_recibos_rateio(R) | — | — |
 
-### roteiros (11)
+### roteiros (13)
 
 | Rota | Métodos | Auth | Escopo | Perfis | CSRF | Body | Tabelas (operações) | RPC | Invalidação |
 |---|---|:-:|:-:|---|:-:|:-:|---|---|---|
@@ -449,7 +451,9 @@ Legenda: **Auth** = requireAuthenticatedUser · **Escopo** = resolveUserScope ·
 | `/v1/roteiros/[id]` <sub>hono</sub> | GET | ✔ | ✔ | Admin Gestor Master |  |  | roteiro_dia(R), roteiro_investimento(R), roteiro_passeio(R), roteiro_personalizado(R) | — | — |
 | `/v1/roteiros/cidades-busca` <sub>hono</sub> | GET | ✔ | ✔ |  |  |  | — | — | — |
 | `/v1/roteiros/delete` <sub>hono</sub> | DELETE | ✔ | ✔ | Admin Gestor Master | ✔ |  | roteiro_personalizado(D/R) | — | — |
-| `/v1/roteiros/dias-busca` <sub>hono</sub> | GET | ✔ | ✔ | Admin Gestor Master |  |  | roteiro_dia(R) | — | — |
+| `/v1/roteiros/dias-busca` <sub>hono</sub> | GET | ✔ | ✔ | Admin Gestor Master |  |  | legado_roteiro_dia(R), roteiro_dia(R) | — | — |
+| `/v1/roteiros/gerar-ia` <sub>hono</sub> | POST | ✔ | ✔ | Admin | ✔ | ✔ | — | — | — |
+| `/v1/roteiros/gerar-ia/permissao` <sub>hono</sub> | GET | ✔ | ✔ | Admin |  |  | — | — | — |
 | `/v1/roteiros/gerar-orcamento` <sub>hono</sub> | POST | ✔ | ✔ | Admin | ✔ | ✔ | clientes(R), quote(C), quote_item(C), roteiro_personalizado(R) | — | invalidateQuoteReadModels |
 | `/v1/roteiros/list` <sub>hono</sub> | GET | ✔ | ✔ | Admin Gestor Master |  |  | roteiro_personalizado(R) | — | — |
 | `/v1/roteiros/save` <sub>hono</sub> | POST | ✔ | ✔ | Admin Gestor Master | ✔ | ✔ | roteiro_dia(C/UP), roteiro_hotel(D/C), roteiro_investimento(D/C), roteiro_pagamento(C), roteiro_passeio(C), roteiro_personalizado(C/R/U), roteiro_transporte(C) | — | — |
@@ -552,14 +556,14 @@ Legenda: **Auth** = requireAuthenticatedUser · **Escopo** = resolveUserScope ·
 
 | Rota | Métodos | Auth | Escopo | Perfis | CSRF | Body | Tabelas (operações) | RPC | Invalidação |
 |---|---|:-:|:-:|---|:-:|:-:|---|---|---|
-| `/v1/voucher-assets` <sub>hono</sub> | DELETE GET PATCH POST | ✔ | ✔ | Admin Gestor Master | ✔ |  | voucher_assets(D/C/R/U) | — | — |
+| `/v1/voucher-assets` <sub>hono</sub> | DELETE GET PATCH POST | ✔ | ✔ | Admin Gestor Master | ✔ | ✔ | voucher_assets(D/C/R/U), voucher_visual_settings(C/R) | — | — |
 
 ### vouchers (4)
 
 | Rota | Métodos | Auth | Escopo | Perfis | CSRF | Body | Tabelas (operações) | RPC | Invalidação |
 |---|---|:-:|:-:|---|:-:|:-:|---|---|---|
-| `/v1/vouchers` <sub>hono</sub> | GET POST | ✔ | ✔ | Admin | ✔ | ✔ | viagens(R), voucher_dias(C), voucher_hoteis(C), vouchers(R) | — | — |
-| `/v1/vouchers/[id]` <sub>hono</sub> | DELETE GET PATCH | ✔ | ✔ | Admin | ✔ | ✔ | voucher_dias(D/C), voucher_hoteis(C), vouchers(D/R) | — | — |
+| `/v1/vouchers` <sub>hono</sub> | GET POST | ✔ | ✔ | Admin | ✔ | ✔ | viagens(R), voucher_dias(C), voucher_hoteis(C), vouchers(C/R) | — | — |
+| `/v1/vouchers/[id]` <sub>hono</sub> | DELETE GET PATCH | ✔ | ✔ | Admin | ✔ | ✔ | voucher_dias(D/C), voucher_hoteis(D/C), vouchers(R) | — | — |
 | `/v1/vouchers/create` <sub>hono</sub> | POST | ✔ | ✔ | Admin | ✔ | ✔ | vouchers(C) | — | — |
 | `/v1/vouchers/delete` <sub>hono</sub> | DELETE | ✔ | ✔ | Admin | ✔ |  | vouchers(D/R) | — | — |
 

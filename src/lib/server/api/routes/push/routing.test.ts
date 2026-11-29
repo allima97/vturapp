@@ -18,13 +18,15 @@ const spy = vi.hoisted(
 
 vi.mock('./subscribe', () => ({ handlePushSubscribePost: spy('handlePushSubscribePost') }));
 vi.mock('./unsubscribe', () => ({ handlePushUnsubscribePost: spy('handlePushUnsubscribePost') }));
+vi.mock('./chave', () => ({ handlePushChaveGet: spy('handlePushChaveGet') }));
 
 import { apiApp } from '../../app';
 import * as catchAll from '../../../../../routes/api/v1/[...path]/+server';
 
 const CASES: Array<[string, string, string, Record<string, string>]> = [
   ['POST', '/api/v1/push/subscribe', 'handlePushSubscribePost', {}],
-  ['POST', '/api/v1/push/unsubscribe', 'handlePushUnsubscribePost', {}]
+  ['POST', '/api/v1/push/unsubscribe', 'handlePushUnsubscribePost', {}],
+  ['GET', '/api/v1/push/chave', 'handlePushChaveGet', {}]
 ];
 
 const SEM_HANDLER: Array<[string, string]> = [

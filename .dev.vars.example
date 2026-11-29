@@ -17,4 +17,8 @@ PUBLIC_ENVIRONMENT=development
 PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA
 TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
 CRON_SECRET=segredo-do-cron
+# Notificações push (lembretes de consultoria). Gere com: node scripts/gerar-vapid.mjs
+VAPID_PUBLIC_KEY=
+VAPID_PRIVATE_KEY=
+VAPID_SUBJECT=mailto:suporte@seu-dominio.com
 WORKER_BASE_URL=http://localhost:8787

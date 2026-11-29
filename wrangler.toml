@@ -20,6 +20,9 @@ compatibility_flags = ["nodejs_compat"]
 #
 #   Cron (handler scheduled() nativo):
 #     wrangler secret put CRON_SECRET
+#     wrangler secret put VAPID_PUBLIC_KEY   # push: node scripts/gerar-vapid.mjs
+#     wrangler secret put VAPID_PRIVATE_KEY
+#     wrangler secret put VAPID_SUBJECT
 #     wrangler secret put WORKER_BASE_URL
 #
 # ─────────────────────────────────────────────────────────────────────────────

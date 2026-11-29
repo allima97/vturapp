@@ -1,6 +1,6 @@
 {
   "generatedBy": "scripts/api-inventory.mjs",
-  "count": 274,
+  "count": 277,
   "endpoints": [
     {
       "route": "/api/arquivos",
@@ -263,7 +263,7 @@
         "$lib/server/v1"
       ],
       "mutates": false,
-      "lines": 164
+      "lines": 170
     },
     {
       "route": "/api/auth/mfa/fatores",
@@ -293,6 +293,49 @@
       ],
       "mutates": false,
       "lines": 30
+    },
+    {
+      "route": "/api/auth/mfa/login",
+      "file": "src/routes/api/auth/mfa/login/+server.ts",
+      "hono": null,
+      "methods": [
+        "POST"
+      ],
+      "guards": {
+        "requireAuthenticatedUser": false,
+        "resolveUserScope": false,
+        "roles": [],
+        "rejectCrossOrigin": true,
+        "bodyLimit": true,
+        "cronSecret": false,
+        "turnstile": false,
+        "adminClient": false,
+        "debugOnly": false
+      },
+      "tables": {
+        "mfa_fatores": [
+          "select"
+        ],
+        "user": [
+          "select"
+        ],
+        "verification": [
+          "delete",
+          "select"
+        ]
+      },
+      "rpcs": [],
+      "invalidations": [],
+      "imports": [
+        "$lib/server/data",
+        "$lib/server/data/authApi",
+        "$lib/server/httpCache",
+        "$lib/server/persistentRateLimit",
+        "$lib/server/requestGuards",
+        "$lib/server/v1"
+      ],
+      "mutates": true,
+      "lines": 188
     },
     {
       "route": "/api/auth/mfa/nivel",
@@ -827,12 +870,13 @@
       "imports": [
         "$lib/server/admin",
         "$lib/server/api/sveltekit",
+        "$lib/server/credentialCipher",
         "$lib/server/httpCache",
         "$lib/server/requestGuards",
         "$lib/server/v1"
       ],
       "mutates": true,
-      "lines": 161
+      "lines": 166
     },
     {
       "route": "/api/v1/admin/email/test",
@@ -867,7 +911,7 @@
         "$lib/server/v1"
       ],
       "mutates": false,
-      "lines": 230
+      "lines": 232
     },
     {
       "route": "/api/v1/admin/empresas",
@@ -911,10 +955,11 @@
         "$lib/server/httpCache",
         "$lib/server/requestGuards",
         "$lib/server/v1",
-        "$lib/utils/array"
+        "$lib/utils/array",
+        "$lib/utils/validation"
       ],
       "mutates": true,
-      "lines": 298
+      "lines": 305
     },
     {
       "route": "/api/v1/admin/empresas/[id]",
@@ -957,10 +1002,11 @@
         "$lib/server/httpCache",
         "$lib/server/requestGuards",
         "$lib/server/v1",
-        "$lib/utils/array"
+        "$lib/utils/array",
+        "$lib/utils/validation"
       ],
       "mutates": true,
-      "lines": 212
+      "lines": 219
     },
     {
       "route": "/api/v1/admin/fix-recibos",
@@ -1209,11 +1255,12 @@
         "$lib/server/httpCache",
         "$lib/server/readModelCache",
         "$lib/server/requestGuards",
+        "$lib/server/roteiroIA/permissao",
         "$lib/server/v1",
         "$lib/utils/array"
       ],
       "mutates": false,
-      "lines": 209
+      "lines": 240
     },
     {
       "route": "/api/v1/admin/permissoes/[id]",
@@ -1247,10 +1294,11 @@
         "$lib/server/httpCache",
         "$lib/server/readModelCache",
         "$lib/server/requestGuards",
+        "$lib/server/roteiroIA/permissao",
         "$lib/server/v1"
       ],
       "mutates": false,
-      "lines": 154
+      "lines": 162
     },
     {
       "route": "/api/v1/admin/planos",
@@ -2196,10 +2244,11 @@
         "$lib/server/httpCache",
         "$lib/server/readModelCache",
         "$lib/server/requestGuards",
-        "$lib/server/v1"
+        "$lib/server/v1",
+        "$lib/utils/validation"
       ],
       "mutates": false,
-      "lines": 122
+      "lines": 132
     },
     {
       "route": "/api/v1/clientes/[id]/acompanhantes/[acompanhanteId]",
@@ -2236,10 +2285,11 @@
         "$lib/server/httpCache",
         "$lib/server/readModelCache",
         "$lib/server/requestGuards",
-        "$lib/server/v1"
+        "$lib/server/v1",
+        "$lib/utils/validation"
       ],
       "mutates": true,
-      "lines": 135
+      "lines": 142
     },
     {
       "route": "/api/v1/clientes/avisos/history",
@@ -2275,7 +2325,7 @@
         "$lib/server/v1"
       ],
       "mutates": false,
-      "lines": 57
+      "lines": 58
     },
     {
       "route": "/api/v1/clientes/avisos/send",
@@ -2321,7 +2371,7 @@
         "$lib/utils/html"
       ],
       "mutates": true,
-      "lines": 317
+      "lines": 319
     },
     {
       "route": "/api/v1/clientes/avisos/templates",
@@ -2374,7 +2424,8 @@
         "requireAuthenticatedUser": true,
         "resolveUserScope": true,
         "roles": [
-          "isAdmin"
+          "isAdmin",
+          "isVendedor"
         ],
         "rejectCrossOrigin": true,
         "bodyLimit": true,
@@ -2404,7 +2455,7 @@
         "$lib/utils/array"
       ],
       "mutates": true,
-      "lines": 149
+      "lines": 150
     },
     {
       "route": "/api/v1/clientes/delete",
@@ -2531,7 +2582,7 @@
         "$lib/utils/array"
       ],
       "mutates": false,
-      "lines": 860
+      "lines": 861
     },
     {
       "route": "/api/v1/clientes/resolve-import",
@@ -2544,7 +2595,8 @@
         "requireAuthenticatedUser": true,
         "resolveUserScope": true,
         "roles": [
-          "isAdmin"
+          "isAdmin",
+          "isVendedor"
         ],
         "rejectCrossOrigin": true,
         "bodyLimit": true,
@@ -2572,10 +2624,11 @@
         "$lib/server/readModelCache",
         "$lib/server/requestGuards",
         "$lib/server/v1",
-        "$lib/utils/array"
+        "$lib/utils/array",
+        "$lib/utils/validation"
       ],
       "mutates": true,
-      "lines": 221
+      "lines": 226
     },
     {
       "route": "/api/v1/clientes/template-dispatches",
@@ -3484,11 +3537,7 @@
       "guards": {
         "requireAuthenticatedUser": true,
         "resolveUserScope": true,
-        "roles": [
-          "isAdmin",
-          "isGestor",
-          "isMaster"
-        ],
+        "roles": [],
         "rejectCrossOrigin": true,
         "bodyLimit": true,
         "cronSecret": false,
@@ -3513,10 +3562,11 @@
         "$lib/server/httpCache",
         "$lib/server/readModelCache",
         "$lib/server/requestGuards",
-        "$lib/server/v1"
+        "$lib/server/v1",
+        "$lib/utils/array"
       ],
       "mutates": true,
-      "lines": 304
+      "lines": 322
     },
     {
       "route": "/api/v1/consultorias/ics",
@@ -3527,13 +3577,13 @@
       ],
       "guards": {
         "requireAuthenticatedUser": true,
-        "resolveUserScope": false,
+        "resolveUserScope": true,
         "roles": [],
         "rejectCrossOrigin": false,
         "bodyLimit": false,
         "cronSecret": false,
         "turnstile": false,
-        "adminClient": false,
+        "adminClient": true,
         "debugOnly": false
       },
       "tables": {
@@ -3547,10 +3597,11 @@
         "$lib/date",
         "$lib/server/api/sveltekit",
         "$lib/server/httpCache",
-        "$lib/server/v1"
+        "$lib/server/v1",
+        "$lib/utils/array"
       ],
       "mutates": false,
-      "lines": 127
+      "lines": 160
     },
     {
       "route": "/api/v1/convites/accept",
@@ -3780,19 +3831,35 @@
         "bodyLimit": true,
         "cronSecret": true,
         "turnstile": false,
-        "adminClient": false,
+        "adminClient": true,
         "debugOnly": false
       },
-      "tables": {},
+      "tables": {
+        "consultorias_online": [
+          "select"
+        ],
+        "push_subscriptions": [
+          "select",
+          "update"
+        ],
+        "users": [
+          "select"
+        ]
+      },
       "rpcs": [],
       "invalidations": [],
       "imports": [
         "$lib/server/api/sveltekit",
+        "$lib/server/consultoriaLembretes",
+        "$lib/server/email/client",
+        "$lib/server/emailSettings",
         "$lib/server/httpCache",
-        "$lib/server/requestGuards"
+        "$lib/server/requestGuards",
+        "$lib/server/v1",
+        "$lib/server/webPush"
       ],
-      "mutates": false,
-      "lines": 68
+      "mutates": true,
+      "lines": 153
     },
     {
       "route": "/api/v1/dashboard/aniversariantes",
@@ -5283,10 +5350,11 @@
         "$lib/server/readModelCache",
         "$lib/server/requestGuards",
         "$lib/server/v1",
-        "$lib/utils/array"
+        "$lib/utils/array",
+        "$lib/utils/validation"
       ],
       "mutates": true,
-      "lines": 254
+      "lines": 258
     },
     {
       "route": "/api/v1/fornecedores/create",
@@ -5324,10 +5392,11 @@
         "$lib/server/httpCache",
         "$lib/server/readModelCache",
         "$lib/server/requestGuards",
-        "$lib/server/v1"
+        "$lib/server/v1",
+        "$lib/utils/validation"
       ],
       "mutates": true,
-      "lines": 113
+      "lines": 117
     },
     {
       "route": "/api/v1/health",
@@ -5585,7 +5654,7 @@
         "$lib/server/v1"
       ],
       "mutates": true,
-      "lines": 169
+      "lines": 185
     },
     {
       "route": "/api/v1/opcionais/cidades",
@@ -5905,15 +5974,25 @@
         "clientes": [
           "select"
         ],
+        "legado_quote": [
+          "update"
+        ],
+        "legado_quote_item": [
+          "delete",
+          "insert",
+          "update"
+        ],
         "quote": [
           "select",
           "update"
         ],
         "quote_item": [
-          "insert",
           "select"
         ],
         "quote_item_segment": [
+          "select"
+        ],
+        "quote_print_settings": [
           "select"
         ]
       },
@@ -5922,16 +6001,22 @@
         "invalidateQuoteReadModels"
       ],
       "imports": [
+        "$lib/config/destinosGeograficos",
+        "$lib/quote/detalhesItem",
+        "$lib/quote/validade",
         "$lib/server/api/sveltekit",
+        "$lib/server/catalogoIngressos",
+        "$lib/server/data/query",
         "$lib/server/destinoOperacional",
         "$lib/server/httpCache",
+        "$lib/server/orcamentoPaises",
         "$lib/server/orcamentos",
         "$lib/server/readModelCache",
         "$lib/server/requestGuards",
         "$lib/server/v1"
       ],
       "mutates": true,
-      "lines": 354
+      "lines": 516
     },
     {
       "route": "/api/v1/orcamentos/[id]/resumo-venda",
@@ -6017,7 +6102,8 @@
         "requireAuthenticatedUser": true,
         "resolveUserScope": true,
         "roles": [
-          "isAdmin"
+          "isAdmin",
+          "isVendedor"
         ],
         "rejectCrossOrigin": true,
         "bodyLimit": true,
@@ -6044,7 +6130,7 @@
         "$lib/server/v1"
       ],
       "mutates": true,
-      "lines": 111
+      "lines": 115
     },
     {
       "route": "/api/v1/orcamentos/clientes",
@@ -6120,7 +6206,10 @@
         "invalidateQuoteReadModels"
       ],
       "imports": [
+        "$lib/quote/detalhesItem",
+        "$lib/quote/validade",
         "$lib/server/api/sveltekit",
+        "$lib/server/catalogoIngressos",
         "$lib/server/destinoOperacional",
         "$lib/server/httpCache",
         "$lib/server/readModelCache",
@@ -6128,7 +6217,7 @@
         "$lib/server/v1"
       ],
       "mutates": true,
-      "lines": 232
+      "lines": 298
     },
     {
       "route": "/api/v1/orcamentos/delete",
@@ -6278,6 +6367,7 @@
       "invalidations": [],
       "imports": [
         "$lib/date",
+        "$lib/quote/validade",
         "$lib/server/api/sveltekit",
         "$lib/server/httpCache",
         "$lib/server/orcamentos",
@@ -6286,7 +6376,7 @@
         "$lib/utils/array"
       ],
       "mutates": false,
-      "lines": 443
+      "lines": 446
     },
     {
       "route": "/api/v1/orcamentos/produtos",
@@ -6383,7 +6473,7 @@
         "$lib/utils/array"
       ],
       "mutates": true,
-      "lines": 388
+      "lines": 397
     },
     {
       "route": "/api/v1/orcamentos/status",
@@ -6764,10 +6854,11 @@
         "$lib/server/httpCache",
         "$lib/server/readModelCache",
         "$lib/server/requestGuards",
-        "$lib/server/v1"
+        "$lib/server/v1",
+        "$lib/utils/validation"
       ],
       "mutates": true,
-      "lines": 127
+      "lines": 135
     },
     {
       "route": "/api/v1/parametros/equipe",
@@ -7018,6 +7109,7 @@
       ],
       "imports": [
         "$lib/brand",
+        "$lib/quote/defaultFooter",
         "$lib/server/api/sveltekit",
         "$lib/server/auditLog",
         "$lib/server/httpCache",
@@ -7026,7 +7118,7 @@
         "$lib/server/v1"
       ],
       "mutates": false,
-      "lines": 186
+      "lines": 181
     },
     {
       "route": "/api/v1/parametros/regras-produto-pacote",
@@ -7786,10 +7878,11 @@
         "$lib/server/api/sveltekit",
         "$lib/server/httpCache",
         "$lib/server/requestGuards",
-        "$lib/server/v1"
+        "$lib/server/v1",
+        "$lib/server/webPush"
       ],
       "mutates": true,
-      "lines": 141
+      "lines": 142
     },
     {
       "route": "/api/v1/push/unsubscribe",
@@ -8450,7 +8543,7 @@
         "$lib/server/v1"
       ],
       "mutates": true,
-      "lines": 553
+      "lines": 558
     },
     {
       "route": "/api/v1/roteiros/[id]",
@@ -8499,7 +8592,7 @@
         "$lib/server/v1"
       ],
       "mutates": false,
-      "lines": 171
+      "lines": 173
     },
     {
       "route": "/api/v1/roteiros/cidades-busca",
@@ -8596,6 +8689,9 @@
         "debugOnly": false
       },
       "tables": {
+        "legado_roteiro_dia": [
+          "select"
+        ],
         "roteiro_dia": [
           "select"
         ]
@@ -8603,12 +8699,90 @@
       "rpcs": [],
       "invalidations": [],
       "imports": [
+        "$lib/destinoIdentidade",
         "$lib/server/api/sveltekit",
+        "$lib/server/destinoPersistencia",
         "$lib/server/httpCache",
         "$lib/server/v1"
       ],
       "mutates": false,
-      "lines": 117
+      "lines": 183
+    },
+    {
+      "route": "/api/v1/roteiros/gerar-ia",
+      "file": "src/routes/api/v1/roteiros/gerar-ia/+server.ts",
+      "hono": "src/lib/server/api/routes/roteiros/gerar-ia.ts",
+      "methods": [
+        "POST"
+      ],
+      "guards": {
+        "requireAuthenticatedUser": true,
+        "resolveUserScope": true,
+        "roles": [
+          "isAdmin"
+        ],
+        "rejectCrossOrigin": true,
+        "bodyLimit": true,
+        "cronSecret": false,
+        "turnstile": false,
+        "adminClient": true,
+        "debugOnly": false
+      },
+      "tables": {},
+      "rpcs": [],
+      "invalidations": [],
+      "imports": [
+        "$lib/config/destinosGeograficos",
+        "$lib/server/api/sveltekit",
+        "$lib/server/auditLog",
+        "$lib/server/destinosBusca",
+        "$lib/server/httpCache",
+        "$lib/server/persistentRateLimit",
+        "$lib/server/requestGuards",
+        "$lib/server/roteiroIA/claude",
+        "$lib/server/roteiroIA/esquema",
+        "$lib/server/roteiroIA/permissao",
+        "$lib/server/roteiroIA/posProcessar",
+        "$lib/server/roteiroIA/prompt",
+        "$lib/server/roteiroIA/provedores",
+        "$lib/server/roteiroIA/reaproveitamento",
+        "$lib/server/v1"
+      ],
+      "mutates": false,
+      "lines": 313
+    },
+    {
+      "route": "/api/v1/roteiros/gerar-ia/permissao",
+      "file": "src/routes/api/v1/roteiros/gerar-ia/permissao/+server.ts",
+      "hono": "src/lib/server/api/routes/roteiros/gerar-ia-permissao.ts",
+      "methods": [
+        "GET"
+      ],
+      "guards": {
+        "requireAuthenticatedUser": true,
+        "resolveUserScope": true,
+        "roles": [
+          "isAdmin"
+        ],
+        "rejectCrossOrigin": false,
+        "bodyLimit": false,
+        "cronSecret": false,
+        "turnstile": false,
+        "adminClient": true,
+        "debugOnly": false
+      },
+      "tables": {},
+      "rpcs": [],
+      "invalidations": [],
+      "imports": [
+        "$lib/server/api/sveltekit",
+        "$lib/server/httpCache",
+        "$lib/server/roteiroIA/permissao",
+        "$lib/server/roteiroIA/provedores",
+        "$lib/server/v1"
+      ],
+      "mutates": false,
+      "lines": 48
     },
     {
       "route": "/api/v1/roteiros/gerar-orcamento",
@@ -8657,7 +8831,7 @@
         "$lib/server/v1"
       ],
       "mutates": true,
-      "lines": 202
+      "lines": 203
     },
     {
       "route": "/api/v1/roteiros/list",
@@ -8755,13 +8929,14 @@
         "$lib/roteiroOpcionais",
         "$lib/roteiroProtocolo",
         "$lib/server/api/sveltekit",
+        "$lib/server/catalogoIngressos",
         "$lib/server/httpCache",
         "$lib/server/requestGuards",
         "$lib/server/roteiroRegistrosLegados",
         "$lib/server/v1"
       ],
       "mutates": true,
-      "lines": 959
+      "lines": 1019
     },
     {
       "route": "/api/v1/roteiros/sugestoes-busca",
@@ -8863,7 +9038,7 @@
         "$lib/server/v1"
       ],
       "mutates": true,
-      "lines": 103
+      "lines": 108
     },
     {
       "route": "/api/v1/subdivisoes",
@@ -9340,10 +9515,11 @@
         "$lib/server/auditLog",
         "$lib/server/httpCache",
         "$lib/server/requestGuards",
-        "$lib/server/v1"
+        "$lib/server/v1",
+        "$lib/utils/validation"
       ],
       "mutates": true,
-      "lines": 124
+      "lines": 132
     },
     {
       "route": "/api/v1/users/aniversariantes",
@@ -10853,7 +11029,7 @@
           "isMaster"
         ],
         "rejectCrossOrigin": true,
-        "bodyLimit": false,
+        "bodyLimit": true,
         "cronSecret": false,
         "turnstile": false,
         "adminClient": true,
@@ -10865,6 +11041,10 @@
           "insert",
           "select",
           "update"
+        ],
+        "voucher_visual_settings": [
+          "insert",
+          "select"
         ]
       },
       "rpcs": [],
@@ -10875,10 +11055,11 @@
         "$lib/server/requestGuards",
         "$lib/server/uploadValidation",
         "$lib/server/v1",
-        "$lib/utils/array"
+        "$lib/utils/array",
+        "$lib/vouchers/types"
       ],
       "mutates": true,
-      "lines": 500
+      "lines": 559
     },
     {
       "route": "/api/v1/vouchers",
@@ -10912,6 +11093,7 @@
           "insert"
         ],
         "vouchers": [
+          "insert",
           "select"
         ]
       },
@@ -10926,7 +11108,7 @@
         "$lib/utils/array"
       ],
       "mutates": true,
-      "lines": 277
+      "lines": 292
     },
     {
       "route": "/api/v1/vouchers/[id]",
@@ -10956,10 +11138,10 @@
           "insert"
         ],
         "voucher_hoteis": [
+          "delete",
           "insert"
         ],
         "vouchers": [
-          "delete",
           "select"
         ]
       },
@@ -10973,7 +11155,7 @@
         "$lib/server/v1"
       ],
       "mutates": true,
-      "lines": 266
+      "lines": 270
     },
     {
       "route": "/api/v1/vouchers/create",
@@ -11009,7 +11191,7 @@
         "$lib/server/v1"
       ],
       "mutates": true,
-      "lines": 81
+      "lines": 89
     },
     {
       "route": "/api/v1/vouchers/delete",
@@ -11046,7 +11228,7 @@
         "$lib/server/v1"
       ],
       "mutates": true,
-      "lines": 53
+      "lines": 64
     },
     {
       "route": "/api/v1/welcome-email",

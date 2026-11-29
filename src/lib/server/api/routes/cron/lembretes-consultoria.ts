@@ -8,6 +8,7 @@ import { env } from '$env/dynamic/private';
 import { getAdminClient, logServerError } from '$lib/server/v1';
 import { sendEmailWithRetry } from '$lib/server/email/client';
 import { resolveFromEmails, resolveResendApiKey } from '$lib/server/emailSettings';
+import { endpointPushPermitido, enviarPush, type VapidConfig } from '$lib/server/webPush';
 import {
   processarLembretesConsultoria,
   type ConsultoriaLembreteRow,
@@ -36,8 +37,16 @@ function readCronConsultoriaBody(value: unknown): CronConsultoriaBody {
   return typeof body.dryRun === 'boolean' ? { dryRun: body.dryRun } : {};
 }
 
+function vapidConfig(): VapidConfig | null {
+  const publicKey = String(env.VAPID_PUBLIC_KEY || '').trim();
+  const privateKey = String(env.VAPID_PRIVATE_KEY || '').trim();
+  if (!publicKey || !privateKey) return null;
+  return { publicKey, privateKey, subject: String(env.VAPID_SUBJECT || 'mailto:suporte@vtur.app').trim() };
+}
+
 function criarDependencias(): LembreteDeps {
   const client = getAdminClient();
+  const vapid = vapidConfig();
   let remetente: Promise<{ apiKey?: string; from: string }> | null = null;
   const configEnvio = () =>
     (remetente ??= Promise.all([resolveResendApiKey(), resolveFromEmails()]).then(
@@ -74,6 +83,34 @@ function criarDependencias(): LembreteDeps {
       if (!apiKey || !from) throw new Error('Resend não configurado.');
       await sendEmailWithRetry(apiKey, { from, to: msg.to, subject: msg.subject, html: msg.html, text: msg.text });
     },
+    // Push só existe com as chaves VAPID configuradas (node scripts/gerar-vapid.mjs).
+    ...(vapid
+      ? {
+          async enviarPush(userId: string, notificacao: Parameters<NonNullable<LembreteDeps['enviarPush']>>[1]) {
+            const { data, error } = await client
+              .from('push_subscriptions')
+              .select('endpoint, p256dh, auth')
+              .eq('user_id', userId)
+              .eq('active', true)
+              .limit(10);
+            if (error) throw error;
+            let enviados = 0;
+            for (const sub of (data || []) as { endpoint: string; p256dh: string; auth: string }[]) {
+              if (!endpointPushPermitido(sub.endpoint)) continue;
+              const r = await enviarPush(sub, notificacao, vapid, { ttlSegundos: 3600 });
+              if (r.ok) enviados += 1;
+              else if (r.expirada) {
+                // navegador cancelou a assinatura: desativa para não tentar de novo
+                await client
+                  .from('push_subscriptions')
+                  .update({ active: false, updated_at: new Date().toISOString() })
+                  .eq('endpoint', sub.endpoint);
+              }
+            }
+            return { enviados };
+          }
+        }
+      : {}),
     async registrar(id, campos) {
       const { error } = await client.from('consultorias_online').update(campos).eq('id', id);
       if (error) throw error;

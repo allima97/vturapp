@@ -25,6 +25,22 @@ type Fk = {
 };
 
 const tables: Record<string, TableMeta> = { ...meta.tables };
+// Assinaturas de notificação push (migration 0040). A tabela é nova, não vem do
+// catálogo legado gerado; por isso é registrada aqui, como as colunas extras abaixo.
+tables.push_subscriptions = {
+  primaryKey: ['id'],
+  columns: {
+    id: { kind: 'text', nullable: false },
+    user_id: { kind: 'text', nullable: false },
+    endpoint: { kind: 'text', nullable: false },
+    p256dh: { kind: 'text', nullable: false },
+    auth: { kind: 'text', nullable: false },
+    user_agent: { kind: 'text', nullable: true },
+    active: { kind: 'boolean', nullable: false },
+    created_at: { kind: 'text', nullable: false },
+    updated_at: { kind: 'text', nullable: false }
+  }
+} as TableMeta;
 for (const name of ['roteiro_dia', 'roteiro_hotel', 'roteiro_passeio']) {
   tables[name] = {
     ...tables[name],

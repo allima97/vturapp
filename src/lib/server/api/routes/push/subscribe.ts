@@ -5,6 +5,7 @@ import { json } from '@sveltejs/kit';
 import { logServerError, requireAuthenticatedUser } from '$lib/server/v1';
 import { NO_STORE_HEADERS } from '$lib/server/httpCache';
 import { readJsonBodyLimited, rejectCrossOriginRequest } from '$lib/server/requestGuards';
+import { endpointPushPermitido } from '$lib/server/webPush';
 
 const MAX_ENDPOINT_LENGTH = 2048;
 const MAX_KEY_LENGTH = 512;
@@ -95,7 +96,7 @@ export const handlePushSubscribePost = async (event: RequestEvent) => {
     }
     try {
       const parsedEndpoint = new URL(endpoint);
-      if (parsedEndpoint.protocol !== 'https:') {
+      if (parsedEndpoint.protocol !== 'https:' || !endpointPushPermitido(endpoint)) {
         return json({ error: 'Endpoint inválido.' }, { status: 400, headers: NO_STORE_HEADERS });
       }
     } catch {

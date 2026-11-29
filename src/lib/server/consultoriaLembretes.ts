@@ -1,4 +1,4 @@
-// Lembretes de consultoria por e-mail.
+// Lembretes de consultoria por e-mail e notificação push.
 //
 // O campo "Lembrete" (15 min, 30 min, 1 h, 2 h ou 1 dia antes) já era salvo, mas nada
 // enviava. Este módulo é chamado pelo cron de 5 em 5 minutos (via
@@ -8,6 +8,8 @@
 //   2. envia e-mail ao consultor que criou a consultoria quando
 //      (horário − antecedência) já chegou;
 //   3. marca lembrete_enviado_em e registra a tentativa em lembrete_envios.
+// A notificação push (quando o consultor ativou no Perfil) sai uma única vez, junto
+// da primeira tentativa de e-mail; é complementar e nunca bloqueia o e-mail.
 // Consultoria cujo horário já passou não recebe lembrete. Falha de envio é registrada
 // e tentada de novo no próximo ciclo, até MAX_TENTATIVAS.
 
@@ -34,7 +36,9 @@ export type ConsultoriaLembreteRow = {
   lembrete_envios: string | null;
 };
 
-export type Envio = { canal: 'email'; em: string; ok: boolean; erro?: string };
+export type Envio = { canal: 'email' | 'push'; em: string; ok: boolean; erro?: string };
+
+export type NotificacaoPush = { title: string; body: string; url: string; tag: string };
 
 export type LembreteDeps = {
   agora: Date;
@@ -42,6 +46,8 @@ export type LembreteDeps = {
   buscarPendentes(de: string, ate: string, limite: number): Promise<ConsultoriaLembreteRow[]>;
   buscarUsuario(id: string): Promise<{ email: string | null; nome: string | null } | null>;
   enviarEmail(msg: { to: string; subject: string; html: string; text: string }): Promise<void>;
+  /** Opcional: envia push a todos os navegadores ativos do usuário; devolve quantos receberam. */
+  enviarPush?(userId: string, notificacao: NotificacaoPush): Promise<{ enviados: number }>;
   registrar(
     id: string,
     campos: { lembrete_enviado_em: string | null; lembrete_envios: string }
@@ -124,6 +130,29 @@ export function montarEmailLembrete(row: ConsultoriaLembreteRow, nomeConsultor: 
   return { subject, html, text };
 }
 
+export function montarPushLembrete(row: ConsultoriaLembreteRow): NotificacaoPush {
+  const cliente = String(row.cliente_nome || 'Cliente').trim();
+  const destino = String(row.destino || '').trim();
+  return {
+    title: `Consultoria com ${cliente}`,
+    body: [formatarHorario(String(row.data_hora)), destino].filter(Boolean).join(' • '),
+    url: '/consultoria-online',
+    tag: `consultoria-${row.id}`
+  };
+}
+
+async function tentarPush(deps: LembreteDeps, row: ConsultoriaLembreteRow, envios: Envio[], emISO: string) {
+  if (!deps.enviarPush || !row.created_by || envios.some((e) => e.canal === 'push')) return false;
+  try {
+    const { enviados } = await deps.enviarPush(row.created_by, montarPushLembrete(row));
+    if (enviados > 0) envios.push({ canal: 'push', em: emISO, ok: true });
+    return enviados > 0;
+  } catch (err) {
+    envios.push({ canal: 'push', em: emISO, ok: false, erro: String((err as Error)?.message || err).slice(0, 200) });
+    return false;
+  }
+}
+
 export async function processarLembretesConsultoria(
   deps: LembreteDeps,
   opcoes: { dryRun?: boolean } = {}
@@ -147,12 +176,14 @@ export async function processarLembretesConsultoria(
     const emISO = new Date(agora).toISOString();
     const usuario = row.created_by ? await deps.buscarUsuario(row.created_by) : null;
     const email = String(usuario?.email || '').trim();
+    const pushOk = await tentarPush(deps, row, envios, emISO);
 
     if (!email) {
-      // sem destinatário: registra e não tenta de novo
+      // sem e-mail: registra e não tenta de novo (o push, se houver, já saiu)
       envios.push({ canal: 'email', em: emISO, ok: false, erro: 'consultor sem e-mail' });
       await deps.registrar(row.id, { lembrete_enviado_em: emISO, lembrete_envios: JSON.stringify(envios) });
-      resultado.ignoradas += 1;
+      if (pushOk) resultado.enviadas += 1;
+      else resultado.ignoradas += 1;
       continue;
     }
 

@@ -3,6 +3,7 @@
   import PageHeader from '$lib/components/ui/PageHeader.svelte';
   import Card from '$lib/components/ui/Card.svelte';
   import Button from '$lib/components/ui/Button.svelte';
+  import AtivarNotificacoes from '$lib/components/notificacoes/AtivarNotificacoes.svelte';
   import { FieldInput, FieldSelect, LoadingState } from '$lib/components/ui';
   import { toast } from '$lib/stores/ui';
   import { toUserMessage } from '$lib/utils/errors';
@@ -432,6 +433,12 @@
           Salvar
         </Button>
       </div>
+    </Card>
+  </div>
+
+  <div class="mt-6">
+    <Card title="Notificações" color="clientes">
+      <AtivarNotificacoes />
     </Card>
   </div>
 {/if}
