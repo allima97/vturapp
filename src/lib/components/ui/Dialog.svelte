@@ -105,6 +105,8 @@
   class={contentClass}
   classDialog={dialogClass}
   classBackdrop="vtur-dialog-backdrop"
+  classHeader="vtur-dialog__frame-header"
+  classFooter="vtur-dialog__frame-footer"
   on:close={(e) => {
     if (!open) emitClose(e);
   }}

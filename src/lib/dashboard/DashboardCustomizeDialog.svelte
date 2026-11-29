@@ -53,7 +53,7 @@
       <div class="space-y-2">
         {#each widgetOrder as id, index}
           <div
-            class="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-3 py-2.5"
+            class="vtur-actions-inline flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-3 py-2.5"
           >
             <label class="flex min-w-0 flex-1 items-center gap-3 text-sm text-slate-700">
               <Checkbox
@@ -63,7 +63,7 @@
               />
               <span class="truncate font-medium text-slate-900">{getWidgetTitle(id)}</span>
             </label>
-            <div class="flex shrink-0 items-center gap-2">
+            <div class="vtur-actions-inline flex shrink-0 items-center gap-2">
               <Button
                 variant="ghost"
                 size="xs"
@@ -90,7 +90,7 @@
       <div class="space-y-2">
         {#each kpiOrder as id, index}
           <div
-            class="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-3 py-2.5"
+            class="vtur-actions-inline flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-3 py-2.5"
           >
             <label class="flex min-w-0 flex-1 items-center gap-3 text-sm text-slate-700">
               <Checkbox
@@ -100,7 +100,7 @@
               />
               <span class="truncate font-medium text-slate-900">{getKpiTitle(id)}</span>
             </label>
-            <div class="flex shrink-0 items-center gap-2">
+            <div class="vtur-actions-inline flex shrink-0 items-center gap-2">
               <Button
                 variant="ghost"
                 size="xs"

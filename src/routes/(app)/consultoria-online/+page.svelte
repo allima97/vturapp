@@ -22,7 +22,7 @@
   import { safeOpenNewTab } from '$lib/security/url';
   import { createLoadGuard } from '$lib/utils/loadGuard';
   import CidadeDestinoAutocomplete from '$lib/components/CidadeDestinoAutocomplete.svelte';
-  import { Calendar, Download, Plus, RefreshCw, SlidersHorizontal, Video, X } from '$lib/icons';
+  import { Calendar, Download, Plus, RefreshCw, SlidersHorizontal, Video } from '$lib/icons';
 
   type Consultoria = {
     id: string;
@@ -368,6 +368,7 @@
   title={editingId ? 'Editar Consultoria' : 'Nova Consultoria'}
   size="lg"
   color="operacao"
+  showCancel={false}
   onCancel={closeModal}
 >
   <form on:submit|preventDefault={saveConsultoria} class="space-y-4">
@@ -438,9 +439,8 @@
       placeholder="Observações sobre a consultoria..."
     />
 
-    <div class="flex justify-end gap-2 border-t pt-3">
+    <div class="vtur-modal-footer border-t !px-0 !pb-0 pt-3">
       <Button type="button" variant="secondary" on:click={closeModal} disabled={saving}>
-        <X size={16} class="mr-1" />
         Cancelar
       </Button>
       <Button type="submit" variant="primary" color="operacao" loading={saving}>

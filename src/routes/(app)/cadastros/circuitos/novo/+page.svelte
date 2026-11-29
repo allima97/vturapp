@@ -282,10 +282,10 @@
     <div class="space-y-6">
       {#each roteiro as dia, index}
         <div class="rounded-lg border border-slate-200 bg-slate-50 p-4">
-          <div class="mb-4 flex items-center justify-between">
-            <div class="flex items-center gap-3">
+          <div class="vtur-actions-inline mb-4 flex items-center justify-between gap-2">
+            <div class="flex min-w-0 flex-1 items-center gap-3 [&>*:last-child]:min-w-0 [&>*:last-child]:flex-1">
               <span
-                class="bg-financeiro-700 flex h-10 w-10 items-center justify-center rounded-full font-bold text-white"
+                class="bg-financeiro-700 flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-bold text-white"
               >
                 D{dia.dia}
               </span>
@@ -309,7 +309,7 @@
             {/if}
           </div>
 
-          <div class="ml-13">
+          <div class="sm:ml-13">
             <FieldTextarea
               bind:value={dia.descricao}
               rows={2}
@@ -317,8 +317,8 @@
               class_name="w-full bg-white mb-3"
             />
 
-            <div class="flex items-center gap-4">
-              <span class="text-sm font-medium text-slate-700">Refeições incluídas:</span>
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <span class="w-full text-sm font-medium text-slate-700 sm:w-auto">Refeições incluídas:</span>
               {#each ['Café', 'Almoço', 'Jantar'] as refeicao}
                 <FieldCheckbox
                   label={refeicao}
