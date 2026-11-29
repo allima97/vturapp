@@ -201,7 +201,7 @@
       <FieldInput id="tipo-nome" label="Nome" bind:value={form.name} class_name="w-full" />
       <FieldInput
         id="tipo-descricao"
-        label="Descricao"
+        label="Descrição"
         bind:value={form.description}
         class_name="w-full"
       />
@@ -255,7 +255,7 @@
   {/each}
 
   {#if !isCreateMode}
-    <Card color="financeiro" title="Usuarios vinculados">
+    <Card color="financeiro" title="Usuários vinculados">
       <div class="space-y-3">
         {#each users as user}
           <div class="rounded-xl border border-slate-200 p-3">

@@ -168,7 +168,7 @@
   </Card>
 
   <DataTable
-    title="Usuarios por permissao"
+    title="Usuários por permissão"
     color="financeiro"
     {loading}
     {columns}

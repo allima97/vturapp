@@ -520,7 +520,7 @@
       <div class="flex flex-1 flex-wrap gap-4">
         <FieldSelect
           id="caixa-periodo"
-          label="Periodo"
+          label="Período"
           bind:value={periodo}
           options={periodoOptions}
           placeholder={null}
@@ -543,7 +543,7 @@
         {/if}
         <FieldInput
           id="caixa-data-inicio"
-          label="Data Inicio"
+          label="Data Início"
           type="date"
           bind:value={dataInicio}
           class_name="min-w-[180px]"
@@ -570,7 +570,7 @@
     <div class="space-y-4">
       <FieldSelect
         id="caixa-periodo-mobile"
-        label="Periodo"
+        label="Período"
         bind:value={periodo}
         options={periodoOptions}
         placeholder={null}
@@ -593,7 +593,7 @@
       {/if}
       <FieldInput
         id="caixa-data-inicio-mobile"
-        label="Data Inicio"
+        label="Data Início"
         type="date"
         bind:value={dataInicio}
         class_name="w-full"
@@ -794,9 +794,9 @@
 
     <FieldInput
       id="caixa-mov-descricao"
-      label="Descricao"
+      label="Descrição"
       bind:value={novaMovimentacao.descricao}
-      placeholder="Descricao da movimentacao"
+      placeholder="Descrição da movimentação"
       required={true}
       class_name="w-full"
     />
@@ -835,10 +835,10 @@
 
     <FieldTextarea
       id="caixa-mov-observacoes"
-      label="Observacoes"
+      label="Observações"
       bind:value={novaMovimentacao.observacoes}
       rows={2}
-      placeholder="Observacoes opcionais"
+      placeholder="Observações opcionais"
       class_name="w-full"
     />
   </div>

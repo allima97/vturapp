@@ -1286,14 +1286,14 @@
           />
           <FieldInput
             id="recibo-data-inicio"
-            label="Periodo inicial"
+            label="Período inicial"
             type="date"
             bind:value={reciboForm.data_inicio}
             disabled={!canEdit || !isEditingReciboDetails || savingRecibo}
           />
           <FieldInput
             id="recibo-data-fim"
-            label="Periodo final"
+            label="Período final"
             type="date"
             bind:value={reciboForm.data_fim}
             min={reciboForm.data_inicio || null}

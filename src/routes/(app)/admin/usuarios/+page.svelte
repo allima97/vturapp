@@ -201,7 +201,7 @@
 </svelte:head>
 
 <PageHeader
-  title="Usuarios"
+  title="Usuários"
   subtitle="Listagem administrativa consolidada com papel, empresa, escopo e status real."
   breadcrumbs={[{ label: 'Administracao', href: '/admin' }, { label: 'Usuarios' }]}
   actions={[
@@ -356,7 +356,7 @@
   </BottomSheet>
 
   <DataTable
-    title="Usuarios administrados"
+    title="Usuários administrados"
     color="financeiro"
     {loading}
     {columns}

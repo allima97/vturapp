@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Tipos e Svelte (svelte-check)
+        run: npm run check
+
+      - name: Testes (unit, dom e workers)
+        run: npm test
+
+      - name: Inventário da API em dia
+        run: npm run api:inventory:check
+
+      # Ainda não bloqueia: o projeto tem arquivos fora do padrão do Prettier.
+      # Quando `npm run format` for aplicado, remova o continue-on-error.
+      - name: Lint (informativo)
+        run: npm run lint
+        continue-on-error: true

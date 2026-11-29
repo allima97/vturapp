@@ -118,7 +118,7 @@
 
 <PageHeader
   title="E-mail"
-  subtitle="Configuracoes globais de envio para administracao, avisos, suporte e financeiro."
+  subtitle="Configurações globais de envio para administração, avisos, suporte e financeiro."
   breadcrumbs={[{ label: 'Administracao', href: '/admin' }, { label: 'E-mail' }]}
   actions={[{ label: 'Atualizar', onClick: loadPage, variant: 'secondary', icon: RefreshCw }]}
 />

@@ -103,6 +103,8 @@ declare global {
         RESEND_API_KEY: string;
         PUBLIC_APP_URL?: string;
         PUBLIC_ENVIRONMENT?: string;
+        /** Definido no wrangler.toml ([vars] / [env.*.vars]): "production" | "staging". */
+        PUBLIC_DEPLOY_ENV?: string;
         PUBLIC_TURNSTILE_SITE_KEY?: string;
         TURNSTILE_SECRET_KEY?: string;
         CRON_SECRET?: string;

@@ -444,7 +444,7 @@
 
 <PageHeader
   title="Vendas por Cliente"
-  subtitle="Analise de clientes e historico de compras"
+  subtitle="Analise de clientes e histórico de compras"
   color="financeiro"
   actions={[{ label: 'Voltar', href: '/relatorios', variant: 'secondary', icon: ArrowLeft }]}
   breadcrumbs={[{ label: 'Relatorios', href: '/relatorios' }, { label: 'Clientes' }]}

@@ -27,7 +27,9 @@ export async function apiHandlerV2(event: RequestEvent): Promise<Response> {
     BETTER_AUTH_SECRET: platformEnv?.BETTER_AUTH_SECRET ?? '',
     RESEND_API_KEY: platformEnv?.RESEND_API_KEY ?? '',
     PUBLIC_APP_URL: platformEnv?.PUBLIC_APP_URL,
-    PUBLIC_ENVIRONMENT: platformEnv?.PUBLIC_ENVIRONMENT,
+    // O deploy define PUBLIC_DEPLOY_ENV; sem esse fallback o productionGuard e o HSTS
+    // do v2 não reconheciam produção.
+    PUBLIC_ENVIRONMENT: platformEnv?.PUBLIC_ENVIRONMENT ?? platformEnv?.PUBLIC_DEPLOY_ENV,
 
     // ── NOTE: sem `event` (sem Dados em v2) ───────────────────────────
     event: null as unknown as RequestEvent // satisfaz o tipo ApiEnv; nunca usado em v2

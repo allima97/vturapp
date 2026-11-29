@@ -94,7 +94,7 @@
 
   const PRIORITY_OPTIONS: Array<{ value: TodoPrioridade; label: string }> = [
     { value: 'alta', label: 'Alta' },
-    { value: 'media', label: 'Media' },
+    { value: 'media', label: 'Média' },
     { value: 'baixa', label: 'Baixa' }
   ];
 
@@ -180,7 +180,7 @@
 
 
   function getPriorityLabel(value: TodoPrioridade) {
-    return PRIORITY_OPTIONS.find((item) => item.value === value)?.label || 'Media';
+    return PRIORITY_OPTIONS.find((item) => item.value === value)?.label || 'Média';
   }
 
   function getPriorityBadge(value: TodoPrioridade) {
@@ -602,7 +602,7 @@
       label="Busca"
       bind:value={searchQuery}
       icon={Search}
-      placeholder="Titulo, descricao, categoria ou prioridade"
+      placeholder="Título, descrição, categoria ou prioridade"
       class_name="w-full"
     />
 
@@ -682,7 +682,7 @@
         label="Busca"
         bind:value={searchQuery}
         icon={Search}
-        placeholder="Titulo, descricao, categoria ou prioridade"
+        placeholder="Título, descrição, categoria ou prioridade"
         class_name="w-full"
       />
     </div>
@@ -955,7 +955,7 @@
         <div class="md:col-span-2">
           <FieldInput
             id="task-title"
-            label="Titulo"
+            label="Título"
             bind:value={taskForm.titulo}
             placeholder="Descreva a tarefa"
             class_name="w-full"
@@ -965,10 +965,10 @@
         <div class="md:col-span-2">
           <FieldTextarea
             id="task-description"
-            label="Descricao"
+            label="Descrição"
             bind:value={taskForm.descricao}
             rows={4}
-            placeholder="Observacoes da tarefa"
+            placeholder="Observações da tarefa"
             class_name="w-full"
           />
         </div>

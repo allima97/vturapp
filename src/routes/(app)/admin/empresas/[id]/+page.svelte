@@ -295,7 +295,7 @@
       />
       <FieldInput
         id="empresa-endereco"
-        label="Endereco"
+        label="Endereço"
         bind:value={form.endereco}
         class_name="md:col-span-2 w-full"
       />
@@ -354,7 +354,7 @@
       />
       <FieldInput
         id="billing-proximo"
-        label="Proximo vencimento"
+        label="Próximo vencimento"
         type="date"
         bind:value={form.billing_proximo_vencimento}
         class_name="w-full"

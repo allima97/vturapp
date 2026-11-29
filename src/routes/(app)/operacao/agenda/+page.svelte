@@ -614,7 +614,7 @@
       <FieldInput
         bind:value={searchQuery}
         icon={Search}
-        placeholder="Buscar por assunto, data ou descricao"
+        placeholder="Buscar por assunto, data ou descrição"
         class_name="w-full"
       />
     </div>
@@ -639,7 +639,7 @@
       id="agenda-search-mobile"
       bind:value={searchQuery}
       icon={Search}
-      placeholder="Buscar por assunto, data ou descricao"
+      placeholder="Buscar por assunto, data ou descrição"
       class_name="w-full"
     />
   </div>
@@ -693,7 +693,7 @@
             id="agenda-title"
             label="Assunto"
             bind:value={eventForm.titulo}
-            placeholder="Titulo do compromisso"
+            placeholder="Título do compromisso"
             class_name="w-full"
           />
         </div>
@@ -701,7 +701,7 @@
         <div class="md:col-span-2">
           <FieldTextarea
             id="agenda-description"
-            label="Descricao"
+            label="Descrição"
             bind:value={eventForm.descricao}
             rows={4}
             placeholder="Detalhes do compromisso"
@@ -738,7 +738,7 @@
         {#if !eventForm.allDay}
           <FieldInput
             id="agenda-start-time"
-            label="Inicio"
+            label="Início"
             type="time"
             bind:value={eventForm.startTime}
             class_name="w-full"

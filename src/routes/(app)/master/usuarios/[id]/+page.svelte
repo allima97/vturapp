@@ -510,7 +510,7 @@
         />
       {/if}
       <FieldCheckbox
-        label="Usuario ativo"
+        label="Usuário ativo"
         helper="Controla acesso imediato ao sistema."
         bind:checked={userForm.active}
         color="financeiro"
@@ -624,7 +624,7 @@
         </div>
       </Card>
 
-      <Card color="financeiro" title="Acoes administrativas">
+      <Card color="financeiro" title="Ações administrativas">
         <div class="space-y-3">
           <Button
             variant="outline"

@@ -349,7 +349,7 @@
 {:else if cliente}
   <PageHeader
     title={cliente.nome}
-    subtitle="Visao consolidada de cadastro, historico comercial, orcamentos e relacionamento do cliente."
+    subtitle="Visao consolidada de cadastro, histórico comercial, orcamentos e relacionamento do cliente."
     breadcrumbs={[{ label: 'Clientes', href: '/clientes' }, { label: cliente.nome }]}
     actions={[
       {

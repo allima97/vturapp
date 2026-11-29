@@ -86,7 +86,15 @@ type RankingUserRow = {
 };
 
 export function isProductionRuntime() {
-  return [publicEnv.PUBLIC_ENVIRONMENT, privateEnv.VTUR_ENV, privateEnv.NODE_ENV].some(
+  // O wrangler.toml publica PUBLIC_DEPLOY_ENV ("production" | "staging"); PUBLIC_ENVIRONMENT
+  // não é definido no deploy. Sem o primeiro, produção não era reconhecida e os erros 500
+  // devolviam a mensagem interna ao navegador.
+  return [
+    publicEnv.PUBLIC_DEPLOY_ENV,
+    publicEnv.PUBLIC_ENVIRONMENT,
+    privateEnv.VTUR_ENV,
+    privateEnv.NODE_ENV
+  ].some(
     (value) =>
       String(value || '')
         .trim()

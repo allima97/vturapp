@@ -354,7 +354,7 @@
 
     <FieldInput
       id="follow-start"
-      label="Inicio"
+      label="Início"
       type="date"
       bind:value={inicio}
       class_name="w-full"
@@ -399,7 +399,7 @@
     />
     <FieldInput
       id="follow-start-mobile"
-      label="Inicio"
+      label="Início"
       type="date"
       bind:value={inicio}
       class_name="w-full"

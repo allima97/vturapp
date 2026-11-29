@@ -417,7 +417,7 @@
         </div>
       </Card>
 
-      <Card title="Endereco" color="clientes">
+      <Card title="Endereço" color="clientes">
         <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
           <FieldInput
             id="cep"
@@ -431,12 +431,12 @@
 
           <FieldInput
             id="endereco"
-            label="Endereco"
+            label="Endereço"
             bind:value={formData.endereco}
             class_name="lg:col-span-2"
           />
 
-          <FieldInput id="numero" label="Numero" bind:value={formData.numero} />
+          <FieldInput id="numero" label="Número" bind:value={formData.numero} />
 
           <FieldInput id="complemento" label="Complemento" bind:value={formData.complemento} />
 
@@ -458,7 +458,7 @@
           label="Notas"
           bind:value={formData.notas}
           rows={5}
-          placeholder="Informacoes adicionais sobre relacionamento, preferencias e historico comercial."
+          placeholder="Informações adicionais sobre relacionamento, preferências e histórico comercial."
         />
       </Card>
 

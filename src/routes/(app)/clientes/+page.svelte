@@ -376,7 +376,7 @@
 
 <PageHeader
   title="Clientes"
-  subtitle="Carteira de clientes com contato, historico comercial e relacionamento com vendas e orcamentos."
+  subtitle="Carteira de clientes com contato, histórico comercial e relacionamento com vendas e orcamentos."
   breadcrumbs={[{ label: 'Clientes' }]}
   actions={[
     {

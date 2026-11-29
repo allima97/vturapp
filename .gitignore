@@ -34,3 +34,7 @@ src/src/
 /geonames-sql
 .geonames-isolated-ledger
 __pycache__/
+
+# Saídas temporárias e de ferramentas (não versionar)
+/tmp/
+/Claude outputs/

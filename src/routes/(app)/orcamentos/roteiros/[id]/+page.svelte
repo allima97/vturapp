@@ -1,6 +1,6 @@
 <script lang="ts">
   import { VTUR_LOGO_URL } from '$lib/brand';
-  import { formatISODateBR, parseISODateParts } from '$lib/date';
+  import { diffDaysISODate, formatISODateBR, parseISODateParts } from '$lib/date';
   import { explicitarIdentidadeCidade, VERSAO_ROTEIRO_IDENTIDADE } from '$lib/roteiroProtocolo';
   import { revisaoRoteiroAtiva, roteiroGeograficoAtivo } from '$lib/config/destinosGeograficos';
   import { salvarRoteiroComConfirmacao } from '$lib/features/roteiros/salvarComConfirmacao';
@@ -1784,8 +1784,9 @@
           const aeDest = ((t.aeroporto_chegada || '').split(',')[0]).trim().toUpperCase();
           const horaSaida = (t.hora_saida || '').replace(/\s*\(\+\d+\)\s*$/, '').trim();
           const horaCheg = (t.hora_chegada || '').replace(/\s*\(\+\d+\)\s*$/, '').trim();
-          const msOff = new Date(t.data_fim || '').getTime() - new Date(t.data_voo || t.data_inicio || '').getTime();
-          const dOff = (!isNaN(msOff) && msOff > 43200000) ? Math.round(msOff / 86400000) : 0;
+          // Mesmo cálculo do modelo completo (sem depender de fuso/horário de verão).
+          const offDias = diffDaysISODate(t.data_voo || t.data_inicio, t.data_fim);
+          const dOff = offDias != null && offDias > 0 ? offDias : 0;
           const plusHtml = dOff > 0 ? ` +${dOff}` : '';
           const fromPart = [aeOrig, horaSaida].filter(Boolean).join('\u00a0');
           const toPart = [aeDest, horaCheg].filter(Boolean).join('\u00a0');
