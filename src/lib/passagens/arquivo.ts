@@ -69,7 +69,8 @@ export async function extrairTextoArquivo(
     const pdfjs = await import('pdfjs-dist');
     pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
     // pdfjs-dist 6.x: corrige a execução de JavaScript com PDF malicioso (< 6.2.108).
-    const documento = await pdfjs.getDocument({ data: await arquivo.arrayBuffer() }).promise;
+    const carregamento = pdfjs.getDocument({ data: await arquivo.arrayBuffer() });
+    const documento = await carregamento.promise;
     try {
       if (documento.numPages > LIMITE_PAGINAS)
         throw new Error('O PDF deve ter no máximo 10 páginas.');
@@ -109,7 +110,8 @@ export async function extrairTextoArquivo(
       }
       return paginas.join('\n');
     } finally {
-      await documento.destroy();
+      // No PDF.js 6 o encerramento (worker e memória) é feito pela tarefa de carregamento.
+      await carregamento.destroy();
     }
   } finally {
     if (ocr) await ocr.terminate();
