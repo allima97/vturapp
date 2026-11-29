@@ -1,5 +1,12 @@
 import { parseRoteiroOpcionais } from '$lib/roteiroOpcionais';
 import {
+  PASSEIOS_IA,
+  REGIMES_IA,
+  TRASLADOS_IA,
+  TRECHOS_IA,
+  type ServicoIA,
+  type TipoTrechoIA,
+  type TrechoIA,
   ROTEIRO_IA_MAX_DESTINOS,
   ROTEIRO_IA_MAX_DIAS,
   type DiaRoteiroIA,
@@ -79,6 +86,34 @@ function limparProibidos(s: string): { texto: string; removeu: boolean } {
   return { texto: limpo, removeu: limpo !== s };
 }
 
+/** Serviço opcional do formulário: tipo válido + cidades que estão entre os destinos. */
+function servico<T extends string>(
+  v: unknown,
+  validos: Record<T, string>,
+  destinos: string[]
+): ServicoIA<T> | null {
+  if (!v || typeof v !== 'object') return null;
+  const x = v as Record<string, unknown>;
+  if (typeof x.tipo !== 'string' || !(x.tipo in validos)) return null;
+  const chave = (c: string) => c.toLocaleLowerCase('pt-BR');
+  const permitidas = new Set(destinos.map(chave));
+  const cidades = (Array.isArray(x.cidades) ? x.cidades : [])
+    .map((c) => texto(c, 120))
+    .filter((c, i, arr) => c && permitidas.has(chave(c)) && arr.indexOf(c) === i);
+  return { tipo: x.tipo as T, cidades };
+}
+
+function trechos(v: unknown): TrechoIA[] {
+  return (Array.isArray(v) ? v.slice(0, 12) : [])
+    .map((t) => {
+      const x = (t && typeof t === 'object' ? t : {}) as Record<string, unknown>;
+      const tipo =
+        typeof x.tipo === 'string' && x.tipo in TRECHOS_IA ? (x.tipo as TipoTrechoIA) : null;
+      return tipo ? { tipo, de: texto(x.de, 120), para: texto(x.para, 120) } : null;
+    })
+    .filter((t): t is TrechoIA => Boolean(t && (t.de || t.para)));
+}
+
 /** Valida o pedido vindo da tela. Retorna o pedido limpo ou a mensagem de erro. */
 export function validarPedidoRoteiroIA(body: unknown): PedidoRoteiroIA | string {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return 'Pedido inválido.';
@@ -112,7 +147,22 @@ export function validarPedidoRoteiroIA(body: unknown): PedidoRoteiroIA | string 
     criancas,
     perfil: texto(b.perfil, 200),
     observacoes: texto(b.observacoes, 1500),
-    ...(b.nova_versao === true ? { nova_versao: true } : {})
+    ...(b.nova_versao === true ? { nova_versao: true } : {}),
+    ...opcoesDoPedido(b, destinos)
+  };
+}
+
+function opcoesDoPedido(b: Record<string, unknown>, destinos: string[]) {
+  const lista = trechos(b.trechos);
+  const regime = servico(b.regime, REGIMES_IA, destinos);
+  const traslados = servico(b.traslados, TRASLADOS_IA, destinos);
+  const passeios = servico(b.passeios, PASSEIOS_IA, destinos);
+  return {
+    ...(b.ordem_fixa === false ? { ordem_fixa: false } : {}),
+    ...(lista.length ? { trechos: lista } : {}),
+    ...(regime ? { regime } : {}),
+    ...(traslados ? { traslados } : {}),
+    ...(passeios ? { passeios } : {})
   };
 }
 

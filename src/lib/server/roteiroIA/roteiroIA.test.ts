@@ -11,8 +11,18 @@ import {
 } from './provedores';
 import { FERRAMENTA_ROTEIRO, type SaidaNormalizada } from './esquema';
 import { normalizarSaidaIA, posProcessarRoteiroIA, validarPedidoRoteiroIA } from './posProcessar';
-import { PROMPT_SISTEMA_ROTEIRO, montarMensagemPedido } from './prompt';
-import { chaveCacheRoteiro, classePerfil, extrairBlocosDias } from './reaproveitamento';
+import {
+  PROMPT_SISTEMA_ROTEIRO,
+  linhasOpcoes,
+  montarMensagemPedido,
+  pedidoComDestinosResolvidos
+} from './prompt';
+import {
+  chaveCacheRoteiro,
+  classePerfil,
+  extrairBlocosDias,
+  perfilDaCidade
+} from './reaproveitamento';
 import type { PedidoRoteiroIA } from '$lib/roteiroIA/tipos';
 
 const pedido: PedidoRoteiroIA = {
@@ -495,5 +505,63 @@ describe('biblioteca de dias por cidade', () => {
       ]
     );
     expect(m).toContain('d1 Roma, 2 dia(s) de passeio: Coliseu e Fórum. | Vaticano.');
+  });
+});
+
+describe('opções do formulário (trechos e serviços)', () => {
+  const completo = {
+    ...pedido,
+    ordem_fixa: false,
+    trechos: [
+      { tipo: 'aereo_ida', de: 'São Paulo', para: 'Roma' },
+      { tipo: 'trem', de: 'Roma', para: 'Barcelona' },
+      { tipo: 'invalido', de: 'X', para: 'Y' },
+      { tipo: 'carro', de: '', para: '' }
+    ],
+    regime: { tipo: 'meia_pensao', cidades: ['Roma', 'Atlantis'] },
+    traslados: { tipo: 'chegada_saida', cidades: [] },
+    passeios: { tipo: 'xyz', cidades: [] }
+  };
+
+  it('valida trechos e serviços e limita as cidades aos destinos', () => {
+    const p = validarPedidoRoteiroIA(completo) as PedidoRoteiroIA;
+    expect(p.ordem_fixa).toBe(false);
+    expect(p.trechos).toEqual([
+      { tipo: 'aereo_ida', de: 'São Paulo', para: 'Roma' },
+      { tipo: 'trem', de: 'Roma', para: 'Barcelona' }
+    ]);
+    expect(p.regime).toEqual({ tipo: 'meia_pensao', cidades: ['Roma'] });
+    expect(p.traslados).toEqual({ tipo: 'chegada_saida', cidades: [] });
+    expect(p).not.toHaveProperty('passeios');
+  });
+
+  it('descreve as opções para a IA, com os nomes resolvidos das cidades', () => {
+    const p = pedidoComDestinosResolvidos(validarPedidoRoteiroIA(completo) as PedidoRoteiroIA, [
+      'Roma (Itália)',
+      'Barcelona'
+    ]);
+    expect(linhasOpcoes(p).split('\n')).toEqual([
+      'Ordem dos destinos: pode ajustar',
+      'Trecho Aéreo ida: São Paulo → Roma',
+      'Trecho Trem: Roma → Barcelona',
+      'Regime: Meia pensão em Roma (Itália)',
+      'Traslados: chegada e saída em todas as cidades'
+    ]);
+    expect(linhasOpcoes(pedido)).toBe('Ordem dos destinos: manter');
+    expect(montarMensagemPedido(p, [])).toContain('OPÇÕES\nOrdem dos destinos: pode ajustar');
+  });
+
+  it('opções entram na chave do cache e no perfil dos blocos por cidade', async () => {
+    const destinos = [
+      { nome: 'Roma', id: null },
+      { nome: 'Barcelona', id: null }
+    ];
+    const chave = (p: PedidoRoteiroIA) =>
+      chaveCacheRoteiro({ pedido: p, destinos, referencias: [], modelo: 'm' });
+    const comRegime = { ...pedido, regime: { tipo: 'meia_pensao' as const, cidades: ['Roma'] } };
+    expect(await chave(comRegime)).not.toBe(await chave(pedido));
+    const perfil = perfilDaCidade(comRegime, 'casal');
+    expect(perfil('Roma')).toBe('casal|r:meia_pensao|p:-');
+    expect(perfil('Barcelona')).toBe('casal|r:cafe|p:-');
   });
 });

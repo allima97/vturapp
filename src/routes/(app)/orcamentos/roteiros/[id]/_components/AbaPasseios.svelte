@@ -22,6 +22,7 @@
     type CidadeCatalogo
   } from '$lib/catalogoOpcionaisBusca';
   import { chaveNomeOpcional } from '$lib/importarOpcionais';
+  import { consultarIngressosCidade, type IngressoSugerido } from '$lib/catalogoIngressosBusca';
   import { toUserMessage } from '$lib/utils/errors';
 
   let {
@@ -30,6 +31,8 @@
     excetoTipos,
     tituloCard = 'Passeios e Serviços',
     rotuloAdicionar = 'Adicionar passeio',
+    rotuloVazio = 'Nenhum passeio adicionado.',
+    fonteCatalogo = 'opcionais',
     handleImportPasseioText,
     passeioImportError,
     passeioImportMsg,
@@ -42,6 +45,12 @@
     excetoTipos?: string[];
     tituloCard?: string;
     rotuloAdicionar?: string;
+    rotuloVazio?: string;
+    /**
+     * De onde vêm as sugestões de nome por cidade: catálogo de opcionais
+     * (Cadastros) ou catálogo de ingressos (aprendido ao salvar).
+     */
+    fonteCatalogo?: 'opcionais' | 'ingressos';
     handleImportPasseioText: () => void;
     passeioImportError: string | null;
     passeioImportMsg: string | null;
@@ -53,6 +62,8 @@
   type CatalogoPasseios = {
     estado: 'carregando' | 'pronto' | 'erro';
     nomes: string[];
+    /** Só no catálogo de ingressos: dados para completar a categoria e o fornecedor. */
+    ingressos?: IngressoSugerido[];
     erro?: string;
   };
   let catalogosPasseios: Record<string, CatalogoPasseios> = $state({});
@@ -75,6 +86,15 @@
     if (existente && existente.estado !== 'erro') return;
     catalogosPasseios[chave] = { estado: 'carregando', nomes: [] };
     try {
+      if (fonteCatalogo === 'ingressos') {
+        const ingressos = await consultarIngressosCidade(cidade);
+        catalogosPasseios[chave] = {
+          estado: 'pronto',
+          nomes: ingressos.map((item) => item.nome),
+          ingressos
+        };
+        return;
+      }
       catalogosPasseios[chave] = {
         estado: 'pronto',
         nomes: await consultarCatalogo(cidade)
@@ -83,7 +103,12 @@
       catalogosPasseios[chave] = {
         estado: 'erro',
         nomes: [],
-        erro: toUserMessage(err, 'Erro ao carregar sugestões de passeios.')
+        erro: toUserMessage(
+          err,
+          fonteCatalogo === 'ingressos'
+            ? 'Erro ao carregar sugestões de ingressos.'
+            : 'Erro ao carregar sugestões de passeios.'
+        )
       };
     }
   }
@@ -269,6 +294,19 @@
     passeio[campo] = raw === '' ? null : Number(raw);
   }
 
+  /** Ingresso escolhido da lista: completa categoria e fornecedor ainda vazios. */
+  function completarIngressoSugerido(passeio: RotPasseio) {
+    if (fonteCatalogo !== 'ingressos') return;
+    const sugerido = catalogosPasseios[chaveCidadeCatalogo(passeio)]?.ingressos?.find(
+      (item) => chaveNomeOpcional(item.nome) === chaveNomeOpcional(passeio.passeio)
+    );
+    if (!sugerido) return;
+    const detalhes = detalhesDe(passeio);
+    if (!detalhes.categoria && sugerido.categoria) detalhes.categoria = sugerido.categoria;
+    if (!String(passeio.fornecedor ?? '').trim() && sugerido.fornecedor)
+      passeio.fornecedor = sugerido.fornecedor;
+  }
+
   function alterarDetalheTexto(passeio: RotPasseio, campo: DetalheTexto, event: Event) {
     const target = event.target as HTMLInputElement | HTMLSelectElement;
     detalhesDe(passeio)[campo] = target.value;
@@ -366,9 +404,14 @@
       <FieldDatalistInput
         label={ehTipoDetalhado(item.tipo) ? 'Descrição' : 'Passeio / Serviço'}
         bind:value={item.passeio}
-        placeholder={ehTipoDetalhado(item.tipo) ? 'Ex.: Roma / Milão' : 'Nome do passeio'}
+        placeholder={item.tipo === 'Ingresso'
+          ? 'Ex.: Walt Disney World Resort'
+          : ehTipoDetalhado(item.tipo)
+            ? 'Ex.: Roma / Milão'
+            : 'Nome do passeio'}
         class_name="w-full"
         options={catalogosPasseios[chaveCidadeCatalogo(item)]?.nomes ?? []}
+        on:change={() => completarIngressoSugerido(item)}
         helper={(() => {
           const catalogo = catalogosPasseios[chaveCidadeCatalogo(item)];
           if (catalogo?.estado === 'carregando') return 'Carregando sugestões da cidade...';
@@ -392,7 +435,7 @@
   {/snippet}
 
   {#if passeiosVisiveis.length === 0}
-    <p class="py-6 text-center text-sm text-slate-400">Nenhum passeio adicionado.</p>
+    <p class="py-6 text-center text-sm text-slate-400">{rotuloVazio}</p>
   {:else}
     <div class="space-y-3">
       {#each passeiosVisiveis as { passeio, index, posicao } (passeio)}

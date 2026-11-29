@@ -2048,4 +2048,29 @@ describe('modelos de saída do PDF', () => {
     expect(proposta).not.toContain('Detalhamento dos Serviços Cotados');
     expect(proposta).not.toContain('Hollywood Hotel Inn');
   });
+
+  it('separa os ingressos dos passeios no detalhamento do modelo Moderno', () => {
+    const servico = (item_type: string, title: string) => ({
+      item_type,
+      title,
+      city_name: 'Orlando',
+      start_date: '2027-07-11',
+      end_date: '2027-07-16',
+      total_amount: 100,
+      raw: { detalhes_orcamento: { adultos: 2 } }
+    });
+    const html = buildQuotePreviewHtmlSync({
+      ...base,
+      modeloInicial: 'moderno',
+      items: [servico('passeio', 'Kennedy Space Center'), servico('ingresso', 'Walt Disney World')]
+    });
+    const detalhamento = html.slice(html.indexOf('Detalhamento dos Serviços Cotados'));
+    const grupos = [...detalhamento.matchAll(/class="rot3-grupo-header">([^<]+)</g)].map(
+      (m) => m[1]
+    );
+    expect(grupos).toEqual(['Passeios', 'Ingressos']);
+    const inicioIngressos = detalhamento.indexOf('>Ingressos<');
+    expect(detalhamento.indexOf('Walt Disney World')).toBeGreaterThan(inicioIngressos);
+    expect(detalhamento.indexOf('Kennedy Space Center')).toBeLessThan(inicioIngressos);
+  });
 });

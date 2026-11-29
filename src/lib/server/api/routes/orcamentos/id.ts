@@ -15,6 +15,7 @@ import { DYNAMIC_READ_HEADERS, NO_STORE_HEADERS } from '$lib/server/httpCache';
 import { invalidateQuoteReadModels } from '$lib/server/readModelCache';
 import { isQuoteCreatorAllowed, resolveQuoteCreatorScope } from '$lib/server/orcamentos';
 import { complementarListaOperacional } from '$lib/server/destinoOperacional';
+import { aprenderIngressos, type IngressoParaAprender } from '$lib/server/catalogoIngressos';
 import { anexarPaisesAosItens } from '$lib/server/orcamentoPaises';
 import { modulosOperacionaisGeograficosAtivos } from '$lib/config/destinosGeograficos';
 import { prepareWrite } from '$lib/server/data/query';
@@ -258,6 +259,7 @@ export async function handleOrcamentosIdPatch(event: RequestEvent) {
       bodyResult.data && typeof bodyResult.data === 'object'
         ? (bodyResult.data as OrcamentoUpdateBody)
         : {};
+    let ingressosParaCatalogo: IngressoParaAprender[] = [];
     const updateData: OrcamentoUpdatePayload = { updated_at: new Date().toISOString() };
     if (body.valid_until !== undefined) {
       if (!validadeInformadaValida(body.valid_until))
@@ -349,6 +351,15 @@ export async function handleOrcamentosIdPatch(event: RequestEvent) {
       if (!db) throw new Error('Banco de dados indisponível.');
       const idsMantidos = new Set<string>();
       const statements: D1PreparedStatement[] = [];
+      ingressosParaCatalogo = preparados.itens
+        .filter((item) => String(item.item_type || '') === 'ingresso')
+        .map((item) => ({
+          cidade: item.city_name || null,
+          cidade_id: item.destino_geografico_id || null,
+          nome: item.title || null,
+          categoria: lerDetalhes(item).categoria,
+          fornecedor: lerDetalhes(item).fornecedor
+        }));
       for (const [index, item] of preparados.itens.entries()) {
         const itemId = String(item.id || '').trim();
         if (itemId && (!porId.has(itemId) || idsMantidos.has(itemId)))
@@ -434,6 +445,14 @@ export async function handleOrcamentosIdPatch(event: RequestEvent) {
       vendedorIds: quoteScope.creatorIds.length > 0 ? quoteScope.creatorIds : [user.id],
       userId: user.id
     });
+
+    // Catálogo de ingressos: itens do tipo Ingresso viram sugestão para a cidade.
+    await aprenderIngressos(
+      event.platform?.env?.DB,
+      scope.companyId,
+      user.id,
+      ingressosParaCatalogo
+    );
 
     return json({ success: true, data }, { headers: NO_STORE_HEADERS });
   } catch (err) {

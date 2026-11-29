@@ -15,6 +15,7 @@ import { NO_STORE_HEADERS } from '$lib/server/httpCache';
 import { invalidateQuoteReadModels } from '$lib/server/readModelCache';
 import { readJsonBodyLimited, rejectCrossOriginRequest } from '$lib/server/requestGuards';
 import { complementarListaOperacional } from '$lib/server/destinoOperacional';
+import { aprenderIngressos } from '$lib/server/catalogoIngressos';
 import {
   dadosItemParaValidacao,
   lerDetalhes,
@@ -251,6 +252,22 @@ export async function handleOrcamentosCreatePost(event: RequestEvent) {
       vendedorIds: [user.id],
       userId: user.id
     });
+
+    // Catálogo de ingressos: itens do tipo Ingresso viram sugestão para a cidade.
+    await aprenderIngressos(
+      event.platform?.env?.DB,
+      scope.companyId,
+      user.id,
+      preparados.itens
+        .filter((item) => String(item.item_type || '') === 'ingresso')
+        .map((item) => ({
+          cidade: item.city_name || item.cidade || null,
+          cidade_id: item.destino_geografico_id || null,
+          nome: item.title || item.descricao || null,
+          categoria: lerDetalhes(item).categoria,
+          fornecedor: lerDetalhes(item).fornecedor
+        }))
+    );
 
     return json(
       {

@@ -61,6 +61,13 @@ export async function chaveCacheRoteiro(params: {
     c: pedido.criancas,
     p: norm(pedido.perfil),
     obs: norm(pedido.observacoes),
+    op: {
+      o: pedido.ordem_fixa !== false,
+      t: (pedido.trechos || []).map((t) => [t.tipo, norm(t.de), norm(t.para)]),
+      r: pedido.regime ? [pedido.regime.tipo, pedido.regime.cidades.map(norm)] : null,
+      tr: pedido.traslados ? [pedido.traslados.tipo, pedido.traslados.cidades.map(norm)] : null,
+      p: pedido.passeios ? [pedido.passeios.tipo, pedido.passeios.cidades.map(norm)] : null
+    },
     cat: params.referencias
       .filter((r) => r.ref.startsWith('a'))
       .map((r) => `${chaveCidadeOpcional(r.cidade)}|${chaveNomeOpcional(r.nome)}|${r.descricao}`)
@@ -260,6 +267,26 @@ export function classePerfil(pedido: Pick<PedidoRoteiroIA, 'perfil' | 'observaco
   return 'geral';
 }
 
+/**
+ * Chave de perfil de um bloco numa cidade: classe do viajante + regime e
+ * passeios em vigor NAQUELA cidade (o texto dos dias muda com eles).
+ * Recebe o pedido já com os nomes de cidade resolvidos.
+ */
+export function perfilDaCidade(pedido: PedidoRoteiroIA, classe: string) {
+  const vale = (s: { cidades: string[] } | undefined, cidade: string) =>
+    Boolean(
+      s &&
+      (!s.cidades.length ||
+        s.cidades.some((c) => chaveCidadeOpcional(c) === chaveCidadeOpcional(cidade)))
+    );
+  return (cidade: string) =>
+    [
+      classe,
+      `r:${vale(pedido.regime, cidade) ? pedido.regime!.tipo : 'cafe'}`,
+      `p:${vale(pedido.passeios, cidade) ? pedido.passeios!.tipo : '-'}`
+    ].join('|');
+}
+
 const identidadeDestino = (destinos: DestinoResolvido[], cidade: string) => {
   const d = destinos.find((x) => chaveCidadeOpcional(x.nome) === chaveCidadeOpcional(cidade));
   return d ? chaveIdentidadeCidade(d.nome, d.id) : null;
@@ -269,7 +296,7 @@ const identidadeDestino = (destinos: DestinoResolvido[], cidade: string) => {
 export async function carregarBlocosDias(
   db: D1Database | undefined,
   destinos: DestinoResolvido[],
-  perfil: string,
+  perfil: (cidade: string) => string,
   totalDias: number
 ): Promise<BlocoDias[]> {
   if (!db || totalDias < 3) return [];
@@ -287,7 +314,7 @@ export async function carregarBlocosDias(
            WHERE cidade_chave = ?1 AND perfil = ?2 AND dias <= ?3
            ORDER BY usos DESC, dias LIMIT ${MAX_BLOCOS_POR_CIDADE}`
         )
-        .bind(identidade, perfil, totalDias - 2)
+        .bind(identidade, perfil(destino.nome), totalDias - 2)
         .all<{ dias: number; descricoes: string }>();
       for (const row of (r.results || []).sort(
         (a: { dias: number }, b: { dias: number }) => a.dias - b.dias
@@ -355,7 +382,7 @@ export async function gravarBlocosDias(
   params: {
     saida: SaidaNormalizada;
     destinos: DestinoResolvido[];
-    perfil: string;
+    perfil: (cidade: string) => string;
     totalDias: number;
     usados: BlocoDias[];
   }
@@ -376,7 +403,7 @@ export async function gravarBlocosDias(
           crypto.randomUUID(),
           identidade,
           t.cidade,
-          params.perfil,
+          params.perfil(t.cidade),
           t.descricoes.length,
           JSON.stringify(t.descricoes)
         )
@@ -392,7 +419,7 @@ export async function gravarBlocosDias(
              updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now')
            WHERE cidade_chave = ?1 AND perfil = ?2 AND dias = ?3`
         )
-        .bind(identidade, params.perfil, b.dias)
+        .bind(identidade, params.perfil(b.cidade), b.dias)
     );
   }
   if (!comandos.length) return;

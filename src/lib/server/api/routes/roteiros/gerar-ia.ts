@@ -37,12 +37,14 @@ import {
 import {
   PROMPT_SISTEMA_ROTEIRO,
   diasDoPedido,
-  montarMensagemPedido
+  montarMensagemPedido,
+  pedidoComDestinosResolvidos
 } from '$lib/server/roteiroIA/prompt';
 import {
   carregarBlocosDias,
   carregarReferencias,
   classePerfil,
+  perfilDaCidade,
   gravarBlocosDias,
   chaveCacheRoteiro,
   gravarBibliotecaOpcionais,
@@ -181,13 +183,14 @@ export async function handleRoteirosGerarIaPost(event: RequestEvent) {
 
     // ── 3. Geração ────────────────────────────────────────────────────────
     const totalDias = diasDoPedido(pedido);
-    const perfil = classePerfil(pedido);
-    const blocos = await carregarBlocosDias(env?.DB, destinos, perfil, totalDias);
-    const mensagem = montarMensagemPedido(
-      { ...pedido, destinos: destinos.map((d) => d.nome) },
-      referencias,
-      blocos
+    const pedidoResolvido = pedidoComDestinosResolvidos(
+      pedido,
+      destinos.map((d) => d.nome)
     );
+    const perfil = classePerfil(pedido);
+    const perfilCidade = perfilDaCidade(pedidoResolvido, perfil);
+    const blocos = await carregarBlocosDias(env?.DB, destinos, perfilCidade, totalDias);
+    const mensagem = montarMensagemPedido(pedidoResolvido, referencias, blocos);
     let rascunho;
     let normalizada: SaidaNormalizada | null = null;
     let usadasBiblioteca: ReturnType<typeof normalizarSaidaIA>['usadasBiblioteca'] = [];
@@ -265,7 +268,7 @@ export async function handleRoteirosGerarIaPost(event: RequestEvent) {
       gravarBlocosDias(env?.DB, {
         saida: normalizada,
         destinos,
-        perfil,
+        perfil: perfilCidade,
         totalDias,
         usados: blocosUsados
       })

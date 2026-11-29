@@ -164,7 +164,7 @@ export function renderPreviewHotels(items: RotHotel[], formatDate: FormatDate) {
   ).join('');
 }
 
-export type CategoriaPasseioPdf = 'carro' | 'trem' | 'seguro' | 'geral';
+export type CategoriaPasseioPdf = 'carro' | 'trem' | 'seguro' | 'ingresso' | 'geral';
 
 export function categoriaPasseioPdf(tipo: string): CategoriaPasseioPdf {
   const nome = tipo
@@ -175,6 +175,7 @@ export function categoriaPasseioPdf(tipo: string): CategoriaPasseioPdf {
   if (nome.includes('carro')) return 'carro';
   if (nome.includes('trem') || nome.includes('ferro')) return 'trem';
   if (nome.includes('seguro')) return 'seguro';
+  if (nome.includes('ingresso')) return 'ingresso';
   return 'geral';
 }
 

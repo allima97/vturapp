@@ -2048,7 +2048,9 @@ function buildRot3DetalhamentoOrcHtml(items: QuoteItemForPdf[], _defaultCurrency
     .filter((i) => rot3Tipo(i) === 'voo')
     .sort((a, b) => dataPrimeiroTrecho(a).localeCompare(dataPrimeiroTrecho(b)));
   const hoteis = porData.filter((i) => rot3Tipo(i) === 'hotel');
-  const diversos = porData.filter((i) => !['voo', 'hotel'].includes(rot3Tipo(i)));
+  // Ingressos ganham grupo próprio, separado de passeios e demais serviços.
+  const ingressos = porData.filter((i) => rot3Tipo(i) === 'ingresso');
+  const diversos = porData.filter((i) => !['voo', 'hotel', 'ingresso'].includes(rot3Tipo(i)));
 
   const grupo = (titulo: string, linhas: string[]) =>
     linhas.length
@@ -2057,13 +2059,14 @@ function buildRot3DetalhamentoOrcHtml(items: QuoteItemForPdf[], _defaultCurrency
 
   const cias = distinctSafe(voos.flatMap((i) => rot3Legs(i).map((l) => l.cia)));
   const cidadesHotel = distinctSafe(hoteis.map((i) => nomeCidadeNoPdf(textVal(i.city_name))));
-  const ordemDiversos = ['carro', 'trem', 'passeio', 'ingresso', 'show', 'transfer', 'seguro', 'outro'];
+  const ordemDiversos = ['carro', 'trem', 'passeio', 'show', 'transfer', 'seguro', 'outro'];
   const tiposDiversos = ordemDiversos.filter((t) => diversos.some((i) => rot3Tipo(i) === t));
 
   const html =
     grupo(['Passagens Aéreas', rot3JuntarE(cias)].filter(Boolean).join(' • '), voos.flatMap(rot3LinhasDetalhe)) +
     grupo(['Hospedagens', rot3JuntarE(cidadesHotel)].filter(Boolean).join(' • '), hoteis.flatMap(rot3LinhasDetalhe)) +
-    grupo(rot3JuntarE(tiposDiversos.map((t) => rot3RotuloGrupoDiversos[t])), diversos.flatMap(rot3LinhasDetalhe));
+    grupo(rot3JuntarE(tiposDiversos.map((t) => rot3RotuloGrupoDiversos[t])), diversos.flatMap(rot3LinhasDetalhe)) +
+    grupo('Ingressos', ingressos.flatMap(rot3LinhasDetalhe));
 
   return html
     ? `<section class="rot3-secao"><h2 class="rot3-secao-titulo">Detalhamento dos Serviços Cotados</h2>${html}</section>`
@@ -2076,8 +2079,8 @@ function propostaGrupoDe(item: QuoteItemForPdf) {
   if (type === 'hotel' || type === 'hospedagem') return 'Hospedagens';
   if (type === 'aluguel_carro') return 'Locação de Veículo';
   if (type === 'trem') return 'Trem';
-  if (type === 'passeio' || type === 'ingresso' || type === 'show')
-    return 'Passeios, Ingressos & Entretenimento';
+  if (type === 'ingresso') return 'Ingressos';
+  if (type === 'passeio' || type === 'show') return 'Passeios & Entretenimento';
   if (type === 'seguro' || type === 'seguro_viagem') return 'Seguro Viagem';
   return 'Outros Serviços';
 }
@@ -2087,7 +2090,8 @@ const propostaGrupoOrdem = [
   'Hospedagens',
   'Locação de Veículo',
   'Trem',
-  'Passeios, Ingressos & Entretenimento',
+  'Passeios & Entretenimento',
+  'Ingressos',
   'Seguro Viagem',
   'Outros Serviços'
 ];

@@ -182,6 +182,7 @@
     { id: 'hoteis', label: 'Hotéis' },
     { id: 'trem', label: 'Trem' },
     { id: 'passeios', label: 'Passeios' },
+    { id: 'ingressos', label: 'Ingressos' },
     { id: 'opcionais', label: 'Opcionais' },
     { id: 'seguro-viagem', label: 'Seguro Viagem' },
     { id: 'investimento', label: 'Investimento' },
@@ -409,7 +410,11 @@
         p.tipo !== 'Trem' &&
         p.tipo !== 'Aluguel de Carro' &&
         p.tipo !== 'Seguro Viagem' &&
+        p.tipo !== 'Ingresso' &&
         (p.cidade || p.passeio || p.data_inicio || p.tipo)
+    ).length,
+    ingressos: passeios.filter(
+      (p) => p.tipo === 'Ingresso' && (p.cidade || p.passeio || p.data_inicio || p.tipo)
     ).length,
     'aluguel-carro': passeios.filter(
       (p) => p.tipo === 'Aluguel de Carro' && (p.cidade || p.passeio || p.data_inicio || p.tipo)
@@ -602,6 +607,14 @@
   }
 
   // ─── Save ──────────────────────────────────────────────────────────────────
+  function abaDoPasseio(tipo: string | null | undefined): AbaId {
+    if (tipo === 'Ingresso') return 'ingressos';
+    if (tipo === 'Trem') return 'trem';
+    if (tipo === 'Aluguel de Carro') return 'aluguel-carro';
+    if (tipo === 'Seguro Viagem') return 'seguro-viagem';
+    return 'passeios';
+  }
+
   function cidadePendente() {
     const grupos = [
       { itens: dias, aba: 'itinerario', label: 'Itinerário', campo: 'dia' },
@@ -612,7 +625,8 @@
     for (const grupo of grupos) {
       const indice = grupo.itens.findIndex((item) => item.cidade_pendente);
       if (indice < 0) continue;
-      abaAtiva = grupo.aba;
+      // Passeios ficam em abas diferentes conforme o tipo (Ingressos, Trem…).
+      abaAtiva = grupo.aba === 'passeios' ? abaDoPasseio(passeios[indice]?.tipo) : grupo.aba;
       void tick().then(() => {
         const campo = document.getElementById(`${grupo.campo}-cidade-${indice}`);
         const detalhes = campo?.closest('details');
@@ -1354,10 +1368,15 @@
     const segurosItems = passeiosItems.filter(
       (item) => categoriaPasseioPdf(item.tipo) === 'seguro'
     );
+    const ingressosItems = passeiosItems.filter(
+      (item) => categoriaPasseioPdf(item.tipo) === 'ingresso'
+    );
     const passeiosHtml = renderPreviewPasseios(passeiosGerais, formatPreviewDate);
     const carrosHtml = renderPreviewCarros(carrosItems, formatPreviewDate);
     const trensHtml = renderPreviewTrens(trensItems, formatPreviewDate);
     const segurosHtml = renderPreviewSeguros(segurosItems, formatPreviewDate);
+    // Ingressos: card próprio, no mesmo formato dos passeios em cada estilo.
+    const ingressosHtml = renderPreviewPasseios(ingressosItems, formatPreviewDate);
 
     const investimentosItems = investimentos.filter(
       (item) =>
@@ -1642,6 +1661,7 @@
       ${buildRoteiroCardSection('Hotéis Sugeridos', hoteisHtml, 'preview-hotels-section')}
       ${buildRoteiroCardSection('Trem', trensHtml, 'preview-trens-section')}
       ${buildRoteiroCardSection('Passeios e Serviços', passeiosHtml, 'preview-passeios-section')}
+      ${buildRoteiroCardSection('Ingressos', ingressosHtml, 'preview-ingressos-section')}
       ${buildRoteiroCardSection('Seguro Viagem', segurosHtml, 'preview-seguros-section')}
       ${rot3InvestHtmlShared ? `<section class="roteiro-print-section preview-investimento-section"><h2 class="rot-sh" style="text-align:center;font-size:14px;justify-content:center;">Investimento</h2>${rot3InvestHtmlShared}</section>` : buildRoteiroCardSection('Investimento', investimentosHtml, 'preview-investimento-section', investimentoTotalTexto)}
       ${mostrarPagamentoPdf && rot3PagamentosHtmlShared ? `<section class="roteiro-print-section preview-pagamento-section"><h2 class="rot-sh" style="text-align:center;font-size:14px;justify-content:center;">Pagamento</h2>${rot3PagamentosHtmlShared}</section>` : (mostrarPagamentoPdf ? buildPreviewSection('Pagamento', pagamentosHtml) : '')}
@@ -1906,6 +1926,7 @@
       ${buildRot3Secao('HOTÉIS SUGERIDOS', rot3HoteisHtml)}
       ${trensHtml.trim() ? buildRot3Secao('TREM', renderRot3Trens(trensItems, formatPreviewDate) || renderPreviewTrens(trensItems, formatPreviewDate, { moderno: true })) : ''}
       ${passeiosHtml.trim() ? buildRot3Secao('PASSEIOS E SERVIÇOS', renderRot3Passeios(passeiosGerais, formatPreviewDate) || passeiosHtml) : ''}
+      ${ingressosHtml.trim() ? buildRot3Secao('INGRESSOS', renderRot3Passeios(ingressosItems, formatPreviewDate) || ingressosHtml) : ''}
       ${rot3OpcionaisHtml ? buildRot3Secao('Passeios Opcionais', rot3OpcionaisHtml) : ''}
       ${segurosHtml.trim() ? buildRot3Secao('SEGURO VIAGEM', renderRot3Seguros(segurosItems, formatPreviewDate) || segurosHtml) : ''}
       ${buildRot3Secao('INVESTIMENTO', rot3InvestHtml)}
@@ -2154,6 +2175,7 @@
             ${buildRoteiroCardSection('Hotéis Sugeridos', hoteisHtml, 'preview-hotels-section')}
             ${buildRoteiroCardSection('Trem', trensHtml, 'preview-trens-section')}
             ${buildRoteiroCardSection('Passeios e Serviços', passeiosHtml, 'preview-passeios-section')}
+      ${buildRoteiroCardSection('Ingressos', ingressosHtml, 'preview-ingressos-section')}
             ${buildRoteiroCardSection(
               'Passeios Opcionais',
               opcionaisPadraoRowsHtml,
@@ -2565,10 +2587,25 @@
         bind:passeios
         {sugestoes}
       />
+    {:else if abaAtiva === 'ingressos'}
+      <AbaPasseios
+        tituloCard="Ingressos"
+        rotuloAdicionar="Adicionar ingresso"
+        rotuloVazio="Nenhum ingresso adicionado."
+        fonteCatalogo="ingressos"
+        PASSEIO_TIPO_OPTIONS={['Ingresso']}
+        apenasTipos={['Ingresso']}
+        {handleImportPasseioText}
+        {passeioImportError}
+        {passeioImportMsg}
+        bind:passeioImportText
+        bind:passeios
+        {sugestoes}
+      />
     {:else if abaAtiva === 'passeios'}
       <AbaPasseios
-        {PASSEIO_TIPO_OPTIONS}
-        excetoTipos={['Trem', 'Aluguel de Carro', 'Seguro Viagem']}
+        PASSEIO_TIPO_OPTIONS={PASSEIO_TIPO_OPTIONS.filter((tipo) => tipo !== 'Ingresso')}
+        excetoTipos={['Trem', 'Aluguel de Carro', 'Seguro Viagem', 'Ingresso']}
         {handleImportPasseioText}
         {passeioImportError}
         {passeioImportMsg}

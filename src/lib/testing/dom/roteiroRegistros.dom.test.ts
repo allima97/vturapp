@@ -344,7 +344,10 @@ it('mostra nomes curtos no PDF sem juntar cidades homônimas nem alterar os dado
             { ordem: 4, cidade: 'Paris, Texas, Estados Unidos', hotel: 'Hotel Texas' },
             { ordem: 5, cidade: barcelona, hotel: 'Outro Hotel' }
           ],
-          passeios: [{ ordem: 0, cidade: barcelona, passeio: 'Sagrada Família' }],
+          passeios: [
+            { ordem: 0, cidade: barcelona, passeio: 'Sagrada Família' },
+            { ordem: 1, cidade: barcelona, passeio: 'Camp Nou Experience', tipo: 'Ingresso' }
+          ],
           opcionais: [
             {
               cidade: 'Roma, Lácio, Itália',
@@ -432,6 +435,18 @@ it('mostra nomes curtos no PDF sem juntar cidades homônimas nem alterar os dado
   expect(preview.querySelector('.preview-passeios-section .rot-item-title')?.textContent).toBe(
     'Sagrada Família'
   );
+  // Ingressos: card próprio, fora de "Passeios e Serviços" (Padrão e Moderno).
+  expect(preview.querySelector('.preview-passeios-section')?.textContent).not.toContain('Camp Nou');
+  expect(preview.querySelector('.preview-ingressos-section h2')?.textContent).toContain(
+    'Ingressos'
+  );
+  expect(preview.querySelector('.preview-ingressos-section')?.textContent).toContain(
+    'Camp Nou Experience'
+  );
+  const moderno = preview.querySelector('[data-modelo="moderno"]')!;
+  expect(moderno.textContent).toContain('INGRESSOS');
+  expect(moderno.textContent).toContain('Camp Nou Experience');
+  expect([...target.querySelectorAll('[role="tab"], button')].some((b) => b.textContent?.trim().startsWith('Ingressos'))).toBe(true);
   expect(preview.querySelectorAll('.preview-itinerary-section .roteiro-card')).toHaveLength(2);
   expect(preview.querySelectorAll('.preview-optionals-section tbody tr')).toHaveLength(3);
   const optionalTitle = preview.querySelector('.preview-optionals-section h2')!;

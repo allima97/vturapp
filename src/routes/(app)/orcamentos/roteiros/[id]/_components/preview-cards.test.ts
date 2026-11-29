@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  categoriaPasseioPdf,
   renderPreviewCarros,
   renderPreviewFlights,
   renderPreviewSeguros,
@@ -286,5 +287,13 @@ describe('investimento no PDF do roteiro', () => {
     expect(html).toContain('R$ 3.000,00 por apto');
     expect(html).toContain('roteiro-card');
     expect(html).not.toContain('<table');
+  });
+});
+
+describe('ingressos no PDF do roteiro', () => {
+  it('ingresso tem categoria própria, separada de passeios e serviços', () => {
+    expect(categoriaPasseioPdf('Ingresso')).toBe('ingresso');
+    expect(categoriaPasseioPdf('Passeio')).toBe('geral');
+    expect(categoriaPasseioPdf('Show')).toBe('geral');
   });
 });

@@ -21,6 +21,7 @@ import {
   validarIdentidadesExplicitas
 } from './cidades-busca';
 import { SalvamentoRoteiroAtomico } from './salvar-completo-atomico';
+import { aprenderIngressos, categoriaDosDetalhes } from '$lib/server/catalogoIngressos';
 import { IdentificacaoRegistroError } from '$lib/server/roteiroRegistrosLegados';
 
 const MAX_ROTEIRO_SAVE_BODY_BYTES = 512 * 1024;
@@ -936,6 +937,23 @@ export async function handleRoteirosSavePost(event: RequestEvent) {
       }
     }
 
+    // Catálogo de ingressos: cada ingresso salvo vira sugestão para a cidade.
+    const aprenderIngressosDoRoteiro = () =>
+      aprenderIngressos(
+        event.platform?.env?.DB,
+        scope.companyId,
+        user.id,
+        (Array.isArray(body.passeios) ? body.passeios : [])
+          .filter((p: RoteiroPasseioPayload) => String(p?.tipo || '').trim() === 'Ingresso')
+          .map((p: RoteiroPasseioPayload) => ({
+            cidade: p.cidade,
+            cidade_id: p.cidade_id,
+            nome: p.passeio,
+            categoria: categoriaDosDetalhes(p.detalhes),
+            fornecedor: p.fornecedor
+          }))
+      );
+
     if (atomico) {
       const resultado = await atomico.executar();
       if (resultado.erroIdentificacao)
@@ -958,12 +976,15 @@ export async function handleRoteirosSavePost(event: RequestEvent) {
               { status: 409, headers: NO_STORE_HEADERS }
             )
           : new Response('Roteiro nao encontrado.', { status: 404, headers: NO_STORE_HEADERS });
-      if (revisaoRoteiroAtiva)
+      if (revisaoRoteiroAtiva) {
+        await aprenderIngressosDoRoteiro();
         return json(
           { ok: true, id: roteiroId, revisao: resultado.revisao },
           { headers: NO_STORE_HEADERS }
         );
+      }
     }
+    await aprenderIngressosDoRoteiro();
     return json({ ok: true, id: roteiroId }, { headers: NO_STORE_HEADERS });
   } catch (err: unknown) {
     if (err instanceof IdentificacaoRegistroError)

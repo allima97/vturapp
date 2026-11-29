@@ -4,6 +4,9 @@
   import FlightSegments from '$lib/components/orcamentos/FlightSegments.svelte';
   import TrainSegments from '$lib/components/orcamentos/TrainSegments.svelte';
   import { FieldInput, FieldSelect } from '$lib/components/ui';
+  import { onDestroy } from 'svelte';
+  import { consultarIngressosCidade, type IngressoSugerido } from '$lib/catalogoIngressosBusca';
+  import { chaveNomeOpcional } from '$lib/importarOpcionais';
   import {
     calcularTotaisItem,
     diasItem,
@@ -104,6 +107,46 @@
   $: opcoesPortas = opcoesComValorSalvo(portasVeiculo, item.portas);
   $: opcoesMalas = opcoesComValorSalvo(malasVeiculo, item.malas);
   $: opcoesCombustivel = opcoesComValorSalvo(combustiveisVeiculo, item.combustivel);
+
+  // ─── Sugestões de ingressos da cidade (catálogo aprendido ao salvar) ──────
+  let ingressosSugeridos: IngressoSugerido[] = [];
+  let chaveIngressos = '';
+  let timerIngressos: ReturnType<typeof setTimeout> | undefined;
+  $: listaIngressosId = `${prefix}-ingressos-sugeridos`;
+  $: carregarIngressos(item.item_type, item.city_name, item.destino_geografico_id);
+
+  function carregarIngressos(tipo: string, cidade: string, cidadeId: string) {
+    const chave = tipo === 'ingresso' ? `${cidadeId || ''}|${String(cidade || '').trim()}` : '';
+    if (chave === chaveIngressos) return;
+    chaveIngressos = chave;
+    clearTimeout(timerIngressos);
+    if (!chave || chave === '|') {
+      ingressosSugeridos = [];
+      return;
+    }
+    timerIngressos = setTimeout(async () => {
+      try {
+        const itens = await consultarIngressosCidade({ cidade, cidade_id: cidadeId || null });
+        if (chaveIngressos === chave) ingressosSugeridos = itens;
+      } catch {
+        if (chaveIngressos === chave) ingressosSugeridos = [];
+      }
+    }, 350);
+  }
+
+  onDestroy(() => clearTimeout(timerIngressos));
+
+  /** Ingresso escolhido da lista: completa categoria e fornecedor ainda vazios. */
+  function completarIngressoSugerido() {
+    if (item.item_type !== 'ingresso') return;
+    const sugerido = ingressosSugeridos.find(
+      (opcao) => chaveNomeOpcional(opcao.nome) === chaveNomeOpcional(item.title)
+    );
+    if (!sugerido) return;
+    if (!item.categoria && sugerido.categoria) item.categoria = sugerido.categoria;
+    if (!item.fornecedor && sugerido.fornecedor) item.fornecedor = sugerido.fornecedor;
+    atualizarItem();
+  }
 
   function opcoesComValorSalvo(opcoes: Array<{ value: string; label: string }>, valor: string) {
     const salvo = valor.trim();
@@ -261,15 +304,30 @@
       bind:value={item.title}
       placeholder={item.item_type === 'trem'
         ? 'Ex.: Roma / Milão'
-        : 'Ex.: Passagem aérea ida e volta'}
+        : item.item_type === 'ingresso'
+          ? 'Ex.: Walt Disney World Resort'
+          : 'Ex.: Passagem aérea ida e volta'}
+      list={item.item_type === 'ingresso' && ingressosSugeridos.length ? listaIngressosId : null}
+      helper={item.item_type === 'ingresso' && ingressosSugeridos.length
+        ? `${ingressosSugeridos.length} ingresso(s) já usados nesta cidade`
+        : null}
       class_name="w-full"
       required
+      on:change={completarIngressoSugerido}
       on:blur={() => {
         item.title = formatarDescricaoItem(item.item_type, item.title);
         atualizarItem();
       }}
     />
   </div>
+
+  {#if item.item_type === 'ingresso' && ingressosSugeridos.length}
+    <datalist id={listaIngressosId}>
+      {#each ingressosSugeridos as opcao (opcao.nome)}
+        <option value={opcao.nome}></option>
+      {/each}
+    </datalist>
+  {/if}
 
   {#if item.item_type === 'aluguel_carro'}
     <div class="grid grid-cols-1 gap-3 md:col-span-12 md:grid-cols-12">
