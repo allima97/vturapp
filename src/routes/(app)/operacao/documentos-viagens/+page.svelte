@@ -1,12 +1,11 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import PageHeader from '$lib/components/ui/PageHeader.svelte';
-  import Card from '$lib/components/ui/Card.svelte';
   import Button from '$lib/components/ui/Button.svelte';
   import DataTable from '$lib/components/ui/DataTable.svelte';
   import { toast } from '$lib/stores/ui';
   import { permissoes } from '$lib/stores/permissoes';
-  import { RefreshCw, Trash2, FileText, ExternalLink } from '$lib/icons';
+  import { RefreshCw, Trash2, ExternalLink } from '$lib/icons';
   import { formatDate } from '$lib/utils/formatters';
   import { toUserMessage } from '$lib/utils/errors';
   import { escapeHtml } from '$lib/utils/html';
@@ -158,7 +157,7 @@
   title="Documentos disponíveis"
   searchable={true}
   extraSearchKeys={['file_name', 'title', 'mime_type']}
-  emptyMessage="Nenhum documento encontrado"
+  emptyMessage="Nenhum documento cadastrado. Os documentos chegam pela API ou pelo sistema legado."
   rowActionsAvailable={() => canDelete}
 >
   <svelte:fragment slot="row-actions" let:row>
@@ -179,12 +178,3 @@
   </svelte:fragment>
 </DataTable>
 
-{#if documentos.length === 0 && !loading}
-  <Card color="operacao" class="mt-6">
-    <div class="flex flex-col items-center justify-center py-12 text-slate-500">
-      <FileText size={48} class="mb-4 opacity-30" />
-      <p class="font-medium">Nenhum documento cadastrado.</p>
-      <p class="mt-1 text-sm">Os documentos são enviados via API ou pelo sistema legado.</p>
-    </div>
-  </Card>
-{/if}

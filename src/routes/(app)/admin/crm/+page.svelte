@@ -3,6 +3,7 @@
   import PageHeader from '$lib/components/ui/PageHeader.svelte';
   import Card from '$lib/components/ui/Card.svelte';
   import Button from '$lib/components/ui/Button.svelte';
+  import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import Dialog from '$lib/components/ui/Dialog.svelte';
   import DataTable from '$lib/components/ui/DataTable.svelte';
   import Tabs from '$lib/components/ui/Tabs.svelte';
@@ -349,7 +350,12 @@
       </Card>
     {/each}
     {#if categorias.length === 0 && !loading}
-      <div class="col-span-3 py-12 text-center text-slate-500">Nenhuma categoria cadastrada.</div>
+      <EmptyState
+        className="col-span-full"
+        icon={Tag}
+        title="Nenhuma categoria cadastrada"
+        message="Crie uma categoria para organizar temas e modelos do CRM."
+      />
     {/if}
   </div>
 {/if}

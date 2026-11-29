@@ -4,6 +4,7 @@
   import PageHeader from '$lib/components/ui/PageHeader.svelte';
   import Card from '$lib/components/ui/Card.svelte';
   import Button from '$lib/components/ui/Button.svelte';
+  import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import {
     FieldCheckbox,
     FieldInput,
@@ -768,22 +769,14 @@
   {#if loading}
     <LoadingState compact={true} />
   {:else if rules.length === 0}
-    <div
-      class="rounded-2xl border border-dashed border-slate-300 px-4 py-10 text-center text-slate-500"
-    >
-      <Percent size={42} class="mx-auto mb-3 opacity-40" />
-      <p class="font-medium text-slate-700">Nenhuma regra cadastrada</p>
-      <p class="mt-1 text-sm">
-        Crie a primeira regra para estruturar percentuais e faixas da operação.
-      </p>
-      {#if !showForm && canEditRules}
-        <div class="mt-4">
-          <Button type="button" variant="primary" on:click={openCreateForm}>
-            Criar primeira regra
-          </Button>
-        </div>
-      {/if}
-    </div>
+    <EmptyState
+      className="rounded-2xl border border-dashed border-slate-300"
+      icon={Percent}
+      title="Nenhuma regra cadastrada"
+      message="Crie a primeira regra para estruturar percentuais e faixas da operação."
+      actionLabel={!showForm && canEditRules ? 'Criar primeira regra' : undefined}
+      onAction={openCreateForm}
+    />
   {:else}
     <div class="space-y-4">
       {#each rules as rule}

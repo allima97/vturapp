@@ -4,6 +4,7 @@
   import PageHeader from '$lib/components/ui/PageHeader.svelte';
   import Card from '$lib/components/ui/Card.svelte';
   import Button from '$lib/components/ui/Button.svelte';
+  import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import Tabs from '$lib/components/ui/Tabs.svelte';
   import { mobileCardActions } from '$lib/actions/mobileCardActions';
   import MobileCardField from '$lib/components/ui/MobileCardField.svelte';
@@ -2094,22 +2095,14 @@
     {#if rulesLoading}
       <LoadingState compact={true} />
     {:else if rules.length === 0}
-      <div
-        class="rounded-2xl border border-dashed border-slate-300 px-4 py-10 text-center text-slate-500"
-      >
-        <Percent size={42} class="mx-auto mb-3 opacity-40" />
-        <p class="font-medium text-slate-700">Nenhuma regra cadastrada</p>
-        <p class="mt-1 text-sm">
-          Crie a primeira regra para estruturar percentuais e faixas da operação.
-        </p>
-        {#if !showRuleForm && canEditRules}
-          <div class="mt-4">
-            <Button type="button" variant="primary" on:click={openCreateRuleForm}
-              >Criar primeira regra</Button
-            >
-          </div>
-        {/if}
-      </div>
+      <EmptyState
+        className="rounded-2xl border border-dashed border-slate-300"
+        icon={Percent}
+        title="Nenhuma regra cadastrada"
+        message="Crie a primeira regra para estruturar percentuais e faixas da operação."
+        actionLabel={!showRuleForm && canEditRules ? 'Criar primeira regra' : undefined}
+        onAction={openCreateRuleForm}
+      />
     {:else}
       <div class="space-y-4">
         {#each rules as rule}
