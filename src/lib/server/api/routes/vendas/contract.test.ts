@@ -318,7 +318,7 @@ describe('PATCH /api/v1/vendas/status', () => {
         },
         "headers": {
           "cache-control": "no-store",
-          "content-length": "40",
+          "content-length": "41",
           "content-type": "application/json",
           "vary": "Cookie",
           "x-content-type-options": "nosniff",
@@ -337,7 +337,7 @@ describe('PATCH /api/v1/vendas/status', () => {
         },
         "headers": {
           "cache-control": "no-store",
-          "content-length": "47",
+          "content-length": "48",
           "content-type": "application/json",
           "vary": "Cookie",
           "x-content-type-options": "nosniff",
@@ -358,7 +358,7 @@ describe('PATCH /api/v1/vendas/status', () => {
         },
         "headers": {
           "cache-control": "no-store",
-          "content-length": "49",
+          "content-length": "50",
           "content-type": "application/json",
           "vary": "Cookie",
           "x-content-type-options": "nosniff",

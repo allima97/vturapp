@@ -1020,7 +1020,7 @@
                 {errors.recibos}
               </p>{/if}
           </div>
-          <Button ariaLabel="Adicionar" type="button" variant="secondary" on:click={addRecibo}>
+          <Button type="button" variant="secondary" on:click={addRecibo}>
             <Plus size={16} class="mr-2" />{possuiValeViagemBase
               ? 'Adicionar Vale Viagem'
               : 'Adicionar recibo'}

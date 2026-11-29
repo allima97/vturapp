@@ -269,7 +269,6 @@
     <Plus size={16} class="mr-2" />Adicionar cidades do itinerário
   </Button>
   <Button
-    ariaLabel="Adicionar"
     type="button"
     variant="secondary"
     size="sm"

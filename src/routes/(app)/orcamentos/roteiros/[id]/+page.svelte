@@ -2897,7 +2897,6 @@
                 </p>{/if}
             </div>
             <Button
-              ariaLabel="Adicionar"
               type="button"
               variant="ghost"
               size="xs"

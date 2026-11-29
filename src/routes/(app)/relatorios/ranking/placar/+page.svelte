@@ -244,7 +244,7 @@
         >
           <RefreshCw size={16} class="mr-1.5" /> Atualizar
         </Button>
-        <Button ariaLabel="Expandir" variant="secondary" size="sm" on:click={alternarTelaCheia} ariaPressed={telaCheia}>
+        <Button variant="secondary" size="sm" on:click={alternarTelaCheia} ariaPressed={telaCheia}>
           <Maximize size={16} class="mr-1.5" />
           {telaCheia ? 'Sair da tela cheia' : 'Tela cheia'}
         </Button>

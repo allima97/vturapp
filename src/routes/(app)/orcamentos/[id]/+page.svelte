@@ -858,7 +858,7 @@
               Registrar interações
             </Button>
 
-            <Button ariaLabel="Imprimir" variant="secondary" on:click={handleImprimir} loading={previewingPdf}>
+            <Button variant="secondary" on:click={handleImprimir} loading={previewingPdf}>
               <Printer size={16} class="mr-2" />
               {previewingPdf ? 'Gerando...' : 'Visualizar PDF'}
             </Button>

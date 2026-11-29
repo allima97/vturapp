@@ -91,7 +91,6 @@
             </Button>
             <span class="text-slate-300">|</span>
             <Button
-              ariaLabel="Adicionar"
               variant="ghost"
               size="sm"
               color="financeiro"
