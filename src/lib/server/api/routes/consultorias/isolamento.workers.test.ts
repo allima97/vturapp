@@ -1,4 +1,4 @@
-/// <reference types="@cloudflare/vitest-pool-workers" />
+/// <reference types="@cloudflare/vitest-pool-workers/types" />
 // T3 — isolamento entre empresas nas consultorias, contra o D1 de teste real.
 // Duas empresas (A e B), um gestor e um vendedor em A, um vendedor em B.
 // Só o escopo do usuário é simulado; as consultas e o filtro são os de produção.

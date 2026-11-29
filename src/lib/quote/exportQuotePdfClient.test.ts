@@ -2009,7 +2009,7 @@ describe('modelos de saída do PDF', () => {
 
   it('mantém o modelo clássico como padrão e oferece o seletor de modelos na prévia', () => {
     const html = buildQuotePreviewHtmlSync(base);
-    expect(html).toContain('pvSwitchModelo');
+    expect(html).toContain('data-modelo-select');
     expect(html).toContain('value="classico" selected');
     expect(html).toContain('value="moderno"');
     expect(html).toContain('data-modelo="classico"');

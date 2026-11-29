@@ -85,12 +85,15 @@ export async function handleScheduled(
  * Idempotente: sem escritas D1 ou envios externos nesta fase.
  */
 async function handleFiveMin(env: ScheduledEnv, _ctx: ExecutionContext): Promise<ScheduledResult> {
-  void env; // sem uso nesta fase — removido quando lógica real for adicionada
-  console.log('[cron:5min] sem lógica ativa (ADR-007: live queries; F6+ usará para notificações)');
+  void env;
+  // Em produção, o `scheduled` injetado por scripts/inject-scheduled.mjs chama
+  // /api/v1/cron/lembretes-consultoria (lembretes de consultoria por e-mail).
+  // Aqui fica só o registro: a rota precisa do handler fetch do Worker.
+  console.log('[cron:5min] lembretes de consultoria (ADR-007: sem rebuild de read model)');
   return {
     schedule: CRON_FIVE_MIN,
     handled: true,
-    note: 'noop — ADR-007 removeu necessidade de rebuild; reservado para F6+'
+    note: 'lembretes de consultoria via rota de cron — ADR-007 removeu o rebuild'
   };
 }
 

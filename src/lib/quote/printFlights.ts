@@ -51,6 +51,29 @@ function chaveHora(value: string | null | undefined) {
 }
 
 /**
+ * Compara dois embarques por data e, no mesmo dia, por hora. Embarques sem data vão
+ * para o fim. Usado pelo PDF do roteiro e pelo do orçamento (mesma regra nos dois).
+ * Retorna 0 quando não dá para decidir (a ordem original deve ser mantida).
+ */
+export function compararEmbarque(
+  a: { data?: string | null; hora?: string | null },
+  b: { data?: string | null; hora?: string | null }
+) {
+  const da = chaveData(a.data);
+  const db = chaveData(b.data);
+  if (da && db) {
+    if (da !== db) return da < db ? -1 : 1;
+    const ha = chaveHora(a.hora);
+    const hb = chaveHora(b.hora);
+    if (ha && hb && ha !== hb) return ha < hb ? -1 : 1;
+    return 0;
+  }
+  if (da) return -1;
+  if (db) return 1;
+  return 0;
+}
+
+/**
  * Ordena os trechos aéreos por dia/hora de embarque. Trechos sem data
  * mantêm a posição relativa original e vão para o fim.
  */
@@ -58,22 +81,14 @@ export function sortFlightsByDeparture<
   T extends Pick<PrintFlight, 'data_voo' | 'data_inicio' | 'hora_saida'>
 >(items: T[]): T[] {
   return items
-    .map((item, index) => ({
-      item,
-      index,
-      data: chaveData(item.data_voo || item.data_inicio),
-      hora: chaveHora(item.hora_saida)
-    }))
-    .sort((a, b) => {
-      if (a.data && b.data) {
-        if (a.data !== b.data) return a.data < b.data ? -1 : 1;
-        if (a.hora && b.hora && a.hora !== b.hora) return a.hora < b.hora ? -1 : 1;
-        return a.index - b.index;
-      }
-      if (a.data) return -1;
-      if (b.data) return 1;
-      return a.index - b.index;
-    })
+    .map((item, index) => ({ item, index }))
+    .sort(
+      (a, b) =>
+        compararEmbarque(
+          { data: a.item.data_voo || a.item.data_inicio, hora: a.item.hora_saida },
+          { data: b.item.data_voo || b.item.data_inicio, hora: b.item.hora_saida }
+        ) || a.index - b.index
+    )
     .map(({ item }) => item);
 }
 

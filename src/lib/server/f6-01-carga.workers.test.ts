@@ -16,7 +16,7 @@
  * tem latência de rede adicional (~5–30 ms dependendo da região).
  */
 
-/// <reference types="@cloudflare/vitest-pool-workers" />
+/// <reference types="@cloudflare/vitest-pool-workers/types" />
 
 import type { ApiEnv } from '$lib/server/api/types';
 type WorkerBindings = ApiEnv['Bindings'];

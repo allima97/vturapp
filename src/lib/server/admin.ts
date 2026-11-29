@@ -1,4 +1,5 @@
 import type { DataClient } from '$lib/server/data';
+import { decifrarCredenciaisEmail } from '$lib/server/credentialCipher';
 
 // Erro com status HTTP — capturável pelo catch local das rotas sem ser interceptado pelo SvelteKit
 export class ApiError extends Error {
@@ -1051,7 +1052,7 @@ export async function loadEmailSettings(client: DataClient) {
     .maybeSingle();
 
   if (queryError) throw queryError;
-  return (data || null) as EmailSettingsPayload | null;
+  return decifrarCredenciaisEmail((data || null) as EmailSettingsPayload | null);
 }
 
 export function buildFromEmails(settings: Partial<EmailSettingsPayload> | null | undefined) {

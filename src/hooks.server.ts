@@ -510,10 +510,13 @@ const securityHeadersHook: Handle = async ({ event, resolve }) => {
     'Permissions-Policy',
     'camera=(), microphone=(), geolocation=(), payment=(), usb=(), fullscreen=(self), clipboard-read=(), clipboard-write=(), bluetooth=()'
   );
-  response.headers.set(
-    dev ? 'Content-Security-Policy-Report-Only' : 'Content-Security-Policy',
-    buildCspPolicy(dev)
-  );
+  // Em produção esta é a CSP que vale. O SvelteKit adiciona, à parte, a versão com
+  // nonce em Report-Only (svelte.config.js). Em dev, não sobrescrever a Report-Only dele.
+  if (!dev) {
+    response.headers.set('Content-Security-Policy', buildCspPolicy(dev));
+  } else if (!response.headers.has('Content-Security-Policy-Report-Only')) {
+    response.headers.set('Content-Security-Policy-Report-Only', buildCspPolicy(dev));
+  }
 
   const forwardedProto = event.request.headers.get('x-forwarded-proto');
   if (event.url.protocol === 'https:' || forwardedProto === 'https') {
@@ -554,6 +557,7 @@ const authGuard: Handle = async ({ event, resolve }) => {
   ];
 
   const rotasPublicas = [
+    '/csp-report',
     '/reescrita',
     '/auth/login',
     '/auth/logout',

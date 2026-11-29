@@ -216,7 +216,7 @@ describe('K. PDF — comprovante de venda (unit)', () => {
 
   it('K13. botão de impressão presente com classe no-print', () => {
     const html = gerarComprovanteHtml(vendaBase());
-    expect(html).toContain('window.print()');
+    expect(html).toContain('data-print');
     expect(html).toContain('no-print');
   });
 

@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { renderPreviewFlights, sortFlightsByDeparture, type PrintFlight } from './printFlights';
+import {
+  compararEmbarque,
+  renderPreviewFlights,
+  sortFlightsByDeparture,
+  type PrintFlight
+} from './printFlights';
 
 function voo(parcial: Partial<PrintFlight>): PrintFlight {
   return {
@@ -71,5 +76,14 @@ describe('renderPreviewFlights — escape de HTML (XSS)', () => {
     expect(html).not.toContain('<img');
     expect(html).not.toMatch(/onerror="/);
     expect(html).toContain('&lt;img');
+  });
+});
+
+describe('compararEmbarque', () => {
+  it('ordena por data, depois por hora, e deixa sem data no fim', () => {
+    expect(compararEmbarque({ data: '2027-01-22', hora: '16:20' }, { data: '2027-01-22', hora: '09:00' })).toBe(1);
+    expect(compararEmbarque({ data: '2027-01-21' }, { data: '2027-01-22' })).toBe(-1);
+    expect(compararEmbarque({ data: '' }, { data: '2027-01-22' })).toBe(1);
+    expect(compararEmbarque({ data: '2027-01-22' }, { data: '2027-01-22' })).toBe(0);
   });
 });

@@ -1,5 +1,8 @@
 import { cityForAirportCode, loadAirportCodeCityLookup } from '$lib/airportCodeCityLookup';
 import { VTUR_LOGO_URL } from '$lib/brand';
+
+import { printHelperScriptTag } from '$lib/security/printHelper';
+import { compararEmbarque } from '$lib/quote/printFlights';
 /**
  * exportQuotePdfClient.ts — vtur-svelte
  *
@@ -2042,11 +2045,14 @@ function buildRot3DetalhamentoOrcHtml(items: QuoteItemForPdf[], _defaultCurrency
   const porData = [...items].sort((a, b) =>
     String(a.start_date || '9999').localeCompare(String(b.start_date || '9999'))
   );
-  const dataPrimeiroTrecho = (i: QuoteItemForPdf) =>
-    rot3Legs(i)[0]?.dataSaida || String(i.start_date || '9999');
+  // Mesma regra do PDF do roteiro: data e, no mesmo dia, hora do primeiro embarque.
+  const primeiroEmbarque = (i: QuoteItemForPdf) => {
+    const leg = rot3Legs(i)[0];
+    return { data: leg?.dataSaida || String(i.start_date || ''), hora: leg?.horaSaida || '' };
+  };
   const voos = porData
     .filter((i) => rot3Tipo(i) === 'voo')
-    .sort((a, b) => dataPrimeiroTrecho(a).localeCompare(dataPrimeiroTrecho(b)));
+    .sort((a, b) => compararEmbarque(primeiroEmbarque(a), primeiroEmbarque(b)));
   const hoteis = porData.filter((i) => rot3Tipo(i) === 'hotel');
   // Ingressos ganham grupo próprio, separado de passeios e demais serviços.
   const ingressos = porData.filter((i) => rot3Tipo(i) === 'ingresso');
@@ -3135,12 +3141,12 @@ export function buildQuotePreviewHtmlSync(params: {
 <body>
   <div class="toolbar">
     <label class="pv-modelo">Modelo
-      <select onchange="pvSwitchModelo(this.value)">
+      <select data-modelo-select>
         <option value="classico"${mostrarModerno ? '' : ' selected'}>Padrão</option>
         <option value="moderno"${mostrarModerno ? ' selected' : ''}>Moderno</option>
       </select>
     </label>
-    <button onclick="window.print()">Imprimir / Salvar em PDF</button>
+    <button type="button" data-print>Imprimir / Salvar em PDF</button>
   </div>
   <div class="modelo" data-modelo="classico"${mostrarModerno ? ' hidden' : ''}>
     <div class="pg">
@@ -3161,13 +3167,7 @@ export function buildQuotePreviewHtmlSync(params: {
       </div>
     </div>
   </div>
-  <script>
-    function pvSwitchModelo(modelo) {
-      document.querySelectorAll('.modelo').forEach(function (el) {
-        el.hidden = el.getAttribute('data-modelo') !== modelo;
-      });
-    }
-  </script>
+  ${printHelperScriptTag()}
 </body>
 </html>`;
 }

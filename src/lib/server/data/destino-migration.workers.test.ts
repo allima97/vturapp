@@ -1,4 +1,4 @@
-/// <reference types="@cloudflare/vitest-pool-workers" />
+/// <reference types="@cloudflare/vitest-pool-workers/types" />
 import { applyD1Migrations, env } from 'cloudflare:test';
 import { expect, it } from 'vitest';
 import { createDataClient } from './query';

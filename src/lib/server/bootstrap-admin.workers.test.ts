@@ -1,4 +1,4 @@
-/// <reference types="@cloudflare/vitest-pool-workers" />
+/// <reference types="@cloudflare/vitest-pool-workers/types" />
 // eslint-disable-next-line @typescript-eslint/triple-slash-reference -- declaração de tipos compartilhada dos testes
 /// <reference path="../testing/request-store.d.ts" />
 

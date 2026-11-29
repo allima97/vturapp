@@ -7,7 +7,7 @@
  *   npx vitest run --project workers src/lib/server/f4-02-estorno.workers.test.ts
  */
 
-/// <reference types="@cloudflare/vitest-pool-workers" />
+/// <reference types="@cloudflare/vitest-pool-workers/types" />
 
 import type { ApiEnv } from '$lib/server/api/types';
 type WorkerBindings = ApiEnv['Bindings'];

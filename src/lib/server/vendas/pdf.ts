@@ -293,7 +293,7 @@ export function gerarComprovanteHtml(
 
   <!-- botão impressão (oculto ao imprimir) -->
   <div class="no-print" style="text-align:right; margin-top:6mm">
-    <button onclick="window.print()"
+    <button type="button" data-print
       style="padding:8px 20px;background:#1B2C80;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:11pt">
       🖨 Imprimir / Salvar PDF
     </button>
@@ -306,6 +306,7 @@ export function gerarComprovanteHtml(
   </div>
 
 </div>
+  <script src="/print-helper.js" defer></script>
 </body>
 </html>`;
 }

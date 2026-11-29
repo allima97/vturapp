@@ -99,6 +99,7 @@
   import { roteiroCheckChips, roteiroPdfThemeCss, roteiroXChips } from '$lib/quote/roteiroPdfTheme';
   import { roteiroFlightStyles, sortFlightsByDeparture } from '$lib/quote/printFlights';
   import { MODERNO_CANON_CSS, ROT3_META_SEP, rot3ChecksHtml } from '$lib/quote/modernoCanon';
+  import { printHelperScriptTag } from '$lib/security/printHelper';
   import AbaItinerario from './_components/AbaItinerario.svelte';
   import GerarRoteiroIA from './_components/GerarRoteiroIA.svelte';
   import type { ModoAplicacaoIA, PedidoRoteiroIA, RascunhoRoteiroIA } from '$lib/roteiroIA/tipos';
@@ -2174,12 +2175,12 @@
           <div class="shell">
             <div class="toolbar">
               <label class="rot2-modelo">Modelo
-                <select onchange="rvSwitchModelo(this.value)">
+                <select data-modelo-select>
                   <option value="completo"${mostrarItinerario ? '' : ' selected'}>Padrão</option>
                   <option value="moderno"${mostrarModerno ? ' selected' : ''}>Moderno</option>
                 </select>
               </label>
-              <a class="print-action" href="#" onclick="event.preventDefault(); window.print();">Imprimir / Salvar em PDF</a>
+              <a class="print-action" href="#" data-print>Imprimir / Salvar em PDF</a>
             </div>
             <div class="modelo" data-modelo="completo"${mostrarItinerario || mostrarModerno ? ' hidden' : ''}>
             ${incluirCabecalhoRodapePdf ? headerCardHtml : ''}
@@ -2212,13 +2213,7 @@
             <div class="modelo" data-modelo="moderno"${mostrarModerno ? '' : ' hidden'}>
               ${rot3ModernoBodyHtml}
             </div>
-            <script>
-              function rvSwitchModelo(modelo) {
-                document.querySelectorAll('.modelo').forEach(function (el) {
-                  el.hidden = el.getAttribute('data-modelo') !== modelo;
-                });
-              }
-            </scr${'ipt'}>
+            ${printHelperScriptTag()}
           </div>
         </body>
       </html>`;

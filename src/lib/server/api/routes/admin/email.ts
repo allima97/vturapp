@@ -1,5 +1,6 @@
 // Migrado para Hono de src/routes/api/v1/admin/email/+server.ts — corpo IDÊNTICO ao original
 // (só nome/assinatura do handler e caminhos de import mudaram). Ver src/lib/server/api/app.ts.
+import { cifrarCredencial } from '$lib/server/credentialCipher';
 import type { RequestEvent } from '@sveltejs/kit';
 import { error as httpError, json } from '@sveltejs/kit';
 import { buildFromEmails, loadEmailSettings, type EmailSettingsPayload } from '$lib/server/admin';
@@ -127,8 +128,12 @@ export async function handleAdminEmailPost(event: RequestEvent) {
       smtp_port: body.smtp_port === '' || body.smtp_port == null ? null : Number(body.smtp_port),
       smtp_secure: body.smtp_secure !== false,
       smtp_user: String(body.smtp_user || '').trim() || null,
-      smtp_pass: smtpPass === MASKED ? existingSmtpPass : smtpPass || null,
-      resend_api_key: resendKey === MASKED ? existingResendKey : resendKey || null,
+      // Gravadas cifradas (credentialCipher). As existentes, mantidas pelo placeholder
+      // mascarado, são recifradas se ainda estiverem em texto puro.
+      smtp_pass: await cifrarCredencial(smtpPass === MASKED ? existingSmtpPass : smtpPass || null),
+      resend_api_key: await cifrarCredencial(
+        resendKey === MASKED ? existingResendKey : resendKey || null
+      ),
       alerta_from_email: String(body.alerta_from_email || '').trim() || null,
       admin_from_email: String(body.admin_from_email || '').trim() || null,
       avisos_from_email: String(body.avisos_from_email || '').trim() || null,

@@ -32,7 +32,7 @@ import { readFileSync, writeFileSync, existsSync } from 'fs';
 import { resolve } from 'path';
 
 const WORKER_PATH = resolve('.svelte-kit/cloudflare/_worker.js');
-const MARKER = '// __scheduled_injected_v2__';
+const MARKER = '// __scheduled_injected_v3__';
 
 if (!existsSync(WORKER_PATH)) {
   console.error('[inject-scheduled] _worker.js não encontrado em:', WORKER_PATH);
@@ -43,7 +43,8 @@ if (!existsSync(WORKER_PATH)) {
 const original = readFileSync(WORKER_PATH, 'utf-8');
 
 // Idempotência: evitar injeção dupla
-if (original.includes(MARKER)) {
+// Qualquer versão anterior do marcador também conta: evita dois `export const scheduled`.
+if (original.includes(MARKER) || original.includes('// __scheduled_injected_')) {
   console.log('[inject-scheduled] Handler scheduled já injetado. Nada a fazer.');
   process.exit(0);
 }
@@ -69,8 +70,8 @@ async function __handleScheduled(event, env, ctx) {
 
   switch (schedule) {
     case __CRON_FIVE_MIN:
-      // F4-04: rebuild incremental do read model
-      console.log('[cron:5min] placeholder — lógica de rebuild em F4-04');
+      // Lembretes de consultoria por e-mail (src/lib/server/consultoriaLembretes.ts).
+      ctx.waitUntil(__dispararRotaCron('/api/v1/cron/lembretes-consultoria', env, ctx));
       break;
 
     case __CRON_NIGHTLY:
@@ -80,6 +81,33 @@ async function __handleScheduled(event, env, ctx) {
 
     default:
       console.warn(\`[cron] schedule desconhecido: \${schedule}\`);
+  }
+}
+
+// Chama a rota de cron pelo próprio handler fetch do Worker (worker_default, gerado
+// pelo adapter-cloudflare), sem sair para a rede. A rota exige o segredo CRON_SECRET.
+async function __dispararRotaCron(caminho, env, ctx) {
+  const segredo = env.CRON_SECRET_CONSULTORIA || env.CRON_SECRET;
+  if (!segredo) {
+    console.warn('[cron] CRON_SECRET não configurado: ' + caminho + ' não foi chamado.');
+    return;
+  }
+  try {
+    const base = env.WORKER_BASE_URL || 'https://cron.vturapp.internal';
+    const url = new URL(caminho, base);
+    const resposta = await worker_default.fetch(
+      new Request(url, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-cron-secret': segredo, origin: url.origin },
+        body: '{}'
+      }),
+      env,
+      ctx
+    );
+    const corpo = await resposta.text().catch(() => '');
+    if (!resposta.ok) console.error('[cron] ' + caminho + ' -> ' + resposta.status + ' ' + corpo.slice(0, 300));
+  } catch (err) {
+    console.error('[cron] falha ao chamar ' + caminho, err);
   }
 }
 

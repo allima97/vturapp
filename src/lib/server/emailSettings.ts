@@ -1,5 +1,6 @@
 import { getAdminClient, logServerError } from '$lib/server/v1';
 import { env } from '$env/dynamic/private';
+import { decifrarCredenciaisEmail } from '$lib/server/credentialCipher';
 
 export type EmailSettingsRow = {
   smtp_host: string | null;
@@ -72,7 +73,7 @@ export async function getEmailSettings(): Promise<EmailSettingsRow | null> {
       logServerError('Falha ao carregar admin_email_settings', error);
       return null;
     }
-    return (data as EmailSettingsRow) || null;
+    return decifrarCredenciaisEmail((data as EmailSettingsRow) || null);
   } catch (err) {
     logServerError('Erro ao carregar admin_email_settings', err);
     return null;

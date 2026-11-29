@@ -13,7 +13,7 @@
  * do zero, sem depender de dados pré-existentes.
  */
 
-/// <reference types="@cloudflare/vitest-pool-workers" />
+/// <reference types="@cloudflare/vitest-pool-workers/types" />
 
 import type { ApiEnv } from '$lib/server/api/types';
 type WorkerBindings = ApiEnv['Bindings'];
