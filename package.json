@@ -69,6 +69,7 @@
     "chart.js": "^4.5.1",
     "dompurify": "^3.4.2",
     "drizzle-orm": "^0.45.4",
+    "express": "^5.3.0",
     "fflate": "^0.8.2",
     "flowbite-svelte-icons": "^2.0.0",
     "hono": "^4.11.9",
@@ -87,5 +88,21 @@
     "@sveltejs/kit": {
       "cookie": "^0.7.2"
     }
-  }
+  },
+  "description": "CRM de vendas para agências de viagens, com identidade VTur, desenvolvido em SvelteKit + Flowbite-Svelte.",
+  "main": "eslint.config.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/allima97/vturapp.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/allima97/vturapp/issues"
+  },
+  "homepage": "https://github.com/allima97/vturapp#readme"
 }

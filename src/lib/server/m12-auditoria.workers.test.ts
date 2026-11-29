@@ -23,6 +23,7 @@ declare module 'cloudflare:test' {
 
 import { env, applyD1Migrations } from 'cloudflare:test';
 import { describe, it, expect, beforeEach } from 'vitest';
+import { limparD1 } from '$lib/testing/limparD1';
 import { getDb } from '$lib/server/db/client';
 import { empresas, membrosEmpresa, user, auditLogs } from '$lib/server/db/schema';
 import {
@@ -43,6 +44,8 @@ const USER_U2 = 'user-u2';
 
 async function setupFixtures() {
   await applyD1Migrations(env.DB, MIGRATIONS);
+  // Pool 0.13+: o banco não é mais zerado a cada teste; cada it() é autocontido.
+  await limparD1(env.DB);
   const db = getDb(env.DB);
 
   // Empresas

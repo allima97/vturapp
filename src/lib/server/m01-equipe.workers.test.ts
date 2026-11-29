@@ -20,7 +20,8 @@ declare module 'cloudflare:test' {
   interface ProvidedEnv extends WorkerBindings {}
 }
 
-import { vi } from 'vitest';
+import { vi, beforeEach } from 'vitest';
+import { limparD1 } from '$lib/testing/limparD1';
 vi.mock('$lib/brand', () => ({ default: '' }));
 
 import { describe, it, expect, beforeAll } from 'vitest';
@@ -97,6 +98,12 @@ describe('Suíte W — M01: Empresas e Membros', () => {
       typeof applyD1Migrations
     >[1];
     await applyD1Migrations(env.DB, MIGRATIONS);
+  });
+
+  // Pool 0.13+: o banco não é mais zerado a cada teste, e cada it() semeia a mesma
+  // empresa. Zerar antes de cada teste devolve o isolamento por teste.
+  beforeEach(async () => {
+    await limparD1(env.DB);
   });
 
   // ─── Empresa ──────────────────────────────────────────────────────────────
