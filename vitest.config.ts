@@ -20,6 +20,20 @@ const d1Migrations = (await readD1Migrations('./drizzle')).filter((migration) =>
  */
 export default defineConfig({
   test: {
+    // O better-auth (better-call) deixa uma rejeição interna "solta" quando a senha está
+    // errada, mesmo já tendo devolvido o 401 para a rota de login. O runtime de teste do
+    // pool 0.13+ passou a reportá-la e isso fazia a suíte falhar. Ignora só esse caso.
+    onUnhandledError(error) {
+      const e = error as { name?: string; body?: { code?: string }; errorStack?: string; stack?: string };
+      const pilha = `${e.errorStack ?? ''}${e.stack ?? ''}`;
+      if (
+        e.name === 'APIError' &&
+        e.body?.code === 'INVALID_EMAIL_OR_PASSWORD' &&
+        pilha.includes('better-auth')
+      ) {
+        return false;
+      }
+    },
     projects: [
       {
         extends: './vite.config.ts',

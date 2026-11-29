@@ -147,7 +147,7 @@ beforeAll(async () => {
   );
 
   // Seed das vendas: 100 por empresa — base compartilhada entre todos os testes
-  // (cada it() inicia com uma "cópia" do estado pós-beforeAll via isolatedStorage)
+  // (P2–P5 só leem; P1, que grava, roda por último)
   const drizzleDb = getDb(env.DB);
   for (const [i, empresaId] of EMPRESA_IDS.entries()) {
     for (let n = 0; n < N_VENDAS_POR_EMPRESA; n++) {
@@ -165,37 +165,6 @@ beforeAll(async () => {
 // ── Suíte P ───────────────────────────────────────────────────────────────────
 
 describe('Suíte P — F6-01: carga com volume representativo', () => {
-  // P1 ──────────────────────────────────────────────────────────────────────
-  it('P1. criarVenda: p95 < 200 ms com 100 inserções por empresa (500 no total)', async () => {
-    const tempos: number[] = [];
-
-    for (const [i, empresaId] of EMPRESA_IDS.entries()) {
-      const drizzleDb = getDb(env.DB);
-      for (let n = 0; n < N_VENDAS_POR_EMPRESA; n++) {
-        const t0 = performance.now();
-        await criarVenda(
-          drizzleDb,
-          empresaId,
-          USUARIO_IDS[i],
-          vendaSimples(empresaId, USUARIO_IDS[i]),
-          env.DB
-        );
-        tempos.push(performance.now() - t0);
-      }
-    }
-
-    tempos.sort((a, b) => a - b);
-    const p50 = percentile(tempos, 50);
-    const p95 = percentile(tempos, 95);
-    const p99 = percentile(tempos, 99);
-
-    console.log(
-      `[P1] criarVenda  n=${tempos.length}  p50=${p50.toFixed(1)}ms  p95=${p95.toFixed(1)}ms  p99=${p99.toFixed(1)}ms`
-    );
-
-    expect(p95, `p95 de criarVenda deve ser < 200 ms (foi ${p95.toFixed(1)} ms)`).toBeLessThan(200);
-  }, 180_000);
-
   // P2 ──────────────────────────────────────────────────────────────────────
   it('P2. listarVendas: p95 < 150 ms com 100 registros por empresa (dados frios)', async () => {
     const tempos: number[] = [];
@@ -279,4 +248,38 @@ describe('Suíte P — F6-01: carga com volume representativo', () => {
       expect(resumo.valorTotalCentavos).toBe(esperado);
     }
   }, 30_000);
+
+  // P1 roda por último: é o único teste que grava (100 vendas a mais por empresa). Com o
+  // pool 0.13+ o banco não volta ao estado do beforeAll entre os testes, e essas vendas
+  // mudariam os totais conferidos em P2–P5.
+  // P1 ──────────────────────────────────────────────────────────────────────
+  it('P1. criarVenda: p95 < 200 ms com 100 inserções por empresa (500 no total)', async () => {
+    const tempos: number[] = [];
+
+    for (const [i, empresaId] of EMPRESA_IDS.entries()) {
+      const drizzleDb = getDb(env.DB);
+      for (let n = 0; n < N_VENDAS_POR_EMPRESA; n++) {
+        const t0 = performance.now();
+        await criarVenda(
+          drizzleDb,
+          empresaId,
+          USUARIO_IDS[i],
+          vendaSimples(empresaId, USUARIO_IDS[i]),
+          env.DB
+        );
+        tempos.push(performance.now() - t0);
+      }
+    }
+
+    tempos.sort((a, b) => a - b);
+    const p50 = percentile(tempos, 50);
+    const p95 = percentile(tempos, 95);
+    const p99 = percentile(tempos, 99);
+
+    console.log(
+      `[P1] criarVenda  n=${tempos.length}  p50=${p50.toFixed(1)}ms  p95=${p95.toFixed(1)}ms  p99=${p99.toFixed(1)}ms`
+    );
+
+    expect(p95, `p95 de criarVenda deve ser < 200 ms (foi ${p95.toFixed(1)} ms)`).toBeLessThan(200);
+  }, 180_000);
 });
