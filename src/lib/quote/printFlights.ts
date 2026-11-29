@@ -36,6 +36,47 @@ function codigo(value: string) {
   return /^[A-Za-z]{3}$/.test(token) ? token.toUpperCase() : '';
 }
 
+function chaveData(value: string | null | undefined) {
+  const v = text(value);
+  const iso = v.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (iso) return `${iso[1]}${iso[2]}${iso[3]}`;
+  const br = v.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+  if (br) return `${br[3]}${br[2]}${br[1]}`;
+  return '';
+}
+
+function chaveHora(value: string | null | undefined) {
+  const m = text(value).match(/(\d{1,2}):(\d{2})/);
+  return m ? `${m[1].padStart(2, '0')}${m[2]}` : '';
+}
+
+/**
+ * Ordena os trechos aéreos por dia/hora de embarque. Trechos sem data
+ * mantêm a posição relativa original e vão para o fim.
+ */
+export function sortFlightsByDeparture<
+  T extends Pick<PrintFlight, 'data_voo' | 'data_inicio' | 'hora_saida'>
+>(items: T[]): T[] {
+  return items
+    .map((item, index) => ({
+      item,
+      index,
+      data: chaveData(item.data_voo || item.data_inicio),
+      hora: chaveHora(item.hora_saida)
+    }))
+    .sort((a, b) => {
+      if (a.data && b.data) {
+        if (a.data !== b.data) return a.data < b.data ? -1 : 1;
+        if (a.hora && b.hora && a.hora !== b.hora) return a.hora < b.hora ? -1 : 1;
+        return a.index - b.index;
+      }
+      if (a.data) return -1;
+      if (b.data) return 1;
+      return a.index - b.index;
+    })
+    .map(({ item }) => item);
+}
+
 function conector() {
   return `<span class="lni"><span class="ln" style="width:50px"></span></span>`;
 }

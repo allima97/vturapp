@@ -97,7 +97,7 @@
   import { nomeCidadeNoPdf } from './_components/preview-cidade';
   import { roteiroCardStyles } from '$lib/utils/printLayout';
   import { roteiroCheckChips, roteiroPdfThemeCss, roteiroXChips } from '$lib/quote/roteiroPdfTheme';
-  import { roteiroFlightStyles } from '$lib/quote/printFlights';
+  import { roteiroFlightStyles, sortFlightsByDeparture } from '$lib/quote/printFlights';
   import { MODERNO_CANON_CSS, ROT3_META_SEP, rot3ChecksHtml } from '$lib/quote/modernoCanon';
   import AbaItinerario from './_components/AbaItinerario.svelte';
   import GerarRoteiroIA from './_components/GerarRoteiroIA.svelte';
@@ -1351,8 +1351,10 @@
           )
         : '';
 
-    const transportesItems = transportes.filter(
-      (item) => item.trecho || item.cia_aerea || item.fornecedor || item.data_voo
+    const transportesItems = sortFlightsByDeparture(
+      transportes.filter(
+        (item) => item.trecho || item.cia_aerea || item.fornecedor || item.data_voo
+      )
     );
     const transportesHtml = renderPreviewFlights(transportesItems, formatPreviewDate);
 
