@@ -13,6 +13,12 @@ import {
 import { DYNAMIC_READ_HEADERS, NO_STORE_HEADERS } from '$lib/server/httpCache';
 import { invalidateConsultoriaReadModels } from '$lib/server/readModelCache';
 import { complementoDestinoOperacional } from '$lib/server/destinoOperacional';
+import { chunkArray } from '$lib/utils/array';
+import {
+  CONSULTORIA_IN_BATCH,
+  podeAcessarConsultoria,
+  resolveConsultoriaAutorIds
+} from './escopo';
 
 // Espelha: vtur-app/src/pages/api/consultorias/
 // Tabela: consultorias_online
@@ -65,10 +71,15 @@ export async function handleConsultoriasGet(event: RequestEvent) {
     const user = await requireAuthenticatedUser(event);
     const scope = await resolveUserScope(client, user.id);
 
-    let query = client
-      .from('consultorias_online')
-      .select(
-        `
+    const autorIds = await resolveConsultoriaAutorIds(client, scope, user.id);
+    const status = event.url.searchParams.get('status');
+    const LIMITE = 200;
+
+    const montarConsulta = () => {
+      let query = client
+        .from('consultorias_online')
+        .select(
+          `
         id,
         cliente_id,
         cliente_nome,
@@ -85,22 +96,32 @@ export async function handleConsultoriasGet(event: RequestEvent) {
         created_at,
         updated_at
       `
-      )
-      .order('data_hora', { ascending: true })
-      .limit(200);
+        )
+        .order('data_hora', { ascending: true })
+        .limit(LIMITE);
 
-    // Filtro por status (fechada/aberta)
-    const status = event.url.searchParams.get('status');
-    if (status === 'fechada') query = query.eq('fechada', true);
-    else if (status === 'aberta') query = query.eq('fechada', false);
+      // Filtro por status (fechada/aberta)
+      if (status === 'fechada') query = query.eq('fechada', true);
+      else if (status === 'aberta') query = query.eq('fechada', false);
+      return query;
+    };
 
-    // Não-admin vê apenas as próprias consultorias
-    if (!scope.isAdmin && !scope.isGestor && !scope.isMaster) {
-      query = query.eq('created_by', user.id);
+    let data: Array<Record<string, unknown>> = [];
+    if (autorIds === null) {
+      // Admin do sistema: sem filtro de empresa.
+      const { data: rows, error } = await montarConsulta();
+      if (error) throw error;
+      data = (rows || []) as Array<Record<string, unknown>>;
+    } else {
+      // Escopo por empresa: só consultorias criadas por autores permitidos.
+      for (const lote of chunkArray(autorIds, CONSULTORIA_IN_BATCH)) {
+        const { data: rows, error } = await montarConsulta().in('created_by', lote);
+        if (error) throw error;
+        data.push(...((rows || []) as Array<Record<string, unknown>>));
+      }
+      data.sort((a, b) => String(a.data_hora || '').localeCompare(String(b.data_hora || '')));
+      data = data.slice(0, LIMITE);
     }
-
-    const { data, error } = await query;
-    if (error) throw error;
 
     return json(data || [], { headers: DYNAMIC_READ_HEADERS });
   } catch (err) {
@@ -212,7 +233,7 @@ export async function handleConsultoriasPatch(event: RequestEvent) {
       return errorResponse('id da consultoria inválido.', 400);
     }
 
-    // Verificar acesso: dono ou admin/gestor/master
+    // Verificar acesso: dono, admin, ou gestor/master da empresa de quem criou
     const { data: existing, error: checkErr } = await client
       .from('consultorias_online')
       .select('id, created_by')
@@ -223,11 +244,8 @@ export async function handleConsultoriasPatch(event: RequestEvent) {
     if (!existing) return errorResponse('Consultoria não encontrada.', 404);
     const existingConsultoria = existing as ConsultoriaExistingRow;
 
-    const podeEditar =
-      scope.isAdmin ||
-      scope.isGestor ||
-      scope.isMaster ||
-      existingConsultoria.created_by === user.id;
+    const autorIds = await resolveConsultoriaAutorIds(client, scope, user.id);
+    const podeEditar = podeAcessarConsultoria(autorIds, existingConsultoria.created_by);
 
     if (!podeEditar) {
       return json(

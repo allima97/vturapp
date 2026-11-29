@@ -23,6 +23,12 @@ compatibility_flags = ["nodejs_compat"]
 #     wrangler secret put WORKER_BASE_URL
 #
 # ─────────────────────────────────────────────────────────────────────────────
+# Workers Logs: guarda os console.log/error do Worker com busca no painel da Cloudflare
+# (antes só apareciam no `wrangler tail` ao vivo).
+[observability]
+enabled = true
+head_sampling_rate = 1
+
 # PLACEMENT
 # Oregon permanece como placement atual. Reavaliar latencia com D1 antes de mudar.
 [placement]
@@ -82,6 +88,12 @@ name = "vturapp-staging"
 compatibility_date = "2026-04-19"
 compatibility_flags = ["nodejs_compat"]
 
+# Workers Logs: guarda os console.log/error do Worker com busca no painel da Cloudflare
+# (antes só apareciam no `wrangler tail` ao vivo).
+[env.staging.observability]
+enabled = true
+head_sampling_rate = 1
+
 [env.staging.placement]
 region = "aws:us-west-2"
 
@@ -131,6 +143,12 @@ crons = ["*/5 * * * *", "7 6 * * *"]
 name = "vturapp"
 compatibility_date = "2026-04-19"
 compatibility_flags = ["nodejs_compat"]
+
+# Workers Logs: guarda os console.log/error do Worker com busca no painel da Cloudflare
+# (antes só apareciam no `wrangler tail` ao vivo).
+[env.production.observability]
+enabled = true
+head_sampling_rate = 1
 
 [env.production.placement]
 region = "aws:us-west-2"
