@@ -77,6 +77,12 @@ export default defineWorkspace([
       include: ['**/*.workers.test.ts'],
       poolOptions: {
         workers: {
+          // VPW_SEM_ISOLAMENTO=1 desliga o "isolated storage" do pool. Contorna o defeito
+          // conhecido do vitest-pool-workers < 0.13 ("Expected .sqlite, got ...sqlite-shm")
+          // quando o runtime deixa os bancos internos em modo WAL. Sem isolamento, os
+          // testes de um mesmo arquivo compartilham o D1 de teste. Padrão: isolado.
+          isolatedStorage: process.env.VPW_SEM_ISOLAMENTO !== '1',
+          singleWorker: process.env.VPW_SEM_ISOLAMENTO === '1',
           wrangler: { configPath: './wrangler.test.toml' },
           miniflare: {
             bindings: {
