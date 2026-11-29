@@ -1708,12 +1708,31 @@
           .join('')
       : '';
 
+    // Resumo do Moderno: cidades do itinerário (na ordem dos dias) + todas as
+    // "Cidades Visitadas" (mesma informação que o modelo completo exibe em "Cidades:").
+    const rot3SplitCidades = (valor: string | null | undefined) =>
+      String(valor || '')
+        .split(/\s*[•|\/]\s*/)
+        .map((parte) => nomeCidadeNoPdf(parte.trim()))
+        .filter(Boolean);
+    const rot3Visitadas = rot3SplitCidades([inicioCidade, fimCidade].filter(Boolean).join(' • '));
+    const rot3Tem = (lista: string[], cidade: string) =>
+      lista.some((item) => item.toLowerCase() === cidade.toLowerCase());
+    const rot3PrimeiroTrecho = String(transportesItems[0]?.trecho || '');
+    const rot3OrigemVoo = nomeCidadeNoPdf(
+      (rot3PrimeiroTrecho.split(/\s*(?:→|->|—|--)\s*|\s+[-–]\s+/)[0] || '').trim()
+    );
     const rot3CidadesResumo: string[] = [];
-    let rot3CidadeOrig = nomeCidadeNoPdf((inicioCidade.split('•')[0] || '').trim()).toLowerCase();
     for (const dia of diasItems) {
-      const c = nomeCidadeNoPdf((dia.cidade || '').trim());
-      if (c && c.toLowerCase() !== rot3CidadeOrig && !rot3CidadesResumo.includes(c))
-        rot3CidadesResumo.push(c);
+      for (const c of rot3SplitCidades(dia.cidade)) {
+        // cidade de embarque (ex.: São Paulo) só entra se estiver nas Cidades Visitadas
+        const ehOrigem =
+          rot3OrigemVoo && c.toLowerCase() === rot3OrigemVoo.toLowerCase() && !rot3Tem(rot3Visitadas, c);
+        if (!ehOrigem && !rot3Tem(rot3CidadesResumo, c)) rot3CidadesResumo.push(c);
+      }
+    }
+    for (const c of rot3Visitadas) {
+      if (!rot3Tem(rot3CidadesResumo, c)) rot3CidadesResumo.push(c);
     }
 
     const _calIcon = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:3px;position:relative;top:-1px"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`;
