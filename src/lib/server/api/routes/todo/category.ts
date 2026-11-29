@@ -55,14 +55,14 @@ export async function handleTodoCategoryPost(event: RequestEvent) {
 
     const nome = String(body?.nome || '').trim();
     if (!nome) {
-      return json({ error: 'nome obrigatorio.' }, { status: 400, headers: NO_STORE_HEADERS });
+      return json({ error: 'nome obrigatório.' }, { status: 400, headers: NO_STORE_HEADERS });
     }
 
     const cor = String(body?.cor || '').trim() || null;
 
     if (isEdit) {
       if (!isUuid(id)) {
-        return json({ error: 'id invalido.' }, { status: 400, headers: NO_STORE_HEADERS });
+        return json({ error: 'id inválido.' }, { status: 400, headers: NO_STORE_HEADERS });
       }
 
       const { data: existing, error: existingError } = await client
@@ -74,7 +74,7 @@ export async function handleTodoCategoryPost(event: RequestEvent) {
       if (existingError) throw existingError;
       if (!existing) {
         return json(
-          { error: 'Categoria nao encontrada.' },
+          { error: 'Categoria não encontrada.' },
           { status: 404, headers: NO_STORE_HEADERS }
         );
       }
@@ -131,7 +131,7 @@ export async function handleTodoCategoryDelete(event: RequestEvent) {
 
     const id = String(event.url.searchParams.get('id') || '').trim();
     if (!isUuid(id)) {
-      return json({ error: 'id invalido.' }, { status: 400, headers: NO_STORE_HEADERS });
+      return json({ error: 'id inválido.' }, { status: 400, headers: NO_STORE_HEADERS });
     }
 
     const { data: existing, error: existingError } = await client
@@ -143,7 +143,7 @@ export async function handleTodoCategoryDelete(event: RequestEvent) {
     if (existingError) throw existingError;
     if (!existing) {
       return json(
-        { error: 'Categoria nao encontrada.' },
+        { error: 'Categoria não encontrada.' },
         { status: 404, headers: NO_STORE_HEADERS }
       );
     }
@@ -163,7 +163,7 @@ export async function handleTodoCategoryDelete(event: RequestEvent) {
     if (linkError) throw linkError;
     if (Number(count || 0) > 0) {
       return json(
-        { error: 'Nao e possivel excluir categoria com tarefa vinculada.' },
+        { error: 'Não e possível excluir categoria com tarefa vinculada.' },
         { status: 400, headers: NO_STORE_HEADERS }
       );
     }

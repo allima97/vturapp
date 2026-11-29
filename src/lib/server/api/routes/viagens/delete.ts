@@ -103,7 +103,7 @@ export async function handleViagensDeletePost(event: RequestEvent) {
       : await affectedQuery.eq('id', id);
 
     if (!affectedRows || affectedRows.length === 0) {
-      return json({ error: 'Viagem nao encontrada.' }, { status: 404, headers: NO_STORE_HEADERS });
+      return json({ error: 'Viagem não encontrada.' }, { status: 404, headers: NO_STORE_HEADERS });
     }
 
     const companySet = cleanStringSet(companyIds);
@@ -125,7 +125,7 @@ export async function handleViagensDeletePost(event: RequestEvent) {
       .map((row) => String(row.id || '').trim())
       .filter((rowId) => isUuid(rowId));
     if (allowedIds.length === 0) {
-      return json({ error: 'Viagem nao encontrada.' }, { status: 404, headers: NO_STORE_HEADERS });
+      return json({ error: 'Viagem não encontrada.' }, { status: 404, headers: NO_STORE_HEADERS });
     }
 
     for (const batch of chunkArray(allowedIds)) {

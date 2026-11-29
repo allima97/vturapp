@@ -27,7 +27,7 @@ export async function handleTodoItemIdGet(event: RequestEvent) {
 
     const id = String(event.params.id || '').trim();
     if (!isUuid(id)) {
-      return json({ error: 'id invalido.' }, { status: 400, headers: NO_STORE_HEADERS });
+      return json({ error: 'id inválido.' }, { status: 400, headers: NO_STORE_HEADERS });
     }
 
     const result = await getCachedReadModel({
@@ -53,7 +53,7 @@ export async function handleTodoItemIdGet(event: RequestEvent) {
 
         if (error) throw error;
         if (!data || data.tipo !== 'todo') {
-          return { error: 'Tarefa nao encontrada.', status: 404 };
+          return { error: 'Tarefa não encontrada.', status: 404 };
         }
         if (!scope.isAdmin && String(data.user_id || '') !== user.id) {
           return { error: 'Sem acesso a esta tarefa.', status: 403 };

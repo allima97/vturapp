@@ -637,6 +637,7 @@
               <div class="mb-4 flex items-center justify-between">
                 <p class="font-medium text-slate-900">Tarifa {index + 1}</p>
                 <Button
+                  ariaLabel="Remover"
                   variant="ghost"
                   size="sm"
                   color="red"

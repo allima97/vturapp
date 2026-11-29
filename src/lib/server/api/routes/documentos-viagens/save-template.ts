@@ -101,7 +101,7 @@ export async function handleDocumentosViagensSaveTemplatePost(event: RequestEven
     const body = readDocumentoViagemTemplateBody(bodyResult.data);
     const id = String(body?.id || '').trim();
     if (!isUuid(id))
-      return json({ error: 'id invalido.' }, { status: 400, headers: NO_STORE_HEADERS });
+      return json({ error: 'id inválido.' }, { status: 400, headers: NO_STORE_HEADERS });
 
     const { data: currentDoc, error: currentDocError } = await client
       .from('documentos_viagens')
@@ -111,7 +111,7 @@ export async function handleDocumentosViagensSaveTemplatePost(event: RequestEven
     if (currentDocError) throw currentDocError;
     if (!currentDoc)
       return json(
-        { error: 'Documento nao encontrado.' },
+        { error: 'Documento não encontrado.' },
         { status: 404, headers: NO_STORE_HEADERS }
       );
 
@@ -133,10 +133,10 @@ export async function handleDocumentosViagensSaveTemplatePost(event: RequestEven
     const templateFields = normalizeFields(body?.template_fields);
 
     if (!title)
-      return json({ error: 'title obrigatorio.' }, { status: 400, headers: NO_STORE_HEADERS });
+      return json({ error: 'title obrigatório.' }, { status: 400, headers: NO_STORE_HEADERS });
     if (!templateText.trim())
       return json(
-        { error: 'template_text obrigatorio.' },
+        { error: 'template_text obrigatório.' },
         { status: 400, headers: NO_STORE_HEADERS }
       );
 
@@ -157,7 +157,7 @@ export async function handleDocumentosViagensSaveTemplatePost(event: RequestEven
     if (error) throw error;
     if (!data)
       return json(
-        { error: 'Documento nao encontrado.' },
+        { error: 'Documento não encontrado.' },
         { status: 404, headers: NO_STORE_HEADERS }
       );
 

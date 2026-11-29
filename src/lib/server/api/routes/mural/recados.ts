@@ -42,7 +42,7 @@ function readMuralRecadoBody(value: unknown): MuralRecadoBody {
 export async function handleMuralRecadosGet(event: RequestEvent) {
   try {
     const companyId = String(event.url.searchParams.get('company_id') || '').trim();
-    if (!companyId) return noStoreTextResponse('company_id obrigatorio.', 400);
+    if (!companyId) return noStoreTextResponse('company_id obrigatório.', 400);
 
     const { client, user, scope } = await requireMuralScope(event);
     const denied = await assertCompanyAccess(client, scope, companyId);
@@ -87,7 +87,7 @@ export async function handleMuralRecadosPost(event: RequestEvent) {
 
     const rawCompanyId = String(body?.company_id || '').trim();
     const companyId = rawCompanyId || String(scope.companyId || '').trim();
-    if (!companyId) return noStoreTextResponse('company_id obrigatorio.', 400);
+    if (!companyId) return noStoreTextResponse('company_id obrigatório.', 400);
 
     const denied = await assertCompanyAccess(client, scope, companyId);
     if (denied) return denied;

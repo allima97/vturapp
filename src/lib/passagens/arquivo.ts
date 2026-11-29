@@ -68,8 +68,7 @@ export async function extrairTextoArquivo(
     progresso('Lendo PDF...');
     const pdfjs = await import('pdfjs-dist');
     pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
-    // Atenção: pdfjs-dist < 6.2.108 tem falha de execução de JavaScript com PDF malicioso
-    // (GHSA, npm audit). A 5.x não tem opção que desligue isso; a correção é subir para 6.x.
+    // pdfjs-dist 6.x: corrige a execução de JavaScript com PDF malicioso (< 6.2.108).
     const documento = await pdfjs.getDocument({ data: await arquivo.arrayBuffer() }).promise;
     try {
       if (documento.numPages > LIMITE_PAGINAS)

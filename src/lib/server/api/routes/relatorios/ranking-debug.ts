@@ -213,11 +213,11 @@ export async function handleRelatoriosRankingDebugGet(event: RequestEvent) {
     const contribuicoesMes = event.url.searchParams.get('contribuicoes_mes');
     if (contribuicoesMes) {
       if (!/^\d{4}-\d{2}$/.test(String(contribuicoesMes))) {
-        return debugJson({ error: 'Mes invalido.' }, { status: 400 });
+        return debugJson({ error: 'Mes inválido.' }, { status: 400 });
       }
       const range = monthRangeFromKey(contribuicoesMes);
       if (!range) {
-        return debugJson({ error: 'Mes invalido.' }, { status: 400 });
+        return debugJson({ error: 'Mes inválido.' }, { status: 400 });
       }
       const { inicio, fim } = range;
       const requestedLimit = parseIntSafe(
@@ -326,7 +326,7 @@ export async function handleRelatoriosRankingDebugGet(event: RequestEvent) {
     if (vendedorBusca.length >= 2) {
       const range = monthRangeFromKey(mesBusca);
       if (!range) {
-        return debugJson({ error: 'Mes invalido.' }, { status: 400 });
+        return debugJson({ error: 'Mes inválido.' }, { status: 400 });
       }
       const { inicio, fim } = range;
 
@@ -542,7 +542,7 @@ export async function handleRelatoriosRankingDebugGet(event: RequestEvent) {
     if (auditoriaMes) {
       const range = monthRangeFromKey(auditoriaMes);
       if (!range) {
-        return debugJson({ error: 'Mes invalido.' }, { status: 400 });
+        return debugJson({ error: 'Mes inválido.' }, { status: 400 });
       }
       const { inicio, fim } = range;
       const empresaId = event.url.searchParams.get('empresa_id');
@@ -735,7 +735,7 @@ export async function handleRelatoriosRankingDebugGet(event: RequestEvent) {
       const mesBusca2 = event.url.searchParams.get('mes') || '2026-04';
       const range2 = monthRangeFromKey(mesBusca2);
       if (!range2) {
-        return debugJson({ error: 'Mes invalido.' }, { status: 400 });
+        return debugJson({ error: 'Mes inválido.' }, { status: 400 });
       }
       const inicio2 = range2.inicio;
       const fim2 = range2.fim;

@@ -132,7 +132,7 @@ export async function handleVendasComplementaresGet(event: RequestEvent) {
     const vendaId = String(event.url.searchParams.get('venda_id') || '').trim();
     const busca = normalizeText(String(event.url.searchParams.get('q') || '').trim());
     if (!isUuid(vendaId)) {
-      return new Response('venda_id invalido.', { status: 400, headers: NO_STORE_HEADERS });
+      return new Response('venda_id inválido.', { status: 400, headers: NO_STORE_HEADERS });
     }
 
     const companyIds = resolveScopedCompanyIds(
@@ -203,7 +203,7 @@ export async function handleVendasComplementaresGet(event: RequestEvent) {
       extraSelect: 'cliente_id'
     });
     if (!currentSale) {
-      return new Response('Venda nao encontrada.', { status: 404, headers: NO_STORE_HEADERS });
+      return new Response('Venda não encontrada.', { status: 404, headers: NO_STORE_HEADERS });
     }
 
     // Fase 3.7 (velocidade): consultas que não dependem uma da outra rodam juntas.

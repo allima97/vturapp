@@ -62,7 +62,7 @@ it('retorna erro explícito ao esgotar o tempo de consulta', async () => {
   await vi.advanceTimersByTimeAsync(15_000);
   const response = await result;
   expect(response.status).toBe(502);
-  expect(await response.json()).toEqual({ error: 'Nao foi possivel consultar o CEP.' });
+  expect(await response.json()).toEqual({ error: 'Não foi possível consultar o CEP.' });
 });
 
 it('distingue CEP inexistente de CEP inválido', async () => {

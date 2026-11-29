@@ -134,12 +134,12 @@ export async function handleAdminTiposUsuarioPost(event: RequestEvent) {
 
     if (action === 'delete') {
       if (!id)
-        return new Response('Tipo de usuario nao informado.', {
+        return new Response('Tipo de usuário não informado.', {
           status: 400,
           headers: NO_STORE_HEADERS
         });
       if (!managedTypes.some((row) => row.id === id)) {
-        return new Response('Tipo de usuario fora do escopo.', {
+        return new Response('Tipo de usuário fora do escopo.', {
           status: 403,
           headers: NO_STORE_HEADERS
         });
@@ -153,13 +153,13 @@ export async function handleAdminTiposUsuarioPost(event: RequestEvent) {
     const description = String(body.description || '').trim() || null;
 
     if (!name) {
-      return new Response('Nome do tipo de usuario obrigatorio.', {
+      return new Response('Nome do tipo de usuário obrigatório.', {
         status: 400,
         headers: NO_STORE_HEADERS
       });
     }
     if (!scope.isAdmin && isRestrictedUserTypeName(name)) {
-      return new Response('Sem permissao para criar ou editar perfis ADMIN/MASTER.', {
+      return new Response('Sem permissão para criar ou editar perfis ADMIN/MASTER.', {
         status: 403,
         headers: NO_STORE_HEADERS
       });
@@ -167,7 +167,7 @@ export async function handleAdminTiposUsuarioPost(event: RequestEvent) {
 
     if (id) {
       if (!managedTypes.some((row) => row.id === id)) {
-        return new Response('Tipo de usuario fora do escopo.', {
+        return new Response('Tipo de usuário fora do escopo.', {
           status: 403,
           headers: NO_STORE_HEADERS
         });

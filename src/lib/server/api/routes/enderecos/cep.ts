@@ -45,7 +45,7 @@ export const handleEnderecosCepGet = async ({
   const cep = String(url.searchParams.get('cep') || '').replace(/\D/g, '');
 
   if (cep.length !== 8) {
-    return json({ error: 'CEP invalido.' }, { status: 400, headers: NO_STORE_HEADERS });
+    return json({ error: 'CEP inválido.' }, { status: 400, headers: NO_STORE_HEADERS });
   }
 
   try {
@@ -61,20 +61,20 @@ export const handleEnderecosCepGet = async ({
     );
 
     if (!response.ok) {
-      return json({ error: 'CEP indisponivel.' }, { status: 502, headers: NO_STORE_HEADERS });
+      return json({ error: 'CEP indisponível.' }, { status: 502, headers: NO_STORE_HEADERS });
     }
 
     const contentType = String(response.headers.get('content-type') || '').toLowerCase();
     if (contentType && !contentType.includes('application/json')) {
       return json(
-        { error: 'Resposta invalida do provedor de CEP.' },
+        { error: 'Resposta inválida do provedor de CEP.' },
         { status: 502, headers: NO_STORE_HEADERS }
       );
     }
 
     const data = (await response.json()) as ViaCepResponse;
     if (data?.erro) {
-      return json({ error: 'CEP nao encontrado.' }, { status: 404, headers: NO_STORE_HEADERS });
+      return json({ error: 'CEP não encontrado.' }, { status: 404, headers: NO_STORE_HEADERS });
     }
 
     return json(
@@ -95,7 +95,7 @@ export const handleEnderecosCepGet = async ({
   } catch (err) {
     logServerError('[enderecos/cep] falha ao consultar CEP', err);
     return json(
-      { error: 'Nao foi possivel consultar o CEP.' },
+      { error: 'Não foi possível consultar o CEP.' },
       { status: 502, headers: NO_STORE_HEADERS }
     );
   }

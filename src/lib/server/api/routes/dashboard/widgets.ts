@@ -138,7 +138,7 @@ export async function handleDashboardWidgetsPost(event: RequestEvent) {
     const items = normalizeItems(isRecord(body) ? body.items : undefined);
 
     if (!items.length) {
-      return new Response('items obrigatorio.', { status: 400, headers: NO_STORE_TEXT_HEADERS });
+      return new Response('items obrigatório.', { status: 400, headers: NO_STORE_TEXT_HEADERS });
     }
 
     const rows = items.slice(0, 80).map((item, idx) => ({

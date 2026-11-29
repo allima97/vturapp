@@ -127,7 +127,7 @@ export async function handleRoteirosPost(event: RequestEvent) {
     const dados = event.locals.dados;
     const { session, user } = await event.locals.safeGetSession();
     if (!session || !user) {
-      return new Response('Sessao invalida.', { status: 401, headers: NO_STORE_HEADERS });
+      return new Response('Sessão inválida.', { status: 401, headers: NO_STORE_HEADERS });
     }
 
     const body =
@@ -393,7 +393,7 @@ export async function handleRoteirosDelete(event: RequestEvent) {
     const dados = event.locals.dados;
     const { session, user } = await event.locals.safeGetSession();
     if (!session || !user) {
-      return new Response('Sessao invalida.', { status: 401, headers: NO_STORE_HEADERS });
+      return new Response('Sessão inválida.', { status: 401, headers: NO_STORE_HEADERS });
     }
 
     const id = String(event.url.searchParams.get('id') || '').trim();
@@ -434,7 +434,7 @@ export async function handleRoteirosPatch(event: RequestEvent) {
     const dados = event.locals.dados;
     const { session, user } = await event.locals.safeGetSession();
     if (!session || !user) {
-      return new Response('Sessao invalida.', { status: 401, headers: NO_STORE_HEADERS });
+      return new Response('Sessão inválida.', { status: 401, headers: NO_STORE_HEADERS });
     }
 
     const body =
@@ -471,7 +471,7 @@ export async function handleRoteirosPatch(event: RequestEvent) {
       const { tipo, valor } = body;
       if (!tipo || !valor) {
         return json(
-          { error: 'tipo e valor obrigatorios.' },
+          { error: 'tipo e valor obrigatórios.' },
           { status: 400, headers: NO_STORE_HEADERS }
         );
       }
@@ -480,7 +480,7 @@ export async function handleRoteirosPatch(event: RequestEvent) {
       const safeValor = String(valor).trim().slice(0, 160);
       if (!safeTipo || !safeValor) {
         return json(
-          { error: 'tipo e valor obrigatorios.' },
+          { error: 'tipo e valor obrigatórios.' },
           { status: 400, headers: NO_STORE_HEADERS }
         );
       }
@@ -535,13 +535,13 @@ export async function handleRoteirosPatch(event: RequestEvent) {
     if (action === 'sugestoes-remover') {
       const suggestionId = typeof body.id === 'string' ? body.id : '';
       if (!isUuid(suggestionId)) {
-        return json({ error: 'ID invalido.' }, { status: 400, headers: NO_STORE_HEADERS });
+        return json({ error: 'ID inválido.' }, { status: 400, headers: NO_STORE_HEADERS });
       }
       await dados.from('roteiro_sugestoes').delete().eq('id', suggestionId);
       return json({ ok: true }, { headers: NO_STORE_HEADERS });
     }
 
-    return json({ error: 'Acao invalida.' }, { status: 400, headers: NO_STORE_HEADERS });
+    return json({ error: 'Ação inválida.' }, { status: 400, headers: NO_STORE_HEADERS });
   } catch (err) {
     logServerError('[roteiros] falha ao processar sugestoes', err);
     return toErrorResponse(err, 'Erro ao processar sugestoes.');

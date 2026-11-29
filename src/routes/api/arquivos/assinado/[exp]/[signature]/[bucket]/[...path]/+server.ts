@@ -14,6 +14,6 @@ export const GET: RequestHandler = async ({ params }) => {
   );
   if (!valid) throw error(401, 'link expirado');
   const result = await getDataClient().storage.from(params.bucket).download(params.path);
-  if (result.error || !result.data) throw error(404, 'arquivo nao encontrado');
+  if (result.error || !result.data) throw error(404, 'arquivo não encontrado');
   return new Response(result.data as BodyInit);
 };

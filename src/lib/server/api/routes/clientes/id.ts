@@ -197,7 +197,7 @@ export async function handleClientesIdGet(event: RequestEvent) {
 
     const row = await fetchCliente(client, id);
     if (!row)
-      return json({ error: 'Cliente nao encontrado.' }, { status: 404, headers: NO_STORE_HEADERS });
+      return json({ error: 'Cliente não encontrado.' }, { status: 404, headers: NO_STORE_HEADERS });
 
     const resumo = await fetchResumoRelacionamentos(client, id, filters);
 
@@ -240,7 +240,7 @@ export async function handleClientesIdPatch(event: RequestEvent) {
 
     const existing = await fetchCliente(client, id);
     if (!existing)
-      return json({ error: 'Cliente nao encontrado.' }, { status: 404, headers: NO_STORE_HEADERS });
+      return json({ error: 'Cliente não encontrado.' }, { status: 404, headers: NO_STORE_HEADERS });
 
     const body =
       bodyResult.data && typeof bodyResult.data === 'object'
@@ -355,7 +355,7 @@ export async function handleClientesIdDelete(event: RequestEvent) {
       userId: user.id
     });
 
-    return json({ message: 'Cliente excluido com sucesso.' }, { headers: NO_STORE_HEADERS });
+    return json({ message: 'Cliente excluído com sucesso.' }, { headers: NO_STORE_HEADERS });
   } catch (err) {
     return toErrorResponse(err, 'Erro ao excluir cliente.');
   }

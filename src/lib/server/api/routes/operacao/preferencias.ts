@@ -236,12 +236,12 @@ export async function handleOperacaoPreferenciasPatch(event: RequestEvent) {
       const sharedWithEmail = String(shared_with_email || '').trim();
       if (!isUuid(preferenciaId))
         return json(
-          { error: 'preferencia_id invalido.' },
+          { error: 'preferencia_id inválido.' },
           { status: 400, headers: NO_STORE_HEADERS }
         );
       if (!sharedWithEmail)
         return json(
-          { error: 'shared_with_email obrigatorio.' },
+          { error: 'shared_with_email obrigatório.' },
           { status: 400, headers: NO_STORE_HEADERS }
         );
       if (!scope.companyId)
@@ -271,7 +271,7 @@ export async function handleOperacaoPreferenciasPatch(event: RequestEvent) {
         .maybeSingle();
       if (!targetUser)
         return json(
-          { error: 'Usuario nao encontrado.' },
+          { error: 'Usuário não encontrado.' },
           { status: 404, headers: NO_STORE_HEADERS }
         );
       if (String(targetUser.id) === scope.userId)
@@ -302,7 +302,7 @@ export async function handleOperacaoPreferenciasPatch(event: RequestEvent) {
       const { share_id } = body;
       const shareId = String(share_id || '').trim();
       if (!isUuid(shareId))
-        return json({ error: 'share_id invalido.' }, { status: 400, headers: NO_STORE_HEADERS });
+        return json({ error: 'share_id inválido.' }, { status: 400, headers: NO_STORE_HEADERS });
 
       const { data, error } = await client
         .from('minhas_preferencias_shares')
@@ -330,7 +330,7 @@ export async function handleOperacaoPreferenciasPatch(event: RequestEvent) {
       const { share_id } = body;
       const shareId = String(share_id || '').trim();
       if (!isUuid(shareId))
-        return json({ error: 'share_id invalido.' }, { status: 400, headers: NO_STORE_HEADERS });
+        return json({ error: 'share_id inválido.' }, { status: 400, headers: NO_STORE_HEADERS });
 
       const { data, error } = await client
         .from('minhas_preferencias_shares')
@@ -354,7 +354,7 @@ export async function handleOperacaoPreferenciasPatch(event: RequestEvent) {
       return json({ ok: true }, { headers: NO_STORE_HEADERS });
     }
 
-    return json({ error: 'Acao invalida.' }, { status: 400, headers: NO_STORE_HEADERS });
+    return json({ error: 'Ação inválida.' }, { status: 400, headers: NO_STORE_HEADERS });
   } catch (err) {
     return toErrorResponse(err, 'Erro ao gerenciar compartilhamento.');
   }

@@ -48,7 +48,7 @@ export async function handleOrcamentosStatusPatch(event: RequestEvent) {
 
     const id = String(event.url.searchParams.get('id') || '').trim();
     if (!id || !isUuid(id)) {
-      return json({ error: 'ID invalido.' }, { status: 400, headers: NO_STORE_HEADERS });
+      return json({ error: 'ID inválido.' }, { status: 400, headers: NO_STORE_HEADERS });
     }
 
     const body =
@@ -70,7 +70,7 @@ export async function handleOrcamentosStatusPatch(event: RequestEvent) {
     if (quoteError) throw quoteError;
     if (!quote || !isQuoteCreatorAllowed(quoteScope, quote.created_by)) {
       return json(
-        { error: 'Orcamento nao encontrado.' },
+        { error: 'Orcamento não encontrado.' },
         { status: 404, headers: NO_STORE_HEADERS }
       );
     }

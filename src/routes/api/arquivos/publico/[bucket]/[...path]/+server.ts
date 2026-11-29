@@ -7,6 +7,6 @@ export const GET: RequestHandler = async ({ params }) => {
   if (!isPublicBucket(params.bucket)) throw error(403, 'bucket privado');
   const path = params.path;
   const result = await getDataClient().storage.from(params.bucket).download(path);
-  if (result.error || !result.data) throw error(404, 'arquivo nao encontrado');
+  if (result.error || !result.data) throw error(404, 'arquivo não encontrado');
   return new Response(result.data as BodyInit);
 };

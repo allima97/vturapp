@@ -12,7 +12,7 @@ export const POST: RequestHandler = async (event) => {
 
     const { session, user } = await event.locals.safeGetSession();
     if (!session || !user) {
-      return json({ error: 'Sessao invalida.' }, { status: 401, headers: NO_STORE_HEADERS });
+      return json({ error: 'Sessão inválida.' }, { status: 401, headers: NO_STORE_HEADERS });
     }
 
     const payload = await buildRegistrationOptions(event, {

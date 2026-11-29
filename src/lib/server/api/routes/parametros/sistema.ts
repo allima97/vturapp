@@ -347,7 +347,7 @@ export async function handleParametrosSistemaPost(event: RequestEvent) {
         : {};
 
     if (!canAccessParametros(scope) || (!scope.isAdmin && body.readonly === true)) {
-      return new Response('Sem permissao para editar parametros do sistema.', {
+      return new Response('Sem permissão para editar parametros do sistema.', {
         status: 403,
         headers: TEXT_NO_STORE_HEADERS
       });

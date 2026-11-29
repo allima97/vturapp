@@ -47,12 +47,12 @@ export async function handleDashboardDebugAggregatesGet(event: RequestEvent) {
       return json({ error: 'company_id required' }, { status: 400, headers: DEBUG_HEADERS });
     }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(inicio) || !/^\d{4}-\d{2}-\d{2}$/.test(fim)) {
-      return json({ error: 'Periodo invalido.' }, { status: 400, headers: DEBUG_HEADERS });
+      return json({ error: 'Periodo inválido.' }, { status: 400, headers: DEBUG_HEADERS });
     }
 
     const vendedorId = String(event.url.searchParams.get('vendedor_id') || '').trim();
     if (vendedorId && !isUuid(vendedorId)) {
-      return json({ error: 'vendedor_id invalido.' }, { status: 400, headers: DEBUG_HEADERS });
+      return json({ error: 'vendedor_id inválido.' }, { status: 400, headers: DEBUG_HEADERS });
     }
 
     let vendasQuery = client

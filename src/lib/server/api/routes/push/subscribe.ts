@@ -81,7 +81,7 @@ export const handlePushSubscribePost = async (event: RequestEvent) => {
     const auth = String(keys?.auth || '').trim();
 
     if (!endpoint || !p256dh || !auth) {
-      return json({ error: 'Subscription invalida.' }, { status: 400, headers: NO_STORE_HEADERS });
+      return json({ error: 'Subscription inválida.' }, { status: 400, headers: NO_STORE_HEADERS });
     }
     if (
       endpoint.length > MAX_ENDPOINT_LENGTH ||
@@ -96,10 +96,10 @@ export const handlePushSubscribePost = async (event: RequestEvent) => {
     try {
       const parsedEndpoint = new URL(endpoint);
       if (parsedEndpoint.protocol !== 'https:') {
-        return json({ error: 'Endpoint invalido.' }, { status: 400, headers: NO_STORE_HEADERS });
+        return json({ error: 'Endpoint inválido.' }, { status: 400, headers: NO_STORE_HEADERS });
       }
     } catch {
-      return json({ error: 'Endpoint invalido.' }, { status: 400, headers: NO_STORE_HEADERS });
+      return json({ error: 'Endpoint inválido.' }, { status: 400, headers: NO_STORE_HEADERS });
     }
 
     const payload = {

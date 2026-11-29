@@ -156,7 +156,7 @@ export const handleDocumentacaoGet = async (event: RequestEvent) => {
     }
 
     return json(
-      { error: 'Documentacao nao encontrada.' },
+      { error: 'Documentacao não encontrada.' },
       { status: 404, headers: NO_STORE_HEADERS }
     );
   } catch (error) {

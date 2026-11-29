@@ -65,7 +65,7 @@ export async function handleAdminAuthResetMfaPost(event: RequestEvent) {
 
     if (!userId) {
       return json(
-        { error: 'Usuario alvo nao informado.' },
+        { error: 'Usuário alvo não informado.' },
         { status: 400, headers: NO_STORE_HEADERS }
       );
     }

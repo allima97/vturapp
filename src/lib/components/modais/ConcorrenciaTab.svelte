@@ -372,6 +372,7 @@
                 >
               {/if}
               <Button
+                ariaLabel="Remover"
                 type="button"
                 variant="ghost"
                 size="sm"
@@ -453,6 +454,7 @@
             </div>
           {/if}
           <Button
+            ariaLabel="Adicionar"
             type="button"
             variant="primary"
             color="vendas"

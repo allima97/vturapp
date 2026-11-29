@@ -57,7 +57,7 @@ export const POST: RequestHandler = async ({ request, getClientAddress, platform
     if (!bodyResult.ok) return bodyResult.response;
     const body = readTurnstileVerifyBody(bodyResult.data);
     if (!body) {
-      return json({ error: 'Payload invalido.' }, { status: 400, headers: NO_STORE_HEADERS });
+      return json({ error: 'Payload inválido.' }, { status: 400, headers: NO_STORE_HEADERS });
     }
 
     const token = String(body?.turnstile_token || body?.turnstileToken || '').trim();

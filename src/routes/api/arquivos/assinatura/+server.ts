@@ -10,7 +10,7 @@ export const POST: RequestHandler = async (event) => {
     path?: string;
     expiresIn?: number;
   };
-  if (!body.bucket || !body.path) return json({ error: 'arquivo invalido' }, { status: 400 });
+  if (!body.bucket || !body.path) return json({ error: 'arquivo inválido' }, { status: 400 });
   const result = await getDataClient()
     .storage.from(body.bucket)
     .createSignedUrl(body.path, Number(body.expiresIn || 3600));

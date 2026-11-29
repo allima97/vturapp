@@ -43,7 +43,7 @@ export async function handleVendasStatusPatch(event: RequestEvent) {
     const id = String(event.url.searchParams.get('id') || '').trim();
     if (!id || !isUuid(id)) {
       return json(
-        { success: false, error: 'ID invalido.' },
+        { success: false, error: 'ID inválido.' },
         { status: 400, headers: NO_STORE_HEADERS }
       );
     }
@@ -53,7 +53,7 @@ export async function handleVendasStatusPatch(event: RequestEvent) {
     const newStatus = String(body?.status || '').trim();
     if (!newStatus) {
       return json(
-        { success: false, error: 'Status obrigatorio.' },
+        { success: false, error: 'Status obrigatório.' },
         { status: 400, headers: NO_STORE_HEADERS }
       );
     }
@@ -68,7 +68,7 @@ export async function handleVendasStatusPatch(event: RequestEvent) {
     const sale = await fetchSaleForScope({ client, scope, saleId: id, companyIds, vendedorIds });
     if (!sale) {
       return json(
-        { success: false, error: 'Venda nao encontrada.' },
+        { success: false, error: 'Venda não encontrada.' },
         { status: 404, headers: NO_STORE_HEADERS }
       );
     }

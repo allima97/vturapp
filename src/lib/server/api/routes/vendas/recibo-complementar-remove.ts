@@ -64,7 +64,7 @@ export async function handleVendasReciboComplementarRemovePost(event: RequestEve
     const ids = parseBodyIds(body?.ids);
 
     if (ids.length === 0) {
-      return new Response('ids obrigatorio.', { status: 400, headers: NO_STORE_HEADERS });
+      return new Response('ids obrigatório.', { status: 400, headers: NO_STORE_HEADERS });
     }
 
     const companyIds = resolveScopedCompanyIds(

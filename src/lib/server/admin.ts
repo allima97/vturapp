@@ -238,19 +238,19 @@ export function canManageCompanies(scope: UserScope) {
 
 export function ensureCanManageUsers(scope: UserScope) {
   if (!canManageUsers(scope)) {
-    throw error(403, 'Sem permissao para administrar usuarios.');
+    throw error(403, 'Sem permissão para administrar usuários.');
   }
 }
 
 export function ensureCanManagePermissions(scope: UserScope) {
   if (!canManagePermissions(scope)) {
-    throw error(403, 'Sem permissao para administrar permissoes.');
+    throw error(403, 'Sem permissão para administrar permissoes.');
   }
 }
 
 export function ensureCanManageCompanies(scope: UserScope) {
   if (!canManageCompanies(scope)) {
-    throw error(403, 'Sem permissao para administrar empresas.');
+    throw error(403, 'Sem permissão para administrar empresas.');
   }
 }
 
@@ -300,7 +300,7 @@ export function ensureTargetUserScope(
 
   if (scope.isMaster) {
     if (!accessibleCompanies.has(companyId) || isRestrictedUserTypeName(roleName)) {
-      throw error(403, 'Usuario fora do escopo do master.');
+      throw error(403, 'Usuário fora do escopo do master.');
     }
     return;
   }
@@ -312,14 +312,14 @@ export function ensureTargetUserScope(
     return;
   }
 
-  throw error(403, 'Usuario fora do escopo permitido.');
+  throw error(403, 'Usuário fora do escopo permitido.');
 }
 
 export function ensureAssignableCompany(scope: UserScope, companyId?: string | null) {
   const targetCompanyId = String(companyId || '').trim();
   if (!targetCompanyId) {
     if (!scope.isAdmin) {
-      throw error(400, 'Empresa obrigatoria para usuarios corporativos.');
+      throw error(400, 'Empresa obrigatória para usuários corporativos.');
     }
     return;
   }
@@ -340,7 +340,7 @@ export function ensureAssignableCompany(scope: UserScope, companyId?: string | n
 
   if (scope.isGestor) return;
 
-  throw error(403, 'Sem permissao para atribuir empresa a usuarios.');
+  throw error(403, 'Sem permissão para atribuir empresa a usuários.');
 }
 
 export function ensureAssignableUserType(scope: UserScope, typeName?: string | null) {
@@ -353,7 +353,7 @@ export function ensureAssignableUserType(scope: UserScope, typeName?: string | n
 
   if (scope.isMaster) {
     if (isRestrictedUserTypeName(normalized)) {
-      throw error(403, 'Master nao pode atribuir perfis ADMIN ou MASTER.');
+      throw error(403, 'Master não pode atribuir perfis ADMIN ou MASTER.');
     }
     return;
   }
@@ -365,7 +365,7 @@ export function ensureAssignableUserType(scope: UserScope, typeName?: string | n
     return;
   }
 
-  throw error(403, 'Somente ADMIN, MASTER ou GESTOR podem atribuir tipo de usuario.');
+  throw error(403, 'Somente ADMIN, MASTER ou GESTOR podem atribuir tipo de usuário.');
 }
 
 export function ensureAssignablePermissionSet(
@@ -401,7 +401,7 @@ export function ensureAssignablePermissionSet(
   if (blockedModules.size > 0) {
     throw error(
       403,
-      `Sem permissao para atribuir modulos administrativos: ${Array.from(blockedModules).join(', ')}.`
+      `Sem permissão para atribuir modulos administrativos: ${Array.from(blockedModules).join(', ')}.`
     );
   }
 }
@@ -500,7 +500,7 @@ export async function loadManagedUser(client: DataClient, scope: UserScope, user
     .maybeSingle();
 
   if (queryError || !data) {
-    throw error(404, 'Usuario nao encontrado.');
+    throw error(404, 'Usuário não encontrado.');
   }
 
   const row = data as ManagedUserRow;
@@ -621,13 +621,13 @@ export async function syncFinanceiroCompanyLinks(
 ) {
   const scopedFinanceiroId = String(financeiroId || '').trim();
   if (!isUuid(scopedFinanceiroId)) {
-    throw error(400, 'Usuario financeiro invalido.');
+    throw error(400, 'Usuário financeiro inválido.');
   }
 
   const targetUser = await loadManagedUser(client, scope, scopedFinanceiroId);
   const targetRole = extractUserTypeName(targetUser);
   if (!isFinanceiroRole(targetRole)) {
-    throw error(400, 'Vinculo multiempresa permitido apenas para usuarios financeiros.');
+    throw error(400, 'Vinculo multiempresa permitido apenas para usuários financeiros.');
   }
 
   const cleanedCompanyIds = uniqueCleanStrings(companyIds || []).filter(isUuid);
@@ -936,7 +936,7 @@ export async function createOrReuseAuthUser(
 
   const userId = String(data.user?.id || '').trim();
   if (!userId) {
-    throw error(500, 'Falha ao criar autenticacao.');
+    throw error(500, 'Falha ao criar autenticação.');
   }
 
   return { userId, created: true };

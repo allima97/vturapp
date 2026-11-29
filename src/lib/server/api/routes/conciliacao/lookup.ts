@@ -302,7 +302,7 @@ export async function handleConciliacaoLookupPost(event: RequestEvent) {
     const body = readLookupRequestBody(bodyResult.data);
     const companyIds = resolveScopedCompanyIds(scope, body?.companyId || null);
     if (companyIds.length === 0)
-      return json({ error: 'Company invalida.' }, { status: 400, headers: NO_STORE_HEADERS });
+      return json({ error: 'Company inválida.' }, { status: 400, headers: NO_STORE_HEADERS });
 
     const documentos = Array.isArray(body?.documentos)
       ? body.documentos.slice(0, MAX_LOOKUP_DOCUMENTOS)

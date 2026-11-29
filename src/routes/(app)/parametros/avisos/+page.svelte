@@ -224,6 +224,7 @@
   <svelte:fragment slot="row-actions" let:row>
     {#if canEdit}
       <Button
+        ariaLabel="Remover"
         variant="ghost"
         size="xs"
         color="financeiro"

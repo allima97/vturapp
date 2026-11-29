@@ -1046,6 +1046,7 @@
                     <div class="mb-3 flex items-center justify-between">
                       <span class="text-sm font-medium text-slate-700">Passageiro {i + 1}</span>
                       <Button
+                        ariaLabel="Remover"
                         variant="ghost"
                         size="sm"
                         color="red"
@@ -1638,6 +1639,7 @@
                     <div class="mb-3 flex items-center justify-between">
                       <span class="text-sm font-medium text-slate-700">App {i + 1}</span>
                       <Button
+                        ariaLabel="Remover"
                         variant="ghost"
                         size="sm"
                         color="red"

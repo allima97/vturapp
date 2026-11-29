@@ -159,13 +159,13 @@ export async function handleFinanceiroAjustesVendasListGet(event: RequestEvent) 
       );
     }
     if (vendedorId && !isUuid(vendedorId)) {
-      return json({ error: 'vendedor_id invalido.' }, { status: 400, headers: NO_STORE_HEADERS });
+      return json({ error: 'vendedor_id inválido.' }, { status: 400, headers: NO_STORE_HEADERS });
     }
 
     const companyIds = resolveScopedCompanyIds(scope, requestedCompanyId);
     if (companyIds.length === 0) {
       return json(
-        { error: 'company_id nao resolvido para este usuario.' },
+        { error: 'company_id não resolvido para este usuário.' },
         { status: 400, headers: NO_STORE_HEADERS }
       );
     }

@@ -82,7 +82,7 @@ export async function handleAdminEmpresasIdGet(event: RequestEvent) {
       .maybeSingle();
 
     if (companyError || !companyRow) {
-      return new Response('Empresa nao encontrada.', { status: 404, headers: NO_STORE_HEADERS });
+      return new Response('Empresa não encontrada.', { status: 404, headers: NO_STORE_HEADERS });
     }
 
     let billing = null;

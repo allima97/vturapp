@@ -219,14 +219,14 @@ export async function handlePagamentosPost(event: RequestEvent) {
 
     if (!isUuid(vendaId)) {
       return json(
-        { success: false, error: 'ID da venda invalido.' },
+        { success: false, error: 'ID da venda inválido.' },
         { status: 400, headers: NO_STORE_HEADERS }
       );
     }
 
     if (formaPagamentoId && !isUuid(formaPagamentoId)) {
       return json(
-        { success: false, error: 'ID da forma de pagamento invalido.' },
+        { success: false, error: 'ID da forma de pagamento inválido.' },
         { status: 400, headers: NO_STORE_HEADERS }
       );
     }
@@ -240,7 +240,7 @@ export async function handlePagamentosPost(event: RequestEvent) {
     if (vendaErr) throw vendaErr;
     if (!venda) {
       return json(
-        { success: false, error: 'Venda nao encontrada.' },
+        { success: false, error: 'Venda não encontrada.' },
         { status: 404, headers: NO_STORE_HEADERS }
       );
     }

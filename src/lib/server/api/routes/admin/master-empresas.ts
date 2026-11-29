@@ -108,7 +108,7 @@ export async function handleAdminMasterEmpresasPost(event: RequestEvent) {
 
     if (action === 'delete') {
       if (!id)
-        return new Response('Vinculo nao informado.', { status: 400, headers: NO_STORE_HEADERS });
+        return new Response('Vinculo não informado.', { status: 400, headers: NO_STORE_HEADERS });
 
       // ✅ Verifica ownership antes de deletar
       if (!scope.isAdmin) {
@@ -132,7 +132,7 @@ export async function handleAdminMasterEmpresasPost(event: RequestEvent) {
 
     if (action === 'update') {
       if (!id)
-        return new Response('Vinculo nao informado.', { status: 400, headers: NO_STORE_HEADERS });
+        return new Response('Vinculo não informado.', { status: 400, headers: NO_STORE_HEADERS });
 
       // ✅ Verifica ownership antes de atualizar
       if (!scope.isAdmin) {
@@ -162,7 +162,7 @@ export async function handleAdminMasterEmpresasPost(event: RequestEvent) {
 
     // action === 'save' (insert)
     if (!masterId || !companyId) {
-      return new Response('Master e empresa sao obrigatorios.', {
+      return new Response('Master e empresa sao obrigatórios.', {
         status: 400,
         headers: NO_STORE_HEADERS
       });

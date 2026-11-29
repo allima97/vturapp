@@ -71,7 +71,7 @@ export async function handleVendasCreatePost(event: RequestEvent) {
 
     const vendedorId = String(venda?.vendedor_id || scope.userId).trim();
     if (!isUuid(vendedorId)) {
-      return json({ error: 'Vendedor invalido.' }, { status: 400, headers: NO_STORE_HEADERS });
+      return json({ error: 'Vendedor inválido.' }, { status: 400, headers: NO_STORE_HEADERS });
     }
 
     const deniedSeller = await ensureAssignableActiveSeller(client, scope, vendedorId);
@@ -109,7 +109,7 @@ export async function handleVendasCreatePost(event: RequestEvent) {
 
     const clienteId = String(venda?.cliente_id || '').trim();
     if (!isUuid(clienteId))
-      return json({ error: 'Cliente invalido.' }, { status: 400, headers: NO_STORE_HEADERS });
+      return json({ error: 'Cliente inválido.' }, { status: 400, headers: NO_STORE_HEADERS });
     const companyClienteIds = await resolveCompanyClienteIds(client, [targetCompanyId]);
     if (!companyClienteIds.includes(clienteId)) {
       return json(
@@ -146,9 +146,9 @@ export async function handleVendasCreatePost(event: RequestEvent) {
           code === 'RECIBO_INVALIDO'
             ? {
                 code,
-                error: 'Recibo invalido: selecione um tipo/produto valido.'
+                error: 'Recibo inválido: selecione um tipo/produto válido.'
               }
-            : { error: 'Produto/destino invalido para a venda.' },
+            : { error: 'Produto/destino inválido para a venda.' },
           { status: 400, headers: NO_STORE_HEADERS }
         );
       }
@@ -192,7 +192,7 @@ export async function handleVendasCreatePost(event: RequestEvent) {
       const code = toUserMessage(err, '');
       if (code === 'DATA_VENDA_INVALIDA') {
         return json(
-          { error: 'Data da venda invalida.' },
+          { error: 'Data da venda inválida.' },
           { status: 400, headers: NO_STORE_HEADERS }
         );
       }
@@ -205,7 +205,7 @@ export async function handleVendasCreatePost(event: RequestEvent) {
       .single();
     if (isVendaDestinoFkError(saleError)) {
       return json(
-        { error: 'Produto/destino invalido para a venda.' },
+        { error: 'Produto/destino inválido para a venda.' },
         { status: 400, headers: NO_STORE_HEADERS }
       );
     }

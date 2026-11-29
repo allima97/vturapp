@@ -283,12 +283,12 @@ export const handleClientesTemplatesSendPost = async (event: RequestEvent) => {
     const canal = body.canal || 'email';
     if (!templateId || !clienteId)
       return json(
-        { error: 'templateId e clienteId sao obrigatorios.' },
+        { error: 'templateId e clienteId sao obrigatórios.' },
         { status: 400, headers: NO_STORE_HEADERS }
       );
     if (canal !== 'email')
       return json(
-        { error: 'Canal invalido para esta rota.' },
+        { error: 'Canal inválido para esta rota.' },
         { status: 400, headers: NO_STORE_HEADERS }
       );
 
@@ -315,7 +315,7 @@ export const handleClientesTemplatesSendPost = async (event: RequestEvent) => {
       .maybeSingle();
     if (tplErr || !templateRow)
       return json(
-        { error: 'Template nao encontrado.' },
+        { error: 'Template não encontrado.' },
         { status: 404, headers: NO_STORE_HEADERS }
       );
     const tpl = templateRow as MessageTemplateRow;
@@ -330,7 +330,7 @@ export const handleClientesTemplatesSendPost = async (event: RequestEvent) => {
       })
     ) {
       return json(
-        { error: 'Template nao encontrado.' },
+        { error: 'Template não encontrado.' },
         { status: 404, headers: NO_STORE_HEADERS }
       );
     }
@@ -466,7 +466,7 @@ export const handleClientesTemplatesSendPost = async (event: RequestEvent) => {
           return json(
             {
               status: 'failed',
-              message: 'Falha no envio de e-mail. Verifique as configuracoes de provider.',
+              message: 'Falha no envio de e-mail. Verifique as configurações de provider.',
               providers: {
                 resend: resendResp.status,
                 sendgrid: sendgridResp.status,

@@ -134,7 +134,7 @@ export async function handleVendasCadastroSavePost(event: RequestEvent) {
       (scopedCompanyIds.length === 0 || scopedCompanyIds[0] === NO_MATCH_COMPANY_ID)
     ) {
       return json(
-        { error: 'Empresa fora do escopo do usuario.' },
+        { error: 'Empresa fora do escopo do usuário.' },
         { status: 403, headers: NO_STORE_HEADERS }
       );
     }
@@ -207,7 +207,7 @@ export async function handleVendasCadastroSavePost(event: RequestEvent) {
 
     if (!isUuid(String(targetCompanyId || ''))) {
       return json(
-        { error: 'Empresa da venda invalida.' },
+        { error: 'Empresa da venda inválida.' },
         { status: 400, headers: NO_STORE_HEADERS }
       );
     }

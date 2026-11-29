@@ -74,7 +74,7 @@ export async function handleAdminAvisosSendPost(event: RequestEvent) {
     const templateId = String(body.template_id || '').trim();
 
     if (!userId || !templateId) {
-      return new Response('Usuario e template sao obrigatorios.', {
+      return new Response('Usuário e template sao obrigatórios.', {
         status: 400,
         headers: NO_STORE_HEADERS
       });
@@ -82,7 +82,7 @@ export async function handleAdminAvisosSendPost(event: RequestEvent) {
 
     const targetUser = await loadManagedUser(client, scope, userId);
     if (!targetUser.email) {
-      return new Response('Usuario sem e-mail cadastrado.', {
+      return new Response('Usuário sem e-mail cadastrado.', {
         status: 400,
         headers: NO_STORE_HEADERS
       });
@@ -91,13 +91,13 @@ export async function handleAdminAvisosSendPost(event: RequestEvent) {
     const templates = await loadAvisoTemplates(client);
     const template = templates.find((item) => String(item.id) === templateId);
     if (!template) {
-      return new Response('Template nao encontrado.', { status: 404, headers: NO_STORE_HEADERS });
+      return new Response('Template não encontrado.', { status: 404, headers: NO_STORE_HEADERS });
     }
 
     const settings = await loadEmailSettings(client);
     const apiKey = String(settings?.resend_api_key || '').trim();
     if (!apiKey) {
-      return new Response('Resend nao configurado para disparo de avisos.', {
+      return new Response('Resend não configurado para disparo de avisos.', {
         status: 400,
         headers: NO_STORE_HEADERS
       });

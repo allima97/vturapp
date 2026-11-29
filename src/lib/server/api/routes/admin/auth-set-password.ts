@@ -59,7 +59,7 @@ export async function handleAdminAuthSetPasswordPost(event: RequestEvent) {
 
     if (!password || password.length < 8) {
       return json(
-        { error: 'Senha obrigatoria com pelo menos 8 caracteres.' },
+        { error: 'Senha obrigatória com pelo menos 8 caracteres.' },
         { status: 400, headers: NO_STORE_HEADERS }
       );
     }
@@ -70,7 +70,7 @@ export async function handleAdminAuthSetPasswordPost(event: RequestEvent) {
 
     if (!userId) {
       return json(
-        { error: 'Usuario alvo nao informado.' },
+        { error: 'Usuário alvo não informado.' },
         { status: 400, headers: NO_STORE_HEADERS }
       );
     }

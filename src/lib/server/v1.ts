@@ -349,7 +349,7 @@ export async function requireAuthenticatedUser(event: RequestEvent) {
   const { session, user } = await event.locals.safeGetSession();
 
   if (!session || !user) {
-    throw error(401, 'Sessao invalida.');
+    throw error(401, 'Sessão inválida.');
   }
 
   return user;
@@ -507,7 +507,7 @@ async function resolveUserScopeUncached(client: DataClient, userId: string): Pro
     .maybeSingle();
 
   if (profileError || !data) {
-    throw error(403, 'Perfil do usuario nao encontrado.');
+    throw error(403, 'Perfil do usuário não encontrado.');
   }
 
   const profile = data as UsersProfileRow;

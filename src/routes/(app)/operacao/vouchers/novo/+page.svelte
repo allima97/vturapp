@@ -736,6 +736,7 @@
                       <div class="mb-3 flex items-center justify-between">
                         <span class="text-sm font-medium text-slate-700">Passageiro {i + 1}</span>
                         <Button
+                          ariaLabel="Remover"
                           variant="ghost"
                           size="sm"
                           color="red"
@@ -1382,7 +1383,7 @@
                     <div class="rounded-lg border border-blue-200 bg-white p-4 shadow-xs">
                       <div class="mb-3 flex items-center justify-between">
                         <span class="text-sm font-medium text-slate-700">App {i + 1}</span>
-                        <Button variant="ghost" size="sm" color="red" on:click={() => removeApp(i)}>
+                        <Button ariaLabel="Remover" variant="ghost" size="sm" color="red" on:click={() => removeApp(i)}>
                           <Trash2 size={16} />
                         </Button>
                       </div>

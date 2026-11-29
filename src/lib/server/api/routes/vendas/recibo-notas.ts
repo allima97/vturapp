@@ -26,7 +26,7 @@ export async function handleVendasReciboNotasGet(event: RequestEvent) {
 
     const vendaId = String(event.url.searchParams.get('venda_id') || '').trim();
     if (!isUuid(vendaId)) {
-      return new Response('venda_id invalido.', { status: 400, headers: NO_STORE_HEADERS });
+      return new Response('venda_id inválido.', { status: 400, headers: NO_STORE_HEADERS });
     }
 
     const companyIds = resolveScopedCompanyIds(
@@ -46,7 +46,7 @@ export async function handleVendasReciboNotasGet(event: RequestEvent) {
       vendedorIds
     });
     if (!sale) {
-      return new Response('Venda nao encontrada.', { status: 404, headers: NO_STORE_HEADERS });
+      return new Response('Venda não encontrada.', { status: 404, headers: NO_STORE_HEADERS });
     }
 
     const { data, error } = await client

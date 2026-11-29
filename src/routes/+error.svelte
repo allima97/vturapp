@@ -45,7 +45,8 @@
         Ir para o Dashboard
       </Button>
 
-      <Button href="javascript:history.back()" variant="secondary">
+      <!-- href="javascript:..." era descartado pelo sanitizeHref do Button: o botão não fazia nada -->
+      <Button variant="secondary" on:click={() => history.back()}>
         <ArrowLeft size={18} class="mr-2" />
         Voltar
       </Button>

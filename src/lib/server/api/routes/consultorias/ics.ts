@@ -41,7 +41,7 @@ export const handleConsultoriasIcsGet = async (event: RequestEvent) => {
 
     const id = url.searchParams.get('id') || '';
     if (id && !isUuid(id)) {
-      return json({ error: 'ID invalido.' }, { status: 400, headers: NO_STORE_HEADERS });
+      return json({ error: 'ID inválido.' }, { status: 400, headers: NO_STORE_HEADERS });
     }
 
     const client = locals.dados;
@@ -94,7 +94,7 @@ export const handleConsultoriasIcsGet = async (event: RequestEvent) => {
 
     if (items.length === 0) {
       return json(
-        { error: 'Nenhuma consultoria valida para exportar.' },
+        { error: 'Nenhuma consultoria válida para exportar.' },
         { status: 404, headers: NO_STORE_HEADERS }
       );
     }

@@ -96,7 +96,7 @@ export async function handleConciliacaoRevertPost(event: RequestEvent) {
     const companyIds = resolveScopedCompanyIds(scope, requestedCompanyId);
     const companyId = companyIds[0] || null;
     if (!companyId)
-      return json({ error: 'Company invalida.' }, { status: 400, headers: NO_STORE_HEADERS });
+      return json({ error: 'Company inválida.' }, { status: 400, headers: NO_STORE_HEADERS });
 
     const revertAll = Boolean(body?.revertAll);
     const limit = Math.max(1, Math.min(500, Number(body?.limit || 200)));

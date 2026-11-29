@@ -36,7 +36,7 @@ export async function handleAgendaDeleteDelete(event: RequestEvent) {
 
     if (existingError) throw existingError;
     if (!existing || existing.tipo !== 'evento') {
-      return json({ error: 'Evento nao encontrado.' }, { status: 404, headers: NO_STORE_HEADERS });
+      return json({ error: 'Evento não encontrado.' }, { status: 404, headers: NO_STORE_HEADERS });
     }
 
     if (!scope.isAdmin && String(existing.user_id || '') !== user.id) {

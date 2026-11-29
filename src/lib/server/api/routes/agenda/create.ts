@@ -59,7 +59,7 @@ export async function handleAgendaCreatePost(event: RequestEvent) {
     const payload = normalizePayload(body);
 
     if (!payload.titulo) {
-      return json({ error: 'titulo obrigatorio.' }, { status: 400, headers: NO_STORE_HEADERS });
+      return json({ error: 'titulo obrigatório.' }, { status: 400, headers: NO_STORE_HEADERS });
     }
 
     if (!isIsoDate(payload.startDate) || !isIsoDate(payload.endDate)) {

@@ -80,22 +80,22 @@ export async function handleVendasReciboEditPatch(event: RequestEvent) {
     const valorTotal = parseOptionalMoney(body?.valor_total);
 
     if (!isUuid(vendaId) || !isUuid(reciboId)) {
-      return new Response('venda_id ou recibo_id invalido.', {
+      return new Response('venda_id ou recibo_id inválido.', {
         status: 400,
         headers: NO_STORE_HEADERS
       });
     }
     if (!numeroRecibo) {
-      return new Response('numero_recibo e obrigatorio.', {
+      return new Response('numero_recibo é obrigatório.', {
         status: 400,
         headers: NO_STORE_HEADERS
       });
     }
     if (!isUuid(produtoId)) {
-      return new Response('produto_id invalido.', { status: 400, headers: NO_STORE_HEADERS });
+      return new Response('produto_id inválido.', { status: 400, headers: NO_STORE_HEADERS });
     }
     if (destinoCidadeId && !isUuid(destinoCidadeId)) {
-      return new Response('destino_cidade_id invalido.', {
+      return new Response('destino_cidade_id inválido.', {
         status: 400,
         headers: NO_STORE_HEADERS
       });
@@ -119,7 +119,7 @@ export async function handleVendasReciboEditPatch(event: RequestEvent) {
       vendedorIds
     });
     if (!sale) {
-      return new Response('Venda nao encontrada.', { status: 404, headers: NO_STORE_HEADERS });
+      return new Response('Venda não encontrada.', { status: 404, headers: NO_STORE_HEADERS });
     }
 
     // Verifica se o recibo pertence à venda
@@ -131,7 +131,7 @@ export async function handleVendasReciboEditPatch(event: RequestEvent) {
       .maybeSingle();
     if (reciboError) throw reciboError;
     if (!recibo) {
-      return new Response('Recibo nao encontrado.', { status: 404, headers: NO_STORE_HEADERS });
+      return new Response('Recibo não encontrado.', { status: 404, headers: NO_STORE_HEADERS });
     }
 
     const { data: produto, error: produtoError } = await client
@@ -141,14 +141,14 @@ export async function handleVendasReciboEditPatch(event: RequestEvent) {
       .maybeSingle();
     if (produtoError) throw produtoError;
     if (!produto) {
-      return new Response('Produto nao encontrado.', { status: 404, headers: NO_STORE_HEADERS });
+      return new Response('Produto não encontrado.', { status: 404, headers: NO_STORE_HEADERS });
     }
 
     const tipoProdutoId = String(
       (produto as { tipo_produto?: string | null })?.tipo_produto || ''
     ).trim();
     if (!isUuid(tipoProdutoId)) {
-      return new Response('Produto sem tipo de produto valido.', {
+      return new Response('Produto sem tipo de produto válido.', {
         status: 400,
         headers: NO_STORE_HEADERS
       });

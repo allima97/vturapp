@@ -244,7 +244,7 @@ export async function ensureClienteAccess(
   };
 
   if (!normalizedClienteId) {
-    throw error(400, 'Cliente invalido.');
+    throw error(400, 'Cliente inválido.');
   }
 
   if (scope.isAdmin && companyIds.length === 0 && vendedorIds.length === 0) {
@@ -257,7 +257,7 @@ export async function ensureClienteAccess(
     if (companyIds.length > 0) {
       const companyClienteIds = await resolveCompanyClienteIds(client, companyIds);
       if (companyClienteIds.includes(normalizedClienteId)) return filters;
-      throw error(403, 'Sem permissao para acessar este cliente.');
+      throw error(403, 'Sem permissão para acessar este cliente.');
     }
 
     let foundCliente = false;
@@ -280,7 +280,7 @@ export async function ensureClienteAccess(
       }
     }
     if (!foundCliente) {
-      throw error(403, 'Sem permissao para acessar este cliente.');
+      throw error(403, 'Sem permissão para acessar este cliente.');
     }
 
     return filters;
@@ -305,5 +305,5 @@ export async function ensureClienteAccess(
   if (canAccessError) throw canAccessError;
   if (canAccess) return filters;
 
-  throw error(403, 'Sem permissao para acessar este cliente.');
+  throw error(403, 'Sem permissão para acessar este cliente.');
 }

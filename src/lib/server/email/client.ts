@@ -68,7 +68,9 @@ export async function sendEmail(
       Authorization: `Bearer ${apiKey}`,
       'Content-Type': 'application/json'
     },
-    body: JSON.stringify(payload)
+    body: JSON.stringify(payload),
+    // Sem timeout, um Resend travado prendia a requisição até o limite do Worker.
+    signal: AbortSignal.timeout(15_000)
   });
 
   const data = (await response.json()) as ResendEmailResult | ResendErrorResult;

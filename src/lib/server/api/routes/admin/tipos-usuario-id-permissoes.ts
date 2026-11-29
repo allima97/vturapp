@@ -45,7 +45,7 @@ export async function handleAdminTiposUsuarioIdPermissoesGet(event: RequestEvent
 
     const userTypes = await loadManagedUserTypes(client, scope);
     if (!userTypes.some((row) => row.id === userTypeId)) {
-      return new Response('Tipo de usuario fora do escopo.', {
+      return new Response('Tipo de usuário fora do escopo.', {
         status: 403,
         headers: NO_STORE_HEADERS
       });
@@ -84,7 +84,7 @@ export async function handleAdminTiposUsuarioIdPermissoesPost(event: RequestEven
 
     const userTypes = await loadManagedUserTypes(client, scope);
     if (!userTypes.some((row) => row.id === userTypeId)) {
-      return new Response('Tipo de usuario fora do escopo.', {
+      return new Response('Tipo de usuário fora do escopo.', {
         status: 403,
         headers: NO_STORE_HEADERS
       });

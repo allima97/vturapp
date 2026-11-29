@@ -207,6 +207,7 @@
 >
   <svelte:fragment slot="row-actions" let:row>
     <Button
+      ariaLabel="Remover"
       variant="ghost"
       size="sm"
       color="red"

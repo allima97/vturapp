@@ -115,7 +115,7 @@ export async function handleOrcamentosCreatePost(event: RequestEvent) {
       );
     }
     if (clientId && !isUuid(clientId)) {
-      return json({ error: 'Cliente invalido.' }, { status: 400, headers: NO_STORE_HEADERS });
+      return json({ error: 'Cliente inválido.' }, { status: 400, headers: NO_STORE_HEADERS });
     }
 
     if (clientId) {
@@ -128,7 +128,7 @@ export async function handleOrcamentosCreatePost(event: RequestEvent) {
       const clienteRow = cliente as ClienteScopeRow | null;
       if (!clienteRow?.id) {
         return json(
-          { error: 'Cliente nao encontrado.' },
+          { error: 'Cliente não encontrado.' },
           { status: 404, headers: NO_STORE_HEADERS }
         );
       }

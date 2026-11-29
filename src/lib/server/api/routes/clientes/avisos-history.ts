@@ -24,7 +24,7 @@ export async function handleClientesAvisosHistoryGet(event: RequestEvent) {
 
     const clienteId = String(event.url.searchParams.get('cliente_id') || '').trim();
     if (!clienteId || !isUuid(clienteId)) {
-      return json({ error: 'Cliente invalido.' }, { status: 400, headers: NO_STORE_HEADERS });
+      return json({ error: 'Cliente inválido.' }, { status: 400, headers: NO_STORE_HEADERS });
     }
     await ensureClienteAccess(client, scope, clienteId);
 

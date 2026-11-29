@@ -65,6 +65,7 @@
             </label>
             <div class="vtur-actions-inline flex shrink-0 items-center gap-2">
               <Button
+                ariaLabel="Mover para cima"
                 variant="ghost"
                 size="xs"
                 on:click={() => onMoveWidget?.(id, 'up')}
@@ -73,6 +74,7 @@
                 <ArrowUp size={14} />
               </Button>
               <Button
+                ariaLabel="Mover para baixo"
                 variant="ghost"
                 size="xs"
                 on:click={() => onMoveWidget?.(id, 'down')}
@@ -102,6 +104,7 @@
             </label>
             <div class="vtur-actions-inline flex shrink-0 items-center gap-2">
               <Button
+                ariaLabel="Mover para cima"
                 variant="ghost"
                 size="xs"
                 on:click={() => onMoveKpi?.(id, 'up')}
@@ -110,6 +113,7 @@
                 <ArrowUp size={14} />
               </Button>
               <Button
+                ariaLabel="Mover para baixo"
                 variant="ghost"
                 size="xs"
                 on:click={() => onMoveKpi?.(id, 'down')}

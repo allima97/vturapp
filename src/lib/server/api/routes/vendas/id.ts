@@ -200,7 +200,7 @@ function mapSyncChildrenError(err: unknown) {
       status: 400,
       body: {
         code: 'RECIBO_INVALIDO',
-        error: 'Recibo invalido: selecione um tipo/produto valido.'
+        error: 'Recibo inválido: selecione um tipo/produto válido.'
       }
     };
   }
@@ -241,7 +241,7 @@ function mapSyncChildrenError(err: unknown) {
       status: 400,
       body: {
         code: 'CAMPO_OBRIGATORIO_AUSENTE',
-        error: 'Faltam campos obrigatorios para salvar os recibos/pagamentos da venda.'
+        error: 'Faltam campos obrigatórios para salvar os recibos/pagamentos da venda.'
       }
     };
   }
@@ -262,7 +262,7 @@ function mapSyncChildrenError(err: unknown) {
       body: {
         code: 'RPC_NAO_ENCONTRADA',
         error:
-          'Funcao sync_venda_children nao encontrada no banco. Verifique se a migration foi aplicada.'
+          'Funcao sync_venda_children não encontrada no banco. Verifique se a migration foi aplicada.'
       }
     };
   }
@@ -290,7 +290,7 @@ export async function handleVendasIdGet(event: RequestEvent) {
 
     const id = String(event.params.id || '').trim();
     if (!isUuid(id)) {
-      return json({ error: 'ID invalido.' }, { status: 400, headers: NO_STORE_HEADERS });
+      return json({ error: 'ID inválido.' }, { status: 400, headers: NO_STORE_HEADERS });
     }
 
     const companyIds = resolveScopedCompanyIds(scope, event.url.searchParams.get('empresa_id'));
@@ -331,7 +331,7 @@ export async function handleVendasIdPatch(event: RequestEvent) {
 
     const id = String(event.params.id || '').trim();
     if (!isUuid(id)) {
-      return json({ error: 'ID invalido.' }, { status: 400, headers: NO_STORE_HEADERS });
+      return json({ error: 'ID inválido.' }, { status: 400, headers: NO_STORE_HEADERS });
     }
 
     const companyIds = resolveScopedCompanyIds(scope, event.url.searchParams.get('empresa_id'));
@@ -385,7 +385,7 @@ export async function handleVendasIdPatch(event: RequestEvent) {
 
     const clienteId = String(venda?.cliente_id || '').trim();
     if (!isUuid(clienteId)) {
-      return json({ error: 'Cliente invalido.' }, { status: 400, headers: NO_STORE_HEADERS });
+      return json({ error: 'Cliente inválido.' }, { status: 400, headers: NO_STORE_HEADERS });
     }
     const companyClienteIds = await resolveCompanyClienteIds(client, [saleCompanyId]);
     if (!companyClienteIds.includes(clienteId)) {
@@ -530,9 +530,9 @@ export async function handleVendasIdPatch(event: RequestEvent) {
           code === 'RECIBO_INVALIDO'
             ? {
                 code,
-                error: 'Recibo invalido: selecione um tipo/produto valido.'
+                error: 'Recibo inválido: selecione um tipo/produto válido.'
               }
-            : { error: 'Produto/destino invalido para a venda.' },
+            : { error: 'Produto/destino inválido para a venda.' },
           { status: 400, headers: NO_STORE_HEADERS }
         );
       }
@@ -553,7 +553,7 @@ export async function handleVendasIdPatch(event: RequestEvent) {
       logVendaError('[PATCH venda] buildVendaPayload error:', err, { code });
       if (code === 'DATA_VENDA_INVALIDA') {
         return json(
-          { error: 'Data da venda invalida.' },
+          { error: 'Data da venda inválida.' },
           { status: 400, headers: NO_STORE_HEADERS }
         );
       }
@@ -568,7 +568,7 @@ export async function handleVendasIdPatch(event: RequestEvent) {
     const { data, error: updateError } = await query.select('id').maybeSingle();
     if (isVendaDestinoFkError(updateError)) {
       return json(
-        { error: 'Produto/destino invalido para a venda.' },
+        { error: 'Produto/destino inválido para a venda.' },
         { status: 400, headers: NO_STORE_HEADERS }
       );
     }
@@ -642,7 +642,7 @@ export async function handleVendasIdDelete(event: RequestEvent) {
 
     const id = String(event.params.id || '').trim();
     if (!isUuid(id)) {
-      return json({ error: 'ID invalido.' }, { status: 400, headers: NO_STORE_HEADERS });
+      return json({ error: 'ID inválido.' }, { status: 400, headers: NO_STORE_HEADERS });
     }
 
     const companyIds = resolveScopedCompanyIds(scope, event.url.searchParams.get('empresa_id'));

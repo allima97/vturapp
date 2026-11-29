@@ -343,7 +343,7 @@
               <p class="truncate font-medium text-slate-900">{formData.cliente_nome}</p>
               <p class="text-sm text-slate-500">Cliente cadastrado selecionado</p>
             </div>
-            <Button variant="ghost" size="sm" type="button" on:click={limparCliente}>
+            <Button ariaLabel="Remover" variant="ghost" size="sm" type="button" on:click={limparCliente}>
               <X size={16} />
             </Button>
           </div>

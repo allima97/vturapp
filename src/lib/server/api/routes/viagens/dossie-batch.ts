@@ -238,7 +238,7 @@ export async function handleViagensDossieBatchPost(event: RequestEvent) {
     const { data: viagemRow, error: viagemErr } = await baseQuery.maybeSingle();
     if (viagemErr) throw viagemErr;
     if (!viagemRow)
-      return json({ error: 'Viagem nao encontrada.' }, { status: 404, headers: NO_STORE_HEADERS });
+      return json({ error: 'Viagem não encontrada.' }, { status: 404, headers: NO_STORE_HEADERS });
     if (scope.isVendedor && !vendedorOwnsViagem(user.id, viagemRow)) {
       return json(
         { error: 'Sem acesso a esta viagem.' },
@@ -358,7 +358,7 @@ export async function handleViagensDossieBatchPost(event: RequestEvent) {
       const { error } = await updateQuery;
       if (error) throw error;
     } else {
-      return json({ error: 'Acao invalida.' }, { status: 400, headers: NO_STORE_HEADERS });
+      return json({ error: 'Ação inválida.' }, { status: 400, headers: NO_STORE_HEADERS });
     }
 
     invalidateTripReadModels({
@@ -381,7 +381,7 @@ export async function handleViagensDossieBatchPost(event: RequestEvent) {
       scope.isVendedor
     );
     if (!loaded)
-      return json({ error: 'Viagem nao encontrada.' }, { status: 404, headers: NO_STORE_HEADERS });
+      return json({ error: 'Viagem não encontrada.' }, { status: 404, headers: NO_STORE_HEADERS });
 
     return json(
       {

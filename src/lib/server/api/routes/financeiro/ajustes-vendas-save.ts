@@ -138,7 +138,7 @@ export async function handleFinanceiroAjustesVendasSavePost(event: RequestEvent)
 
     if (!isUuid(rawId)) {
       return json(
-        { error: 'Identificador do recibo invalido.' },
+        { error: 'Identificador do recibo inválido.' },
         { status: 400, headers: NO_STORE_HEADERS }
       );
     }
@@ -177,7 +177,7 @@ export async function handleFinanceiroAjustesVendasSavePost(event: RequestEvent)
       if (reciboError) throw reciboError;
       if (!reciboRow)
         return json(
-          { error: 'Recibo nao encontrado.' },
+          { error: 'Recibo não encontrado.' },
           { status: 404, headers: NO_STORE_HEADERS }
         );
 
@@ -204,7 +204,7 @@ export async function handleFinanceiroAjustesVendasSavePost(event: RequestEvent)
       if (concErr) throw concErr;
       if (!concRow)
         return json(
-          { error: 'Recibo da conciliacao nao encontrado.' },
+          { error: 'Recibo da conciliacao não encontrado.' },
           { status: 404, headers: NO_STORE_HEADERS }
         );
 
@@ -242,13 +242,13 @@ export async function handleFinanceiroAjustesVendasSavePost(event: RequestEvent)
 
     if (!isUuid(vendedorOrigemId)) {
       return json(
-        { error: 'Venda sem vendedor valido para rateio.' },
+        { error: 'Venda sem vendedor válido para rateio.' },
         { status: 400, headers: NO_STORE_HEADERS }
       );
     }
     if (!isUuid(sourceCompanyId)) {
       return json(
-        { error: 'Recibo sem empresa valida para rateio.' },
+        { error: 'Recibo sem empresa válida para rateio.' },
         { status: 400, headers: NO_STORE_HEADERS }
       );
     }
@@ -276,7 +276,7 @@ export async function handleFinanceiroAjustesVendasSavePost(event: RequestEvent)
 
     if (!isUuid(vendedorDestinoId)) {
       return json(
-        { error: 'vendedor_destino_id invalido.' },
+        { error: 'vendedor_destino_id inválido.' },
         { status: 400, headers: NO_STORE_HEADERS }
       );
     }
@@ -319,7 +319,7 @@ export async function handleFinanceiroAjustesVendasSavePost(event: RequestEvent)
     if (destinoError) throw destinoError;
     if (!destinoUser) {
       return json(
-        { error: 'Vendedor destino nao encontrado ou inativo.' },
+        { error: 'Vendedor destino não encontrado ou inativo.' },
         { status: 400, headers: NO_STORE_HEADERS }
       );
     }
@@ -334,7 +334,7 @@ export async function handleFinanceiroAjustesVendasSavePost(event: RequestEvent)
     const percentualOrigem = Math.round((100 - percentualDestino) * 100) / 100;
     if (percentualOrigem <= 0) {
       return json(
-        { error: 'percentual_destino invalido: origem deve ficar com percentual > 0.' },
+        { error: 'percentual_destino inválido: origem deve ficar com percentual > 0.' },
         { status: 400, headers: NO_STORE_HEADERS }
       );
     }
@@ -372,7 +372,7 @@ export async function handleFinanceiroAjustesVendasSavePost(event: RequestEvent)
   } catch (err) {
     if (isRateioTableMissingError(err)) {
       return new Response(
-        'Ajustes de Vendas indisponivel: aplique a migration 20260412_vendas_recibos_rateio.sql.',
+        'Ajustes de Vendas indisponível: aplique a migration 20260412_vendas_recibos_rateio.sql.',
         { status: 409, headers: NO_STORE_HEADERS }
       );
     }

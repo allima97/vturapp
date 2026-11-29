@@ -42,8 +42,8 @@ function erroEmpresa(c: Context<ApiEnv>, err: unknown) {
 equipeV2Routes
   .get('/empresa', async (c) => {
     const { authCtx, db } = await resolveCtx(c);
-    if (!authCtx) return c.json({ error: 'Nao autenticado.' }, 401);
-    if (!canForContext(authCtx, 'empresa', 'ler')) return c.json({ error: 'Sem permissao.' }, 403);
+    if (!authCtx) return c.json({ error: 'Não autenticado.' }, 401);
+    if (!canForContext(authCtx, 'empresa', 'ler')) return c.json({ error: 'Sem permissão.' }, 403);
     try {
       return c.json({ empresa: await obterEmpresa(db, authCtx.empresaId) });
     } catch (e) {
@@ -53,9 +53,9 @@ equipeV2Routes
 
   .patch('/empresa', async (c) => {
     const { authCtx, db } = await resolveCtx(c);
-    if (!authCtx) return c.json({ error: 'Nao autenticado.' }, 401);
+    if (!authCtx) return c.json({ error: 'Não autenticado.' }, 401);
     if (!canForContext(authCtx, 'empresa', 'editar'))
-      return c.json({ error: 'Sem permissao.' }, 403);
+      return c.json({ error: 'Sem permissão.' }, 403);
     let body: { nome?: string; timezone?: string; slug?: string } = {};
     try {
       body = await c.req.json();
@@ -71,8 +71,8 @@ equipeV2Routes
 
   .get('/membros', async (c) => {
     const { authCtx, db } = await resolveCtx(c);
-    if (!authCtx) return c.json({ error: 'Nao autenticado.' }, 401);
-    if (!canForContext(authCtx, 'usuarios', 'ler')) return c.json({ error: 'Sem permissao.' }, 403);
+    if (!authCtx) return c.json({ error: 'Não autenticado.' }, 401);
+    if (!canForContext(authCtx, 'usuarios', 'ler')) return c.json({ error: 'Sem permissão.' }, 403);
     const inativos = c.req.query('inativos') === 'true';
     return c.json({
       membros: await listarMembros(db, authCtx.empresaId, { somenteAtivos: !inativos })
@@ -81,10 +81,10 @@ equipeV2Routes
 
   .get('/membros/:id', async (c) => {
     const { authCtx, db } = await resolveCtx(c);
-    if (!authCtx) return c.json({ error: 'Nao autenticado.' }, 401);
-    if (!canForContext(authCtx, 'usuarios', 'ler')) return c.json({ error: 'Sem permissao.' }, 403);
+    if (!authCtx) return c.json({ error: 'Não autenticado.' }, 401);
+    if (!canForContext(authCtx, 'usuarios', 'ler')) return c.json({ error: 'Sem permissão.' }, 403);
     const id = parseInt(c.req.param('id'), 10);
-    if (!id) return c.json({ error: 'ID invalido.' }, 400);
+    if (!id) return c.json({ error: 'ID inválido.' }, 400);
     try {
       return c.json({ membro: await obterMembro(db, authCtx.empresaId, id) });
     } catch (e) {
@@ -94,11 +94,11 @@ equipeV2Routes
 
   .patch('/membros/:id/papel', async (c) => {
     const { authCtx, db } = await resolveCtx(c);
-    if (!authCtx) return c.json({ error: 'Nao autenticado.' }, 401);
+    if (!authCtx) return c.json({ error: 'Não autenticado.' }, 401);
     if (!canForContext(authCtx, 'usuarios', 'gerenciar'))
-      return c.json({ error: 'Sem permissao.' }, 403);
+      return c.json({ error: 'Sem permissão.' }, 403);
     const id = parseInt(c.req.param('id'), 10);
-    if (!id) return c.json({ error: 'ID invalido.' }, 400);
+    if (!id) return c.json({ error: 'ID inválido.' }, 400);
     let body: { papel?: string } = {};
     try {
       body = await c.req.json();
@@ -106,7 +106,7 @@ equipeV2Routes
       /**/
     }
     if (!body.papel || !PAPEIS.includes(body.papel as Papel)) {
-      return c.json({ error: 'Papel invalido. Valores aceitos: ' + PAPEIS.join(', ') }, 422);
+      return c.json({ error: 'Papel inválido. Valores aceitos: ' + PAPEIS.join(', ') }, 422);
     }
     try {
       return c.json({
@@ -119,11 +119,11 @@ equipeV2Routes
 
   .delete('/membros/:id', async (c) => {
     const { authCtx, db } = await resolveCtx(c);
-    if (!authCtx) return c.json({ error: 'Nao autenticado.' }, 401);
+    if (!authCtx) return c.json({ error: 'Não autenticado.' }, 401);
     if (!canForContext(authCtx, 'usuarios', 'gerenciar'))
-      return c.json({ error: 'Sem permissao.' }, 403);
+      return c.json({ error: 'Sem permissão.' }, 403);
     const id = parseInt(c.req.param('id'), 10);
-    if (!id) return c.json({ error: 'ID invalido.' }, 400);
+    if (!id) return c.json({ error: 'ID inválido.' }, 400);
     try {
       return c.json({ membro: await revogarMembroM01(db, authCtx.empresaId, id) });
     } catch (e) {

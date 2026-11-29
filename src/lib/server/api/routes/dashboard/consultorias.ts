@@ -85,7 +85,7 @@ export async function handleDashboardConsultoriasGet(event: RequestEvent) {
     const limit = clampIntParam(event.url.searchParams.get('limit'), 50, 1, 50);
 
     if (mode !== 'geral' && mode !== 'gestor') {
-      return new Response('mode invalido (use mode=geral ou mode=gestor).', {
+      return new Response('mode inválido (use mode=geral ou mode=gestor).', {
         status: 400,
         headers: NO_STORE_TEXT_HEADERS
       });

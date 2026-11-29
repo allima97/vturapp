@@ -43,10 +43,10 @@ export const handleEquipeRelacaoPost = async (event: RequestEvent) => {
     const ativo = body.ativo === true;
 
     if (!isUuid(gestorId) || !isUuid(vendedorId)) {
-      return errorResponse('Gestor ou vendedor invalido.', 400);
+      return errorResponse('Gestor ou vendedor inválido.', 400);
     }
     if (!scope.isAdmin && !scope.isMaster && !scope.isGestor) {
-      return errorResponse('Sem permissao para atualizar equipe.', 403);
+      return errorResponse('Sem permissão para atualizar equipe.', 403);
     }
 
     const { data: scopedUsers, error: scopedErr } = await adminClient
@@ -62,7 +62,7 @@ export const handleEquipeRelacaoPost = async (event: RequestEvent) => {
     const gestor = byId.get(gestorId);
     const vendedor = byId.get(vendedorId);
     if (!gestor || !vendedor) {
-      return errorResponse('Gestor ou vendedor nao encontrado.', 404);
+      return errorResponse('Gestor ou vendedor não encontrado.', 404);
     }
     if (!scope.isAdmin) {
       const gestorCompanyId = String(gestor.company_id || '');

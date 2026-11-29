@@ -73,7 +73,7 @@ export async function handleDocumentosViagensCreatePost(event: RequestEvent) {
     const body = readDocumentoViagemCreateBody(bodyResult.data);
     const rawFileName = String(body?.file_name || '').trim();
     if (!rawFileName)
-      return json({ error: 'file_name obrigatorio.' }, { status: 400, headers: NO_STORE_HEADERS });
+      return json({ error: 'file_name obrigatório.' }, { status: 400, headers: NO_STORE_HEADERS });
 
     const fileName = sanitizeFileName(rawFileName);
     const displayName = String(body?.display_name || '').trim() || fileName;

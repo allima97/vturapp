@@ -387,6 +387,7 @@
 <Card title={tituloCard} color="clientes">
   <div class="mb-3 flex flex-wrap gap-2">
     <Button
+      ariaLabel="Adicionar"
       type="button"
       variant="secondary"
       size="sm"
@@ -980,6 +981,7 @@
     </div>
     <div class="mt-3 flex flex-wrap gap-2">
       <Button
+        ariaLabel="Adicionar"
         type="button"
         variant="secondary"
         size="sm"

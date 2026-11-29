@@ -197,7 +197,7 @@ export async function handleAdminUsuariosPost(event: RequestEvent) {
         .maybeSingle();
 
       if (typeError || !userTypeRow) {
-        return new Response('Tipo de usuario invalido.', {
+        return new Response('Tipo de usuário inválido.', {
           status: 400,
           headers: NO_STORE_HEADERS
         });
@@ -211,21 +211,21 @@ export async function handleAdminUsuariosPost(event: RequestEvent) {
 
     if (!requestedId) {
       if (!email) {
-        return new Response('E-mail obrigatorio para criar usuario.', {
+        return new Response('E-mail obrigatório para criar usuário.', {
           status: 400,
           headers: NO_STORE_HEADERS
         });
       }
 
       if (!password || password.length < 8) {
-        return new Response('Senha obrigatoria com pelo menos 8 caracteres.', {
+        return new Response('Senha obrigatória com pelo menos 8 caracteres.', {
           status: 400,
           headers: NO_STORE_HEADERS
         });
       }
 
       if (!userTypeId) {
-        return new Response('Tipo de usuario obrigatorio.', {
+        return new Response('Tipo de usuário obrigatório.', {
           status: 400,
           headers: NO_STORE_HEADERS
         });
@@ -236,7 +236,7 @@ export async function handleAdminUsuariosPost(event: RequestEvent) {
       }
 
       if (!scope.isAdmin && usoIndividual) {
-        return new Response('Somente ADMIN pode criar usuario individual sem empresa.', {
+        return new Response('Somente ADMIN pode criar usuário individual sem empresa.', {
           status: 403,
           headers: NO_STORE_HEADERS
         });
@@ -248,13 +248,13 @@ export async function handleAdminUsuariosPost(event: RequestEvent) {
       );
       if (isFinanceiroRole(userTypeName)) {
         if (usoIndividual) {
-          return new Response('Usuario financeiro deve ser corporativo e vinculado a empresa.', {
+          return new Response('Usuário financeiro deve ser corporativo e vinculado a empresa.', {
             status: 400,
             headers: NO_STORE_HEADERS
           });
         }
         if (financeiroCompanyIds.length === 0) {
-          return new Response('Usuario financeiro deve ser vinculado a pelo menos uma empresa.', {
+          return new Response('Usuário financeiro deve ser vinculado a pelo menos uma empresa.', {
             status: 400,
             headers: NO_STORE_HEADERS
           });
@@ -313,13 +313,13 @@ export async function handleAdminUsuariosPost(event: RequestEvent) {
 
     if (isFinanceiroRole(effectiveUserTypeName)) {
       if (effectiveUsoIndividual) {
-        return new Response('Usuario financeiro deve ser corporativo e vinculado a empresa.', {
+        return new Response('Usuário financeiro deve ser corporativo e vinculado a empresa.', {
           status: 400,
           headers: NO_STORE_HEADERS
         });
       }
       if (financeiroCompanyIds.length === 0) {
-        return new Response('Usuario financeiro deve ser vinculado a pelo menos uma empresa.', {
+        return new Response('Usuário financeiro deve ser vinculado a pelo menos uma empresa.', {
           status: 400,
           headers: NO_STORE_HEADERS
         });

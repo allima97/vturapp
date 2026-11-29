@@ -90,7 +90,7 @@ export async function handleTodoBatchPost(event: RequestEvent) {
         : {};
     const updates = normalizeUpdates(body?.updates).slice(0, 120);
     if (updates.length === 0) {
-      return json({ error: 'updates obrigatorio.' }, { status: 400, headers: NO_STORE_HEADERS });
+      return json({ error: 'updates obrigatório.' }, { status: 400, headers: NO_STORE_HEADERS });
     }
 
     const ids = updates.map((item) => item.id);
@@ -112,7 +112,7 @@ export async function handleTodoBatchPost(event: RequestEvent) {
     for (const update of updates) {
       const existing = existingMap.get(update.id);
       if (!existing || existing.tipo !== 'todo') {
-        errors.push({ id: update.id, message: 'Tarefa nao encontrada.' });
+        errors.push({ id: update.id, message: 'Tarefa não encontrada.' });
         continue;
       }
       if (!scope.isAdmin && String(existing.user_id || '') !== user.id) {

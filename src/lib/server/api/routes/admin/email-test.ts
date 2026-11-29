@@ -155,13 +155,13 @@ export async function handleAdminEmailTestPost(event: RequestEvent) {
       (looksLikeResendSmtp(bodySettings) ? cleanText(bodySettings.smtp_pass) : '') ||
       cleanText(event.platform?.env?.RESEND_API_KEY || env.RESEND_API_KEY);
     if (!apiKey) {
-      return new Response('Resend nao configurado.', { status: 400, headers: NO_STORE_HEADERS });
+      return new Response('Resend não configurado.', { status: 400, headers: NO_STORE_HEADERS });
     }
 
     const fromEmails = buildFromEmails(bodySettings);
     const fromEmail = fromEmails.admin || fromEmails.default;
     if (!fromEmail) {
-      return new Response('Remetente nao configurado.', { status: 400, headers: NO_STORE_HEADERS });
+      return new Response('Remetente não configurado.', { status: 400, headers: NO_STORE_HEADERS });
     }
 
     let response: Response;

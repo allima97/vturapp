@@ -102,7 +102,7 @@ export async function handleOrcamentosIdGet(event: RequestEvent) {
     if (!scope.isAdmin) {
       ensureModuloAccess(scope, ['Orcamentos'], 1, 'Sem acesso a Orcamentos.');
     }
-    if (!isUuid(id)) return errorResponse('ID invalido.', 400);
+    if (!isUuid(id)) return errorResponse('ID inválido.', 400);
 
     const quoteScope = await resolveQuoteCreatorScope(client, scope, {
       companyId:
@@ -117,7 +117,7 @@ export async function handleOrcamentosIdGet(event: RequestEvent) {
       .maybeSingle();
     if (quoteError) throw quoteError;
     if (!quote || !isQuoteCreatorAllowed(quoteScope, quote.created_by)) {
-      return errorResponse('Orcamento nao encontrado.', 404);
+      return errorResponse('Orcamento não encontrado.', 404);
     }
 
     // As 3 queries são completamente independentes entre si — executar em paralelo.
@@ -237,7 +237,7 @@ export async function handleOrcamentosIdPatch(event: RequestEvent) {
     if (!scope.isAdmin) {
       ensureModuloAccess(scope, ['Orcamentos'], 2, 'Sem permissao para editar orcamentos.');
     }
-    if (!isUuid(id)) return errorResponse('ID invalido.', 400);
+    if (!isUuid(id)) return errorResponse('ID inválido.', 400);
 
     const quoteScope = await resolveQuoteCreatorScope(client, scope, {
       companyId:
@@ -252,7 +252,7 @@ export async function handleOrcamentosIdPatch(event: RequestEvent) {
       .maybeSingle();
     if (existingError) throw existingError;
     if (!existingQuote || !isQuoteCreatorAllowed(quoteScope, existingQuote.created_by)) {
-      return errorResponse('Orcamento nao encontrado.', 404);
+      return errorResponse('Orcamento não encontrado.', 404);
     }
 
     const body =
@@ -282,7 +282,7 @@ export async function handleOrcamentosIdPatch(event: RequestEvent) {
     if (body.client_id !== undefined) {
       const nextClientId = String(body.client_id || '').trim();
       if (nextClientId && !isUuid(nextClientId)) {
-        return errorResponse('Cliente invalido.', 400);
+        return errorResponse('Cliente inválido.', 400);
       }
       if (nextClientId) {
         const { data: cliente, error: clienteErr } = await client
@@ -292,7 +292,7 @@ export async function handleOrcamentosIdPatch(event: RequestEvent) {
           .maybeSingle();
         if (clienteErr) throw clienteErr;
         const clienteRow = cliente as ClienteScopeRow | null;
-        if (!clienteRow?.id) return errorResponse('Cliente nao encontrado.', 404);
+        if (!clienteRow?.id) return errorResponse('Cliente não encontrado.', 404);
         const clienteCompanyId = String(clienteRow.company_id || '').trim();
         if (!scope.isAdmin && clienteCompanyId && !scope.companyIds.includes(clienteCompanyId)) {
           return errorResponse('Cliente fora do seu escopo.', 403);
@@ -473,7 +473,7 @@ export async function handleOrcamentosIdDelete(event: RequestEvent) {
     if (!scope.isAdmin) {
       ensureModuloAccess(scope, ['Orcamentos'], 3, 'Sem permissao para excluir orcamentos.');
     }
-    if (!isUuid(id)) return errorResponse('ID invalido.', 400);
+    if (!isUuid(id)) return errorResponse('ID inválido.', 400);
 
     const quoteScope = await resolveQuoteCreatorScope(client, scope, {
       companyId:
@@ -487,7 +487,7 @@ export async function handleOrcamentosIdDelete(event: RequestEvent) {
       .maybeSingle();
     if (existingError) throw existingError;
     if (!existingQuote || !isQuoteCreatorAllowed(quoteScope, existingQuote.created_by)) {
-      return errorResponse('Orcamento nao encontrado.', 404);
+      return errorResponse('Orcamento não encontrado.', 404);
     }
 
     await client.from('quote_item').delete().eq('quote_id', id);

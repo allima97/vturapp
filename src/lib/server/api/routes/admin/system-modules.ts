@@ -158,7 +158,7 @@ export const handleAdminSystemModulesGet = async (event: RequestEvent) => {
             disabled: [],
             rows: [],
             catalog: SYSTEM_MODULES_CATALOG,
-            setup_error: 'Tabela system_module_settings nao disponivel.'
+            setup_error: 'Tabela system_module_settings não disponível.'
           },
           { headers: DYNAMIC_READ_HEADERS }
         );
@@ -280,7 +280,7 @@ export const handleAdminSystemModulesPost = async (event: RequestEvent) => {
 
       if (tableMissing) {
         return json(
-          { error: 'Tabela system_module_settings nao existe. Aplique a migration.' },
+          { error: 'Tabela system_module_settings não existe. Aplique a migration.' },
           { status: 400, headers: NO_STORE_HEADERS }
         );
       }

@@ -118,7 +118,9 @@ export async function buscarCidadesGeo(
       headers: {
         'User-Agent': USER_AGENT,
         'Accept-Language': 'pt-BR,pt;q=0.9,en;q=0.8'
-      }
+      },
+      // Nominatim é um serviço público e às vezes lento: não segurar a requisição.
+      signal: AbortSignal.timeout(8_000)
     });
 
     if (!response.ok) {

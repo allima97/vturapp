@@ -628,6 +628,7 @@
                   {/if}
                   {#if canDelete && row.meta}
                     <Button
+                      ariaLabel="Remover"
                       variant="ghost"
                       size="xs"
                       color="financeiro"
@@ -752,6 +753,7 @@
                   })}
               />
               <Button
+                ariaLabel="Remover"
                 variant="ghost"
                 color="financeiro"
                 on:click={() => removeProdutoRow('form', index)}
@@ -880,6 +882,7 @@
                   })}
               />
               <Button
+                ariaLabel="Remover"
                 variant="ghost"
                 color="financeiro"
                 on:click={() => removeProdutoRow('bulk', index)}

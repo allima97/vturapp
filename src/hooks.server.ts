@@ -20,6 +20,7 @@ import { hasVerifiedTotpFactor, normalizeMfaRedirectPath } from '$lib/server/aut
 import { resolveDashboardPathByUserType } from '$lib/server/dashboardRedirect';
 import { checkPersistentRateLimit } from '$lib/server/persistentRateLimit';
 import { buildCspPolicy } from '$lib/server/csp';
+import { checkRateLimit } from '$lib/server/api/middleware/rate-limit';
 import { logServerError } from '$lib/server/v1';
 import { initKvNamespace, checkKvEpochAsync } from '$lib/server/kvInvalidation';
 // Import so por efeito colateral -- garante que o registro de registerSalesReadModelDirtyMarker (ver reciboContribuicoesReadModel.ts)
@@ -28,6 +29,8 @@ import { initKvNamespace, checkKvEpochAsync } from '$lib/server/kvInvalidation';
 import '$lib/server/reciboContribuicoesReadModel';
 import { toUserMessage } from '$lib/utils/errors';
 import { geoDbSomenteLeitura } from '$lib/server/geoDbLeitura';
+
+const API_USER_MAX_PER_MINUTE = 600;
 
 const permLevel = (p?: string | null): number => {
   switch ((p || '').toLowerCase()) {
@@ -430,7 +433,7 @@ const dataHook: Handle = async ({ event, resolve }) => {
 
 function createOfflineDataClient() {
   const error = {
-    message: 'Banco D1 indisponivel nesta requisicao.',
+    message: 'Banco D1 indisponivel nesta requisição.',
     code: 'D1',
     details: null,
     hint: null
@@ -608,7 +611,7 @@ const authGuard: Handle = async ({ event, resolve }) => {
         isUnsafeHttpMethod(event.request.method) &&
         !isSameOriginMutation(event)
       ) {
-        return new Response(JSON.stringify({ error: 'Origem da requisicao invalida.' }), {
+        return new Response(JSON.stringify({ error: 'Origem da requisição inválida.' }), {
           status: 403,
           headers: {
             'content-type': 'application/json; charset=utf-8',
@@ -621,7 +624,7 @@ const authGuard: Handle = async ({ event, resolve }) => {
         isUnsafeHttpMethod(event.request.method) &&
         !isJsonMutationContentType(event)
       ) {
-        return new Response(JSON.stringify({ error: 'Tipo de conteudo invalido.' }), {
+        return new Response(JSON.stringify({ error: 'Tipo de conteúdo inválido.' }), {
           status: 415,
           headers: {
             'content-type': 'application/json; charset=utf-8',
@@ -634,7 +637,7 @@ const authGuard: Handle = async ({ event, resolve }) => {
         isUnsafeHttpMethod(event.request.method) &&
         isRequestBodyTooLarge(event, PUBLIC_AUTH_MAX_BODY_BYTES)
       ) {
-        return new Response(JSON.stringify({ error: 'Corpo da requisicao muito grande.' }), {
+        return new Response(JSON.stringify({ error: 'Corpo da requisição muito grande.' }), {
           status: 413,
           headers: {
             'content-type': 'application/json; charset=utf-8',
@@ -646,7 +649,7 @@ const authGuard: Handle = async ({ event, resolve }) => {
     }
 
     if (isUnsafeHttpMethod(event.request.method) && !isSameOriginMutation(event)) {
-      return new Response(JSON.stringify({ error: 'Origem da requisicao invalida.' }), {
+      return new Response(JSON.stringify({ error: 'Origem da requisição inválida.' }), {
         status: 403,
         headers: {
           'content-type': 'application/json; charset=utf-8',
@@ -660,7 +663,7 @@ const authGuard: Handle = async ({ event, resolve }) => {
       !isAuthenticatedUploadApi(pathname) &&
       !isJsonMutationContentType(event)
     ) {
-      return new Response(JSON.stringify({ error: 'Tipo de conteudo invalido.' }), {
+      return new Response(JSON.stringify({ error: 'Tipo de conteúdo inválido.' }), {
         status: 415,
         headers: {
           'content-type': 'application/json; charset=utf-8',
@@ -673,7 +676,7 @@ const authGuard: Handle = async ({ event, resolve }) => {
       isUnsafeHttpMethod(event.request.method) &&
       isRequestBodyTooLarge(event, resolveAuthenticatedApiBodyLimit(pathname))
     ) {
-      return new Response(JSON.stringify({ error: 'Corpo da requisicao muito grande.' }), {
+      return new Response(JSON.stringify({ error: 'Corpo da requisição muito grande.' }), {
         status: 413,
         headers: {
           'content-type': 'application/json; charset=utf-8',
@@ -687,7 +690,7 @@ const authGuard: Handle = async ({ event, resolve }) => {
     event.locals.user = user;
 
     if (!session || !user) {
-      return new Response(JSON.stringify({ error: 'Sessao invalida.' }), {
+      return new Response(JSON.stringify({ error: 'Sessão inválida.' }), {
         status: 401,
         headers: {
           'content-type': 'application/json; charset=utf-8',
@@ -701,7 +704,7 @@ const authGuard: Handle = async ({ event, resolve }) => {
     );
     const apiUserActive = await getCachedApiActiveStatus(event, user.id);
     if (!apiUserActive) {
-      return new Response(JSON.stringify({ error: 'Usuario inativo.' }), {
+      return new Response(JSON.stringify({ error: 'Usuário inativo.' }), {
         status: 403,
         headers: {
           'content-type': 'application/json; charset=utf-8',
@@ -717,6 +720,24 @@ const authGuard: Handle = async ({ event, resolve }) => {
           'cache-control': 'no-store'
         }
       });
+    }
+
+    // Limite geral por usuário na API autenticada (antes só havia limite nas rotas
+    // públicas e no /api/v2). Em memória, por isolate: barato e "best-effort", só
+    // para conter abuso/loops. 600/min é folgado para telas com muitas chamadas.
+    const apiUserLimit = checkRateLimit(`api-user:${user.id}`, 60_000, API_USER_MAX_PER_MINUTE);
+    if (!apiUserLimit.allowed) {
+      return new Response(
+        JSON.stringify({ error: 'Muitas requisições. Aguarde alguns segundos.' }),
+        {
+          status: 429,
+          headers: {
+            'content-type': 'application/json; charset=utf-8',
+            'cache-control': 'no-store',
+            'retry-after': String(Math.max(1, Math.ceil(apiUserLimit.retryAfterMs / 1000)))
+          }
+        }
+      );
     }
 
     return resolve(event);

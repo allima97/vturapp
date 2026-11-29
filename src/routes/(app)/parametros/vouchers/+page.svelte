@@ -436,6 +436,7 @@
 
         <div class="flex flex-wrap gap-3 pt-2">
           <Button
+            ariaLabel="Salvar"
             variant="primary"
             color="operacao"
             disabled={!canEdit || saving}

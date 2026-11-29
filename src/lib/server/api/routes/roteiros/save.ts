@@ -350,7 +350,7 @@ export async function handleRoteirosSavePost(event: RequestEvent) {
       bodyResult.data && typeof bodyResult.data === 'object'
         ? (bodyResult.data as Record<string, unknown>)
         : null;
-    if (!rawBody) return new Response('Body invalido.', { status: 400, headers: NO_STORE_HEADERS });
+    if (!rawBody) return new Response('Body inválido.', { status: 400, headers: NO_STORE_HEADERS });
     if (roteiroGeograficoAtivo && rawBody.versao_identidade !== VERSAO_ROTEIRO_IDENTIDADE)
       return json(
         { error: 'Esta versão do editor está desatualizada. Recarregue a página antes de salvar.' },
@@ -367,7 +367,7 @@ export async function handleRoteirosSavePost(event: RequestEvent) {
     }
 
     const nome = String(body.nome || '').trim();
-    if (!nome) return new Response('Nome obrigatorio.', { status: 400, headers: NO_STORE_HEADERS });
+    if (!nome) return new Response('Nome obrigatório.', { status: 400, headers: NO_STORE_HEADERS });
 
     let opcionais;
     if (body.opcionais !== undefined) {
@@ -485,7 +485,7 @@ export async function handleRoteirosSavePost(event: RequestEvent) {
       }
     } else {
       if (!isUuid(roteiroId))
-        return new Response('ID invalido.', { status: 400, headers: NO_STORE_HEADERS });
+        return new Response('ID inválido.', { status: 400, headers: NO_STORE_HEADERS });
 
       const { data: existing, error: existingError } = await applyRoteiroScope(
         client.from('roteiro_personalizado').select('id').eq('id', roteiroId),
@@ -493,7 +493,7 @@ export async function handleRoteirosSavePost(event: RequestEvent) {
       ).maybeSingle();
       if (existingError) throw existingError;
       if (!existing)
-        return new Response('Roteiro nao encontrado.', { status: 404, headers: NO_STORE_HEADERS });
+        return new Response('Roteiro não encontrado.', { status: 404, headers: NO_STORE_HEADERS });
 
       const updatePayload: Record<string, unknown> = {
         nome,
@@ -523,7 +523,7 @@ export async function handleRoteirosSavePost(event: RequestEvent) {
 
         if (updateErr) throw updateErr;
         if (!updated)
-          return new Response('Roteiro nao encontrado.', {
+          return new Response('Roteiro não encontrado.', {
             status: 404,
             headers: NO_STORE_HEADERS
           });
@@ -975,7 +975,7 @@ export async function handleRoteirosSavePost(event: RequestEvent) {
               { error: 'Roteiro alterado ou indisponível. Recarregue antes de salvar.' },
               { status: 409, headers: NO_STORE_HEADERS }
             )
-          : new Response('Roteiro nao encontrado.', { status: 404, headers: NO_STORE_HEADERS });
+          : new Response('Roteiro não encontrado.', { status: 404, headers: NO_STORE_HEADERS });
       if (revisaoRoteiroAtiva) {
         await aprenderIngressosDoRoteiro();
         return json(

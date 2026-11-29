@@ -58,6 +58,6 @@ it('preserva a prioridade da chave cadastrada sobre a do ambiente', async () => 
 it('informa quando nenhuma chave está disponível', async () => {
   const response = await handleAdminEmailTestPost(event({}));
   expect(response.status).toBe(400);
-  expect(await response.text()).toContain('Resend nao configurado');
+  expect(await response.text()).toContain('Resend não configurado');
   expect(state.send).not.toHaveBeenCalled();
 });

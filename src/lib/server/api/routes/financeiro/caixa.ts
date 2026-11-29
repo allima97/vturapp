@@ -273,7 +273,7 @@ export async function handleFinanceiroCaixaPost(event: RequestEvent) {
       bodyResult.data && typeof bodyResult.data === 'object' ? (bodyResult.data as JsonBody) : {};
     if (!body.tipo || !body.descricao || body.valor === undefined || !body.data_movimentacao) {
       return json(
-        { success: false, error: 'Tipo, descricao, valor e data sao obrigatorios.' },
+        { success: false, error: 'Tipo, descrição, valor e data sao obrigatórios.' },
         { status: 400, headers: NO_STORE_HEADERS }
       );
     }

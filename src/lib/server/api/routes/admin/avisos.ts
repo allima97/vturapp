@@ -94,7 +94,7 @@ export async function handleAdminAvisosPost(event: RequestEvent) {
 
     if (action === 'delete') {
       if (!id)
-        return new Response('Template nao informado.', { status: 400, headers: NO_STORE_HEADERS });
+        return new Response('Template não informado.', { status: 400, headers: NO_STORE_HEADERS });
       const { error: deleteError } = await client
         .from('admin_avisos_templates')
         .delete()
@@ -112,7 +112,7 @@ export async function handleAdminAvisosPost(event: RequestEvent) {
     };
 
     if (!payload.nome || !payload.assunto || !payload.mensagem) {
-      return new Response('Nome, assunto e mensagem sao obrigatorios.', {
+      return new Response('Nome, assunto e mensagem sao obrigatórios.', {
         status: 400,
         headers: NO_STORE_HEADERS
       });

@@ -141,12 +141,12 @@ export const handleClientesTemplateDispatchesPost = async (event: RequestEvent) 
     const categoria = String(body.categoria || '').trim();
 
     if (!clienteId || !isUuid(clienteId)) {
-      return json({ error: 'clienteId invalido.' }, { status: 400, headers: NO_STORE_HEADERS });
+      return json({ error: 'clienteId inválido.' }, { status: 400, headers: NO_STORE_HEADERS });
     }
 
     if (!recipientContact) {
       return json(
-        { error: 'recipientContact obrigatorio.' },
+        { error: 'recipientContact obrigatório.' },
         { status: 400, headers: NO_STORE_HEADERS }
       );
     }
@@ -158,7 +158,7 @@ export const handleClientesTemplateDispatchesPost = async (event: RequestEvent) 
       .maybeSingle();
     if (clienteError) throw clienteError;
     if (!cliente) {
-      return json({ error: 'Cliente nao encontrado.' }, { status: 404, headers: NO_STORE_HEADERS });
+      return json({ error: 'Cliente não encontrado.' }, { status: 404, headers: NO_STORE_HEADERS });
     }
 
     const clienteCompanyId = String((cliente as ClienteCompanyRow).company_id || '').trim();

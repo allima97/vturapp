@@ -179,7 +179,7 @@ export async function handleOrcamentosSavePost(event: RequestEvent) {
         : null;
     const quoteId = String(body?.quote_id || '').trim();
     if (!isUuid(quoteId))
-      return new Response('Quote invalido.', { status: 400, headers: NO_STORE_HEADERS });
+      return new Response('Quote inválido.', { status: 400, headers: NO_STORE_HEADERS });
 
     const recebidos = Array.isArray(body?.items) ? (body.items as QuoteItemPayload[]) : [];
     const preparados = await complementarListaOperacional(
@@ -217,11 +217,11 @@ export async function handleOrcamentosSavePost(event: RequestEvent) {
       .maybeSingle();
     if (quoteCheckError) throw quoteCheckError;
     if (!existingQuote?.id || !isQuoteCreatorAllowed(quoteScope, existingQuote.created_by)) {
-      return new Response('Orcamento nao encontrado.', { status: 404, headers: NO_STORE_HEADERS });
+      return new Response('Orcamento não encontrado.', { status: 404, headers: NO_STORE_HEADERS });
     }
     if (clienteId) {
       if (!isUuid(clienteId))
-        return new Response('Cliente invalido.', { status: 400, headers: NO_STORE_HEADERS });
+        return new Response('Cliente inválido.', { status: 400, headers: NO_STORE_HEADERS });
       const { data: cliente, error: clienteErr } = await client
         .from('clientes')
         .select('id, company_id')
@@ -230,7 +230,7 @@ export async function handleOrcamentosSavePost(event: RequestEvent) {
       if (clienteErr) throw clienteErr;
       const clienteRow = cliente as ClienteScopeRow | null;
       if (!clienteRow?.id)
-        return new Response('Cliente nao encontrado.', { status: 404, headers: NO_STORE_HEADERS });
+        return new Response('Cliente não encontrado.', { status: 404, headers: NO_STORE_HEADERS });
       const clienteCompanyId = String(clienteRow.company_id || '').trim();
       if (!scope.isAdmin && clienteCompanyId && !scope.companyIds.includes(clienteCompanyId)) {
         return new Response('Cliente fora do seu escopo.', {

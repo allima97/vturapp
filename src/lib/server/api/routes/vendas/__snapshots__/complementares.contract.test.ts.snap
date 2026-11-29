@@ -177,7 +177,7 @@ exports[`GET /api/v1/vendas/complementares: contrato > venda fora do escopo → 
 {
   "consultas": [],
   "result": {
-    "body": "Venda nao encontrada.",
+    "body": "Venda não encontrada.",
     "status": 404,
   },
 }
@@ -240,7 +240,7 @@ exports[`GET /api/v1/vendas/complementares: contrato > venda_id inválido → 40
 {
   "consultas": [],
   "result": {
-    "body": "venda_id invalido.",
+    "body": "venda_id inválido.",
     "status": 400,
   },
 }

@@ -350,36 +350,36 @@ export const handleConvitesSendPost = async (event: RequestEvent) => {
     const activeRaw = body.active;
     const usoIndividual = Boolean(body.uso_individual);
 
-    if (!email) return noStoreJson({ error: 'E-mail e obrigatorio.' }, { status: 400 });
+    if (!email) return noStoreJson({ error: 'E-mail é obrigatório.' }, { status: 400 });
     if (!usoIndividual && !companyId)
-      return noStoreJson({ error: 'Empresa e obrigatoria.' }, { status: 400 });
-    if (!userTypeId) return noStoreJson({ error: 'Cargo e obrigatorio.' }, { status: 400 });
+      return noStoreJson({ error: 'Empresa é obrigatória.' }, { status: 400 });
+    if (!userTypeId) return noStoreJson({ error: 'Cargo é obrigatório.' }, { status: 400 });
     if (!usoIndividual && !isUuid(companyId))
-      return noStoreJson({ error: 'Empresa invalida.' }, { status: 400 });
-    if (!isUuid(userTypeId)) return noStoreJson({ error: 'Cargo invalido.' }, { status: 400 });
+      return noStoreJson({ error: 'Empresa inválida.' }, { status: 400 });
+    if (!isUuid(userTypeId)) return noStoreJson({ error: 'Cargo inválido.' }, { status: 400 });
 
     const scope = await resolveUserScope(adminClient, user.id);
     if (!scope.isAdmin && !scope.isMaster && !scope.isGestor) {
-      return noStoreJson({ error: 'Sem permissao para enviar convites.' }, { status: 403 });
+      return noStoreJson({ error: 'Sem permissão para enviar convites.' }, { status: 403 });
     }
 
     if (!scope.isAdmin) {
       if (usoIndividual) {
         return noStoreJson(
-          { error: 'Somente ADMIN pode convidar usuario de uso individual.' },
+          { error: 'Somente ADMIN pode convidar usuário de uso individual.' },
           { status: 403 }
         );
       }
 
       if (await isRestrictedUserType(adminClient, userTypeId)) {
-        return noStoreJson({ error: 'Tipo de usuario nao permitido.' }, { status: 403 });
+        return noStoreJson({ error: 'Tipo de usuário não permitido.' }, { status: 403 });
       }
     }
 
     const tipoNome = await getUserTypeNameById(adminClient, userTypeId);
     if (usoIndividual && tipoNome.includes('FINANCEIRO')) {
       return noStoreJson(
-        { error: 'Usuario financeiro deve ser corporativo e vinculado a empresa.' },
+        { error: 'Usuário financeiro deve ser corporativo e vinculado a empresa.' },
         { status: 400 }
       );
     }
@@ -395,13 +395,13 @@ export const handleConvitesSendPost = async (event: RequestEvent) => {
     if (scope.isGestor && !usoIndividual) {
       if (!scope.companyId || scope.companyId !== companyId) {
         return noStoreJson(
-          { error: 'Gestor so pode convidar usuarios da propria empresa.' },
+          { error: 'Gestor so pode convidar usuários da propria empresa.' },
           { status: 403 }
         );
       }
       if (!tipoNome.includes('VENDEDOR')) {
         return noStoreJson(
-          { error: 'Gestor so pode convidar usuarios do tipo VENDEDOR.' },
+          { error: 'Gestor so pode convidar usuários do tipo VENDEDOR.' },
           { status: 403 }
         );
       }
@@ -429,7 +429,7 @@ export const handleConvitesSendPost = async (event: RequestEvent) => {
     if (existingErr) {
       if (isTableMissing(existingErr)) {
         return noStoreJson(
-          { error: 'Tabela public.user_convites nao existe. Aplique a migration.' },
+          { error: 'Tabela public.user_convites não existe. Aplique a migration.' },
           { status: 500 }
         );
       }

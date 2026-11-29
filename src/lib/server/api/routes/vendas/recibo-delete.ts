@@ -47,7 +47,7 @@ export async function handleVendasReciboDeletePost(event: RequestEvent) {
     const vendaId = String(body?.venda_id || '').trim();
     const reciboId = String(body?.recibo_id || '').trim();
     if (!isUuid(vendaId) || !isUuid(reciboId)) {
-      return new Response('venda_id ou recibo_id invalido.', {
+      return new Response('venda_id ou recibo_id inválido.', {
         status: 400,
         headers: NO_STORE_HEADERS
       });
@@ -70,7 +70,7 @@ export async function handleVendasReciboDeletePost(event: RequestEvent) {
       vendedorIds
     });
     if (!sale) {
-      return new Response('Venda nao encontrada.', { status: 404, headers: NO_STORE_HEADERS });
+      return new Response('Venda não encontrada.', { status: 404, headers: NO_STORE_HEADERS });
     }
 
     const { error } = await client

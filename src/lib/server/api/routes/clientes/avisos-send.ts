@@ -87,7 +87,7 @@ export async function handleClientesAvisosSendGet(event: RequestEvent) {
 
     const clienteId = String(event.url.searchParams.get('cliente_id') || '').trim();
     if (!clienteId || !isUuid(clienteId)) {
-      return json({ error: 'Cliente invalido.' }, { status: 400, headers: NO_STORE_HEADERS });
+      return json({ error: 'Cliente inválido.' }, { status: 400, headers: NO_STORE_HEADERS });
     }
     await ensureClienteAccess(client, scope, clienteId);
 
@@ -158,16 +158,16 @@ export async function handleClientesAvisosSendPost(event: RequestEvent) {
     const mensagemBruta = String(body.mensagem || '').trim();
 
     if (!clienteId || !isUuid(clienteId)) {
-      return json({ error: 'Cliente invalido.' }, { status: 400, headers: NO_STORE_HEADERS });
+      return json({ error: 'Cliente inválido.' }, { status: 400, headers: NO_STORE_HEADERS });
     }
     await ensureClienteAccess(client, scope, clienteId, undefined, undefined, 2);
 
     if (!VALID_AVISO_CHANNELS.has(canal)) {
-      return json({ error: 'Canal invalido.' }, { status: 400, headers: NO_STORE_HEADERS });
+      return json({ error: 'Canal inválido.' }, { status: 400, headers: NO_STORE_HEADERS });
     }
 
     if (!mensagemBruta) {
-      return json({ error: 'Mensagem obrigatoria.' }, { status: 400, headers: NO_STORE_HEADERS });
+      return json({ error: 'Mensagem obrigatória.' }, { status: 400, headers: NO_STORE_HEADERS });
     }
 
     const { data: cliente, error: clienteError } = await client
@@ -178,7 +178,7 @@ export async function handleClientesAvisosSendPost(event: RequestEvent) {
 
     if (clienteError) throw clienteError;
     if (!cliente)
-      return json({ error: 'Cliente nao encontrado.' }, { status: 404, headers: NO_STORE_HEADERS });
+      return json({ error: 'Cliente não encontrado.' }, { status: 404, headers: NO_STORE_HEADERS });
 
     const vars = {
       nome:
@@ -204,7 +204,7 @@ export async function handleClientesAvisosSendPost(event: RequestEvent) {
       const apiKey = String(settings?.resend_api_key || '').trim();
       if (!apiKey) {
         return json(
-          { error: 'Resend nao configurado para envio de e-mail.' },
+          { error: 'Resend não configurado para envio de e-mail.' },
           { status: 400, headers: NO_STORE_HEADERS }
         );
       }

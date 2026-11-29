@@ -477,10 +477,11 @@
 >
   <svelte:fragment slot="actions" let:row>
     <div class="flex items-center gap-2">
-      <Button variant="secondary" size="sm" on:click={() => abrirForm(row)}>
+      <Button ariaLabel="Editar" variant="secondary" size="sm" on:click={() => abrirForm(row)}>
         <Edit2 size={16} />
       </Button>
       <Button
+        ariaLabel="Remover"
         variant="ghost"
         size="sm"
         on:click={() => confirmarExclusao(row)}

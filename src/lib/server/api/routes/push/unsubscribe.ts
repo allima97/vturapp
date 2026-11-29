@@ -38,7 +38,7 @@ export const handlePushUnsubscribePost = async (event: RequestEvent) => {
     const endpoint = String(body?.endpoint || '').trim();
 
     if (!endpoint) {
-      return json({ error: 'Endpoint invalido.' }, { status: 400, headers: NO_STORE_HEADERS });
+      return json({ error: 'Endpoint inválido.' }, { status: 400, headers: NO_STORE_HEADERS });
     }
     if (endpoint.length > 2048) {
       return json({ error: 'Endpoint muito grande.' }, { status: 413, headers: NO_STORE_HEADERS });
@@ -46,10 +46,10 @@ export const handlePushUnsubscribePost = async (event: RequestEvent) => {
     try {
       const parsedEndpoint = new URL(endpoint);
       if (parsedEndpoint.protocol !== 'https:') {
-        return json({ error: 'Endpoint invalido.' }, { status: 400, headers: NO_STORE_HEADERS });
+        return json({ error: 'Endpoint inválido.' }, { status: 400, headers: NO_STORE_HEADERS });
       }
     } catch {
-      return json({ error: 'Endpoint invalido.' }, { status: 400, headers: NO_STORE_HEADERS });
+      return json({ error: 'Endpoint inválido.' }, { status: 400, headers: NO_STORE_HEADERS });
     }
 
     const { error } = await client

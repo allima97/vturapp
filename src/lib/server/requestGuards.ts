@@ -52,7 +52,7 @@ function payloadTooLargeResponse(message: string) {
 }
 
 function invalidFormDataResponse() {
-  return json({ error: 'Envio invalido.' }, { status: 400, headers: NO_STORE_HEADERS });
+  return json({ error: 'Envio inválido.' }, { status: 400, headers: NO_STORE_HEADERS });
 }
 
 export async function readTextBodyLimited(

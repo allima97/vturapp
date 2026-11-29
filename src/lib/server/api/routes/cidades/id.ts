@@ -58,7 +58,7 @@ export async function handleCidadesIdGet(event: RequestEvent) {
 
     if (error) {
       if (error.code === 'PGRST116') {
-        return json({ error: 'Cidade nao encontrada' }, { status: 404, headers: NO_STORE_HEADERS });
+        return json({ error: 'Cidade não encontrada' }, { status: 404, headers: NO_STORE_HEADERS });
       }
       throw error;
     }

@@ -68,15 +68,15 @@ export async function handleRoteirosGerarOrcamentoPost(event: RequestEvent) {
     ensureModuloAccess(scope, ['Orcamentos'], 2, 'Sem acesso para criar Orcamentos.');
 
     const body = readGerarOrcamentoBody(bodyResult.data);
-    if (!body) return new Response('Body invalido.', { status: 400, headers: NO_STORE_HEADERS });
+    if (!body) return new Response('Body inválido.', { status: 400, headers: NO_STORE_HEADERS });
 
     const roteiroId = String(body.roteiro_id || '').trim();
     if (!isUuid(roteiroId))
-      return new Response('roteiro_id invalido.', { status: 400, headers: NO_STORE_HEADERS });
+      return new Response('roteiro_id inválido.', { status: 400, headers: NO_STORE_HEADERS });
 
     const clientName = String(body.client_name || '').trim();
     if (!clientName)
-      return new Response('client_name obrigatorio.', { status: 400, headers: NO_STORE_HEADERS });
+      return new Response('client_name obrigatório.', { status: 400, headers: NO_STORE_HEADERS });
 
     // Carregar roteiro
     const { data: roteiro, error: roteiroErr } = await client
@@ -87,7 +87,7 @@ export async function handleRoteirosGerarOrcamentoPost(event: RequestEvent) {
 
     if (roteiroErr) throw roteiroErr;
     if (!roteiro)
-      return new Response('Roteiro nao encontrado.', { status: 404, headers: NO_STORE_HEADERS });
+      return new Response('Roteiro não encontrado.', { status: 404, headers: NO_STORE_HEADERS });
 
     // Carregar pagamentos do roteiro
     const { data: pagamentos, error: pagErr } = await client
@@ -112,7 +112,7 @@ export async function handleRoteirosGerarOrcamentoPost(event: RequestEvent) {
     let clientEmail: string | null = String(body.client_email || '').trim() || null;
     const clientId: string | null = String(body.client_id || '').trim() || null;
     if (clientId && !isUuid(clientId)) {
-      return new Response('client_id invalido.', { status: 400, headers: NO_STORE_HEADERS });
+      return new Response('client_id inválido.', { status: 400, headers: NO_STORE_HEADERS });
     }
 
     if (clientId) {

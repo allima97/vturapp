@@ -29,7 +29,7 @@ export async function handleOrcamentosIdResumoVendaGet(event: RequestEvent) {
       );
     }
     if (!isUuid(id))
-      return json({ error: 'ID invalido.' }, { status: 400, headers: NO_STORE_HEADERS });
+      return json({ error: 'ID inválido.' }, { status: 400, headers: NO_STORE_HEADERS });
 
     const quoteScope = await resolveQuoteCreatorScope(client, scope, {
       companyId:
@@ -47,7 +47,7 @@ export async function handleOrcamentosIdResumoVendaGet(event: RequestEvent) {
     if (quoteError) throw quoteError;
     if (!quote || !isQuoteCreatorAllowed(quoteScope, quote.created_by)) {
       return json(
-        { error: 'Orcamento nao encontrado.' },
+        { error: 'Orcamento não encontrado.' },
         { status: 404, headers: NO_STORE_HEADERS }
       );
     }

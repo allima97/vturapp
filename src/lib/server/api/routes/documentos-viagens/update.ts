@@ -56,10 +56,10 @@ export async function handleDocumentosViagensUpdatePost(event: RequestEvent) {
     const id = String(body?.id || '').trim();
     const displayName = String(body?.display_name || '').trim();
     if (!isUuid(id))
-      return json({ error: 'id invalido.' }, { status: 400, headers: NO_STORE_HEADERS });
+      return json({ error: 'id inválido.' }, { status: 400, headers: NO_STORE_HEADERS });
     if (!displayName)
       return json(
-        { error: 'display_name obrigatorio.' },
+        { error: 'display_name obrigatório.' },
         { status: 400, headers: NO_STORE_HEADERS }
       );
 
@@ -71,7 +71,7 @@ export async function handleDocumentosViagensUpdatePost(event: RequestEvent) {
     if (currentDocError) throw currentDocError;
     if (!currentDoc)
       return json(
-        { error: 'Documento nao encontrado.' },
+        { error: 'Documento não encontrado.' },
         { status: 404, headers: NO_STORE_HEADERS }
       );
 
@@ -103,7 +103,7 @@ export async function handleDocumentosViagensUpdatePost(event: RequestEvent) {
     if (error) throw error;
     if (!data)
       return json(
-        { error: 'Documento nao encontrado.' },
+        { error: 'Documento não encontrado.' },
         { status: 404, headers: NO_STORE_HEADERS }
       );
 

@@ -43,7 +43,7 @@ export async function handleOperacaoRecadosGet(event: RequestEvent) {
     const { searchParams } = event.url;
     const receiverId = String(searchParams.get('receiver_id') || '').trim();
     if (receiverId && !isUuid(receiverId)) {
-      return json({ error: 'receiver_id invalido.' }, { status: 400, headers: NO_STORE_HEADERS });
+      return json({ error: 'receiver_id inválido.' }, { status: 400, headers: NO_STORE_HEADERS });
     }
 
     const buildRecadosQuery = (companyIdsFilter?: string[]) => {

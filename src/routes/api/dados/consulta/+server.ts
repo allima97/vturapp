@@ -29,7 +29,7 @@ export const POST: RequestHandler = async (event) => {
     return json(
       {
         data: null,
-        error: { message: 'consulta nao permitida', code: '42501' }
+        error: { message: 'consulta não permitida', code: '42501' }
       },
       { status: 403 }
     );

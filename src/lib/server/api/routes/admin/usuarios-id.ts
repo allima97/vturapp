@@ -164,7 +164,7 @@ export async function handleAdminUsuariosIdPatch(event: RequestEvent) {
       if (!requestedTypeId) {
         if (!scope.isAdmin) {
           return json(
-            { error: 'Tipo de usuario obrigatorio.' },
+            { error: 'Tipo de usuário obrigatório.' },
             { status: 400, headers: NO_STORE_HEADERS }
           );
         }
@@ -173,7 +173,7 @@ export async function handleAdminUsuariosIdPatch(event: RequestEvent) {
         const targetType = managedTypes.find((row) => row.id === requestedTypeId);
         if (!targetType) {
           return json(
-            { error: 'Tipo de usuario fora do escopo.' },
+            { error: 'Tipo de usuário fora do escopo.' },
             { status: 403, headers: NO_STORE_HEADERS }
           );
         }
@@ -204,13 +204,13 @@ export async function handleAdminUsuariosIdPatch(event: RequestEvent) {
     if (isFinanceiroRole(effectiveUserTypeName)) {
       if (effectiveUsoIndividual) {
         return json(
-          { error: 'Usuario financeiro deve ser corporativo e vinculado a empresa.' },
+          { error: 'Usuário financeiro deve ser corporativo e vinculado a empresa.' },
           { status: 400, headers: NO_STORE_HEADERS }
         );
       }
       if (financeiroCompanyIds.length === 0) {
         return json(
-          { error: 'Usuario financeiro deve ser vinculado a pelo menos uma empresa.' },
+          { error: 'Usuário financeiro deve ser vinculado a pelo menos uma empresa.' },
           { status: 400, headers: NO_STORE_HEADERS }
         );
       }

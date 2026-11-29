@@ -42,7 +42,7 @@ export async function handleAdminPermissoesGet(event: RequestEvent) {
   try {
     const { session, user } = await event.locals.safeGetSession();
     if (!session || !user)
-      return new Response('Sessao invalida.', { status: 401, headers: NO_STORE_HEADERS });
+      return new Response('Sessão inválida.', { status: 401, headers: NO_STORE_HEADERS });
 
     const client = getAdminClient();
     const scope = await resolveUserScope(client, user.id);
@@ -129,7 +129,7 @@ export async function handleAdminPermissoesPost(event: RequestEvent) {
 
     const { session, user } = await event.locals.safeGetSession();
     if (!session || !user)
-      return new Response('Sessao invalida.', { status: 401, headers: NO_STORE_HEADERS });
+      return new Response('Sessão inválida.', { status: 401, headers: NO_STORE_HEADERS });
 
     const client = getAdminClient();
     const scope = await resolveUserScope(client, user.id);
@@ -164,7 +164,7 @@ export async function handleAdminPermissoesPost(event: RequestEvent) {
 
     const userId = String(body.user_id || '').trim();
     if (!userId) {
-      return new Response('Usuario alvo nao informado.', {
+      return new Response('Usuário alvo não informado.', {
         status: 400,
         headers: NO_STORE_HEADERS
       });
@@ -173,7 +173,7 @@ export async function handleAdminPermissoesPost(event: RequestEvent) {
     const managedUsers = await listManagedUsers(client, scope);
     const isManagedUser = managedUsers.some((row) => row.id === userId);
     if (!isManagedUser) {
-      return new Response('Usuario fora do escopo.', { status: 403, headers: NO_STORE_HEADERS });
+      return new Response('Usuário fora do escopo.', { status: 403, headers: NO_STORE_HEADERS });
     }
 
     const permissions = Array.isArray(body.permissions) ? body.permissions : [];

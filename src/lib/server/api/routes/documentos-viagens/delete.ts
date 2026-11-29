@@ -51,7 +51,7 @@ export async function handleDocumentosViagensDeletePost(event: RequestEvent) {
     const body = readDocumentoViagemDeleteBody(bodyResult.data);
     const id = String(body?.id || '').trim();
     if (!isUuid(id))
-      return json({ error: 'id invalido.' }, { status: 400, headers: NO_STORE_HEADERS });
+      return json({ error: 'id inválido.' }, { status: 400, headers: NO_STORE_HEADERS });
 
     const { data: doc, error: fetchErr } = await client
       .from('documentos_viagens')
@@ -61,7 +61,7 @@ export async function handleDocumentosViagensDeletePost(event: RequestEvent) {
     if (fetchErr) throw fetchErr;
     if (!doc)
       return json(
-        { error: 'Documento nao encontrado.' },
+        { error: 'Documento não encontrado.' },
         { status: 404, headers: NO_STORE_HEADERS }
       );
 

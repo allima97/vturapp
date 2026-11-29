@@ -189,7 +189,7 @@ export async function handleVendasMergePost(event: RequestEvent) {
     const mergeIds = parseBodyIds(body?.merge_ids).filter((id) => id !== vendaId);
 
     if (!isUuid(vendaId)) {
-      return new Response('venda_id invalido.', { status: 400, headers: NO_STORE_HEADERS });
+      return new Response('venda_id inválido.', { status: 400, headers: NO_STORE_HEADERS });
     }
     if (mergeIds.length === 0) {
       return new Response('merge_ids vazio.', { status: 400, headers: NO_STORE_HEADERS });

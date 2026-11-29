@@ -87,7 +87,7 @@ export async function handleConciliacaoExistingPost(event: RequestEvent) {
     const companyIds = resolveScopedCompanyIds(scope, body?.companyId || null);
     const companyId = companyIds[0] || null;
     if (!companyId)
-      return json({ error: 'Company invalida.' }, { status: 400, headers: NO_STORE_HEADERS });
+      return json({ error: 'Company inválida.' }, { status: 400, headers: NO_STORE_HEADERS });
 
     const documentos: string[] = [];
     if (Array.isArray(body?.documentos)) {

@@ -94,14 +94,14 @@ export async function handlePagamentosIdGet(event: RequestEvent) {
     const id = String(event.params.id || '').trim();
     if (!isUuid(id))
       return json(
-        { success: false, error: 'ID invalido.' },
+        { success: false, error: 'ID inválido.' },
         { status: 400, headers: NO_STORE_HEADERS }
       );
 
     const result = await resolvePagamentoComScope(client, id);
     if (!result)
       return json(
-        { success: false, error: 'Pagamento nao encontrado.' },
+        { success: false, error: 'Pagamento não encontrado.' },
         { status: 404, headers: NO_STORE_HEADERS }
       );
 
@@ -134,14 +134,14 @@ export async function handlePagamentosIdPatch(event: RequestEvent) {
     const id = String(event.params.id || '').trim();
     if (!isUuid(id))
       return json(
-        { success: false, error: 'ID invalido.' },
+        { success: false, error: 'ID inválido.' },
         { status: 400, headers: NO_STORE_HEADERS }
       );
 
     const result = await resolvePagamentoComScope(client, id);
     if (!result)
       return json(
-        { success: false, error: 'Pagamento nao encontrado.' },
+        { success: false, error: 'Pagamento não encontrado.' },
         { status: 404, headers: NO_STORE_HEADERS }
       );
 
@@ -192,14 +192,14 @@ export async function handlePagamentosIdDelete(event: RequestEvent) {
     const id = String(event.params.id || '').trim();
     if (!isUuid(id))
       return json(
-        { success: false, error: 'ID invalido.' },
+        { success: false, error: 'ID inválido.' },
         { status: 400, headers: NO_STORE_HEADERS }
       );
 
     const result = await resolvePagamentoComScope(client, id);
     if (!result)
       return json(
-        { success: false, error: 'Pagamento nao encontrado.' },
+        { success: false, error: 'Pagamento não encontrado.' },
         { status: 404, headers: NO_STORE_HEADERS }
       );
 

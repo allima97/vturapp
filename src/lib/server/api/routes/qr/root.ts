@@ -40,7 +40,7 @@ export const handleQrGet = async ({ url, fetch, getClientAddress, platform }: Re
 
   const text = String(url.searchParams.get('text') || '').trim();
   if (!text) {
-    return json({ error: 'Texto obrigatorio.' }, { status: 400, headers: NO_STORE_HEADERS });
+    return json({ error: 'Texto obrigatório.' }, { status: 400, headers: NO_STORE_HEADERS });
   }
 
   if (text.length > 2048) {
@@ -71,13 +71,13 @@ export const handleQrGet = async ({ url, fetch, getClientAddress, platform }: Re
     );
 
     if (!response.ok) {
-      return json({ error: 'QR Code indisponivel.' }, { status: 502, headers: NO_STORE_HEADERS });
+      return json({ error: 'QR Code indisponível.' }, { status: 502, headers: NO_STORE_HEADERS });
     }
 
     const contentType = String(response.headers.get('content-type') || '').toLowerCase();
     if (!contentType.startsWith('image/')) {
       return json(
-        { error: 'Resposta invalida do provedor de QR Code.' },
+        { error: 'Resposta inválida do provedor de QR Code.' },
         { status: 502, headers: NO_STORE_HEADERS }
       );
     }
@@ -107,7 +107,7 @@ export const handleQrGet = async ({ url, fetch, getClientAddress, platform }: Re
   } catch (err) {
     logServerError('[qr] falha ao gerar QR Code', err);
     return json(
-      { error: 'Nao foi possivel gerar o QR Code.' },
+      { error: 'Não foi possível gerar o QR Code.' },
       { status: 502, headers: NO_STORE_HEADERS }
     );
   }

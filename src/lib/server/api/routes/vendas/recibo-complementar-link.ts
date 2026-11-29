@@ -92,7 +92,7 @@ export async function handleVendasReciboComplementarLinkPost(event: RequestEvent
     if (Array.isArray(body?.links)) {
       const primaryVendaId = String(body?.primary_venda_id || '').trim();
       if (!isUuid(primaryVendaId)) {
-        return new Response('primary_venda_id invalido.', {
+        return new Response('primary_venda_id inválido.', {
           status: 400,
           headers: NO_STORE_HEADERS
         });
@@ -108,7 +108,7 @@ export async function handleVendasReciboComplementarLinkPost(event: RequestEvent
       }
 
       if (links.length === 0) {
-        return new Response('Sem links validos.', { status: 400, headers: NO_STORE_HEADERS });
+        return new Response('Sem links válidos.', { status: 400, headers: NO_STORE_HEADERS });
       }
 
       const scopedSales = await fetchScopedSales([
@@ -116,7 +116,7 @@ export async function handleVendasReciboComplementarLinkPost(event: RequestEvent
         ...links.map((link) => link.venda_id)
       ]);
       if (!scopedSales.has(primaryVendaId)) {
-        return new Response('Venda nao encontrada.', { status: 404, headers: NO_STORE_HEADERS });
+        return new Response('Venda não encontrada.', { status: 404, headers: NO_STORE_HEADERS });
       }
       if (links.some((link) => !scopedSales.has(link.venda_id))) {
         return new Response('Venda complementar fora do escopo.', {
@@ -149,16 +149,16 @@ export async function handleVendasReciboComplementarLinkPost(event: RequestEvent
     const cruzadoJaVinculado = Boolean(body?.cruzado_ja_vinculado);
 
     if (!isUuid(vendaId) || !isUuid(reciboId)) {
-      return new Response('venda_id ou recibo_id invalido.', {
+      return new Response('venda_id ou recibo_id inválido.', {
         status: 400,
         headers: NO_STORE_HEADERS
       });
     }
     if (vendaCruzadaId && !isUuid(vendaCruzadaId)) {
-      return new Response('venda_cruzada_id invalido.', { status: 400, headers: NO_STORE_HEADERS });
+      return new Response('venda_cruzada_id inválido.', { status: 400, headers: NO_STORE_HEADERS });
     }
     if (reciboCruzadoId && !isUuid(reciboCruzadoId)) {
-      return new Response('recibo_cruzado_id invalido.', {
+      return new Response('recibo_cruzado_id inválido.', {
         status: 400,
         headers: NO_STORE_HEADERS
       });
@@ -167,11 +167,11 @@ export async function handleVendasReciboComplementarLinkPost(event: RequestEvent
     const saleIdsToValidate = [vendaId, vendaCruzadaId].filter(Boolean);
     const scopedSales = await fetchScopedSales(saleIdsToValidate);
     if (!scopedSales.has(vendaId)) {
-      return new Response('Venda nao encontrada.', { status: 404, headers: NO_STORE_HEADERS });
+      return new Response('Venda não encontrada.', { status: 404, headers: NO_STORE_HEADERS });
     }
 
     if (vendaCruzadaId && !scopedSales.has(vendaCruzadaId)) {
-      return new Response('Venda cruzada nao encontrada.', {
+      return new Response('Venda cruzada não encontrada.', {
         status: 404,
         headers: NO_STORE_HEADERS
       });

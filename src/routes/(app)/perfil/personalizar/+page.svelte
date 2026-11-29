@@ -347,7 +347,7 @@
     {/if}
 
     <div class="flex justify-end">
-      <Button type="button" variant="primary" loading={saving} on:click={save}>
+      <Button ariaLabel="Salvar" type="button" variant="primary" loading={saving} on:click={save}>
         <Save size={16} class="mr-2" />
         {saving ? 'Salvando...' : 'Salvar preferências'}
       </Button>

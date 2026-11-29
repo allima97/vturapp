@@ -55,7 +55,7 @@ export async function handleOrcamentosClienteCreatePost(event: RequestEvent) {
     const nome = titleCaseNome(String(body?.nome || '').trim());
     const telefone = String(body?.telefone || '').trim();
     if (!nome || !telefone) {
-      return new Response('Nome e telefone obrigatorios.', {
+      return new Response('Nome e telefone obrigatórios.', {
         status: 400,
         headers: NO_STORE_HEADERS
       });

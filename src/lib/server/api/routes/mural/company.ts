@@ -20,7 +20,7 @@ import {
 export async function handleMuralCompanyGet(event: RequestEvent) {
   try {
     const companyId = String(event.url.searchParams.get('company_id') || '').trim();
-    if (!companyId) return noStoreTextResponse('company_id obrigatorio.', 400);
+    if (!companyId) return noStoreTextResponse('company_id obrigatório.', 400);
 
     const { client, scope } = await requireMuralScope(event);
     const denied = await assertCompanyAccess(client, scope, companyId);

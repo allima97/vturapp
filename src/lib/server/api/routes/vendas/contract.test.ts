@@ -313,7 +313,7 @@ describe('PATCH /api/v1/vendas/status', () => {
     expect(await contract(await patch('?id=abc', { status: 'x' }))).toMatchInlineSnapshot(`
       {
         "body": {
-          "error": "ID invalido.",
+          "error": "ID inválido.",
           "success": false,
         },
         "headers": {
@@ -332,7 +332,7 @@ describe('PATCH /api/v1/vendas/status', () => {
     expect(await contract(await patch(`?id=${SALE_ID}`, { status: '  ' }))).toMatchInlineSnapshot(`
       {
         "body": {
-          "error": "Status obrigatorio.",
+          "error": "Status obrigatório.",
           "success": false,
         },
         "headers": {
@@ -353,7 +353,7 @@ describe('PATCH /api/v1/vendas/status', () => {
       .toMatchInlineSnapshot(`
       {
         "body": {
-          "error": "Venda nao encontrada.",
+          "error": "Venda não encontrada.",
           "success": false,
         },
         "headers": {

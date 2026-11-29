@@ -78,7 +78,7 @@ export async function handleTodoItemPost(event: RequestEvent) {
 
     const titulo = String(body?.titulo || '').trim();
     if (!titulo) {
-      return json({ error: 'titulo obrigatorio.' }, { status: 400, headers: NO_STORE_HEADERS });
+      return json({ error: 'titulo obrigatório.' }, { status: 400, headers: NO_STORE_HEADERS });
     }
 
     const categoriaId =
@@ -86,7 +86,7 @@ export async function handleTodoItemPost(event: RequestEvent) {
     if (categoriaId) {
       if (!isUuid(categoriaId)) {
         return json(
-          { error: 'categoria_id invalido.' },
+          { error: 'categoria_id inválido.' },
           { status: 400, headers: NO_STORE_HEADERS }
         );
       }
@@ -110,13 +110,13 @@ export async function handleTodoItemPost(event: RequestEvent) {
 
     if (isEdit) {
       if (!isUuid(id)) {
-        return json({ error: 'id invalido.' }, { status: 400, headers: NO_STORE_HEADERS });
+        return json({ error: 'id inválido.' }, { status: 400, headers: NO_STORE_HEADERS });
       }
 
       const existing = await loadTodoOwnership(client, id);
       if (!existing || existing.tipo !== 'todo') {
         return json(
-          { error: 'Tarefa nao encontrada.' },
+          { error: 'Tarefa não encontrada.' },
           { status: 404, headers: NO_STORE_HEADERS }
         );
       }
@@ -187,16 +187,16 @@ export async function handleTodoItemPatch(event: RequestEvent) {
     const action = String(body?.action || '').trim();
 
     if (!isUuid(id)) {
-      return json({ error: 'id invalido.' }, { status: 400, headers: NO_STORE_HEADERS });
+      return json({ error: 'id inválido.' }, { status: 400, headers: NO_STORE_HEADERS });
     }
 
     if (action !== 'archive' && action !== 'restore') {
-      return json({ error: 'action invalida.' }, { status: 400, headers: NO_STORE_HEADERS });
+      return json({ error: 'action inválida.' }, { status: 400, headers: NO_STORE_HEADERS });
     }
 
     const existing = await loadTodoOwnership(client, id);
     if (!existing || existing.tipo !== 'todo') {
-      return json({ error: 'Tarefa nao encontrada.' }, { status: 404, headers: NO_STORE_HEADERS });
+      return json({ error: 'Tarefa não encontrada.' }, { status: 404, headers: NO_STORE_HEADERS });
     }
     if (!scope.isAdmin && String(existing.user_id || '') !== user.id) {
       return json(
@@ -239,12 +239,12 @@ export async function handleTodoItemDelete(event: RequestEvent) {
 
     const id = String(event.url.searchParams.get('id') || '').trim();
     if (!isUuid(id)) {
-      return json({ error: 'id invalido.' }, { status: 400, headers: NO_STORE_HEADERS });
+      return json({ error: 'id inválido.' }, { status: 400, headers: NO_STORE_HEADERS });
     }
 
     const existing = await loadTodoOwnership(client, id);
     if (!existing || existing.tipo !== 'todo') {
-      return json({ error: 'Tarefa nao encontrada.' }, { status: 404, headers: NO_STORE_HEADERS });
+      return json({ error: 'Tarefa não encontrada.' }, { status: 404, headers: NO_STORE_HEADERS });
     }
     if (!scope.isAdmin && String(existing.user_id || '') !== user.id) {
       return json(

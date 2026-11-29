@@ -27,7 +27,7 @@ export async function handleRoteirosDeleteDelete(event: RequestEvent) {
 
     const id = event.url.searchParams.get('id') || '';
     if (!id || !isUuid(id))
-      return json({ error: 'ID invalido.' }, { status: 400, headers: NO_STORE_HEADERS });
+      return json({ error: 'ID inválido.' }, { status: 400, headers: NO_STORE_HEADERS });
     const revisao = decodificarRevisaoExclusao(event.url.searchParams.get('revisao'));
     if (revisaoRoteiroAtiva && revisao === null)
       return json(
@@ -47,7 +47,7 @@ export async function handleRoteirosDeleteDelete(event: RequestEvent) {
 
     if (findErr) throw findErr;
     if (!roteiro)
-      return json({ error: 'Roteiro nao encontrado.' }, { status: 404, headers: NO_STORE_HEADERS });
+      return json({ error: 'Roteiro não encontrado.' }, { status: 404, headers: NO_STORE_HEADERS });
 
     let deleteQuery = client.from('roteiro_personalizado').delete().eq('id', id);
     if (!scope.isAdmin && !scope.isGestor && !scope.isMaster) {

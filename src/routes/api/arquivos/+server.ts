@@ -10,7 +10,7 @@ export const POST: RequestHandler = async (event) => {
   const path = String(form.get('path') || '');
   const file = form.get('file');
   if (!bucket || !path || !(file instanceof File))
-    return json({ error: 'arquivo invalido' }, { status: 400 });
+    return json({ error: 'arquivo inválido' }, { status: 400 });
   const result = await getDataClient()
     .storage.from(bucket)
     .upload(path, file, {

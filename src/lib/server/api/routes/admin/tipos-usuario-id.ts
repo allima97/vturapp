@@ -33,7 +33,7 @@ export async function handleAdminTiposUsuarioIdGet(event: RequestEvent) {
     const userTypes = await loadManagedUserTypes(client, scope);
     const target = userTypes.find((row) => row.id === typeId);
     if (!target) {
-      return new Response('Tipo de usuario nao encontrado.', {
+      return new Response('Tipo de usuário não encontrado.', {
         status: 404,
         headers: NO_STORE_HEADERS
       });

@@ -44,7 +44,7 @@ export async function handleAdminPermissoesIdGet(event: RequestEvent) {
   try {
     const { session, user } = await event.locals.safeGetSession();
     if (!session || !user)
-      return new Response('Sessao invalida.', { status: 401, headers: NO_STORE_HEADERS });
+      return new Response('Sessão inválida.', { status: 401, headers: NO_STORE_HEADERS });
 
     const client = getAdminClient();
     const scope = await resolveUserScope(client, user.id);
@@ -53,7 +53,7 @@ export async function handleAdminPermissoesIdGet(event: RequestEvent) {
 
     const userId = String(event.params.id || '').trim();
     if (!isUuid(userId))
-      return new Response('ID invalido.', { status: 400, headers: NO_STORE_HEADERS });
+      return new Response('ID inválido.', { status: 400, headers: NO_STORE_HEADERS });
 
     const targetUser = await loadManagedUser(client, scope, userId);
     const permissions = await loadUserPermissions(client, userId);
@@ -105,7 +105,7 @@ export async function handleAdminPermissoesIdPost(event: RequestEvent) {
 
     const { session, user } = await event.locals.safeGetSession();
     if (!session || !user)
-      return new Response('Sessao invalida.', { status: 401, headers: NO_STORE_HEADERS });
+      return new Response('Sessão inválida.', { status: 401, headers: NO_STORE_HEADERS });
 
     const client = getAdminClient();
     const scope = await resolveUserScope(client, user.id);
@@ -114,7 +114,7 @@ export async function handleAdminPermissoesIdPost(event: RequestEvent) {
 
     const userId = String(event.params.id || '').trim();
     if (!isUuid(userId))
-      return new Response('ID invalido.', { status: 400, headers: NO_STORE_HEADERS });
+      return new Response('ID inválido.', { status: 400, headers: NO_STORE_HEADERS });
 
     const body =
       bodyResult.data && typeof bodyResult.data === 'object'
@@ -123,7 +123,7 @@ export async function handleAdminPermissoesIdPost(event: RequestEvent) {
 
     const targetUser = await loadManagedUser(client, scope, userId);
     if (!targetUser)
-      return new Response('Usuario fora do escopo.', { status: 403, headers: NO_STORE_HEADERS });
+      return new Response('Usuário fora do escopo.', { status: 403, headers: NO_STORE_HEADERS });
 
     const permissions = Array.isArray(body.permissions) ? body.permissions : [];
     ensureAssignablePermissionSet(scope, permissions);

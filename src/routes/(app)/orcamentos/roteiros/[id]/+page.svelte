@@ -2447,7 +2447,7 @@
                 <p class="truncate font-medium text-slate-900">{clienteNome}</p>
                 <p class="text-sm text-slate-500">Cliente cadastrado selecionado</p>
               </div>
-              <Button variant="ghost" size="sm" type="button" on:click={limparClienteVinculo}>
+              <Button ariaLabel="Remover" variant="ghost" size="sm" type="button" on:click={limparClienteVinculo}>
                 <X size={16} />
               </Button>
             </div>
@@ -2897,6 +2897,7 @@
                 </p>{/if}
             </div>
             <Button
+              ariaLabel="Adicionar"
               type="button"
               variant="ghost"
               size="xs"

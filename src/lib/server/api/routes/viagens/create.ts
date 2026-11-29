@@ -92,7 +92,7 @@ export async function handleViagensCreatePost(event: RequestEvent) {
 
     if (!origem || !destino || !dataInicio || !clienteId) {
       return json(
-        { error: 'Dados obrigatorios ausentes.' },
+        { error: 'Dados obrigatórios ausentes.' },
         { status: 400, headers: NO_STORE_HEADERS }
       );
     }

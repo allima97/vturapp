@@ -31,7 +31,7 @@ export const GET: RequestHandler = async (event) => {
   try {
     const user = await getCurrentUser(event);
     if (!user) {
-      return json({ error: 'Sessao invalida.' }, { status: 401, headers: NO_STORE_HEADERS });
+      return json({ error: 'Sessão inválida.' }, { status: 401, headers: NO_STORE_HEADERS });
     }
 
     const passkeys = await listPasskeys(user.id);
@@ -48,7 +48,7 @@ export const DELETE: RequestHandler = async (event) => {
 
     const user = await getCurrentUser(event);
     if (!user) {
-      return json({ error: 'Sessao invalida.' }, { status: 401, headers: NO_STORE_HEADERS });
+      return json({ error: 'Sessão inválida.' }, { status: 401, headers: NO_STORE_HEADERS });
     }
 
     const bodyResult = await readJsonBodyLimited(event.request, MAX_PASSKEY_DELETE_BODY_BYTES);
@@ -56,7 +56,7 @@ export const DELETE: RequestHandler = async (event) => {
     const body = readPasskeyDeleteBody(bodyResult.data);
     const id = String(body?.id || '').trim();
     if (!id) {
-      return json({ error: 'Passkey obrigatoria.' }, { status: 400, headers: NO_STORE_HEADERS });
+      return json({ error: 'Passkey obrigatória.' }, { status: 400, headers: NO_STORE_HEADERS });
     }
 
     await deletePasskey(user.id, id);

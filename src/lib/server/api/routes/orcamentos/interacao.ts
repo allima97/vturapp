@@ -49,7 +49,7 @@ export async function handleOrcamentosInteracaoPost(event: RequestEvent) {
 
     const quoteId = String(event.url.searchParams.get('quote_id') || '').trim();
     if (!quoteId || !isUuid(quoteId)) {
-      return errorResponse('Quote ID invalido.', 400);
+      return errorResponse('Quote ID inválido.', 400);
     }
 
     const quoteScope = await resolveQuoteCreatorScope(client, scope, {
@@ -64,7 +64,7 @@ export async function handleOrcamentosInteracaoPost(event: RequestEvent) {
       .maybeSingle();
     if (quoteError) throw quoteError;
     if (!quote || !isQuoteCreatorAllowed(quoteScope, quote.created_by)) {
-      return errorResponse('Orcamento nao encontrado.', 404);
+      return errorResponse('Orcamento não encontrado.', 404);
     }
 
     const body =
@@ -110,7 +110,7 @@ export async function handleOrcamentosInteracaoGet(event: RequestEvent) {
 
     const quoteId = String(event.url.searchParams.get('quote_id') || '').trim();
     if (!quoteId || !isUuid(quoteId)) {
-      return errorResponse('Quote ID invalido.', 400);
+      return errorResponse('Quote ID inválido.', 400);
     }
 
     const quoteScope = await resolveQuoteCreatorScope(client, scope, {
