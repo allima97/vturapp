@@ -12,6 +12,7 @@ import { resolveCardStyleMap } from '$lib/cards/styleConfig';
 import { renderTemplateText } from '$lib/messageTemplates';
 import { buildCardClientGreeting, DEFAULT_CARD_FOOTER_LEAD } from '$lib/cards/templateRuntime';
 import { isUuid } from '$lib/server/v1';
+import { getDataClient } from '$lib/server/data';
 
 export type CardStyle = {
   x?: number;
@@ -529,6 +530,66 @@ function toBase64(buffer: ArrayBuffer) {
   return btoa(binary);
 }
 
+const THEME_STORAGE_PREFIX = '/api/arquivos/publico/message-template-themes/';
+
+function sniffImageMime(bytes: Uint8Array): string {
+  if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47)
+    return 'image/png';
+  if (bytes[0] === 0xff && bytes[1] === 0xd8) return 'image/jpeg';
+  if (
+    bytes[0] === 0x52 &&
+    bytes[1] === 0x49 &&
+    bytes[2] === 0x46 &&
+    bytes[3] === 0x46 &&
+    bytes[8] === 0x57 &&
+    bytes[9] === 0x45 &&
+    bytes[10] === 0x42 &&
+    bytes[11] === 0x50
+  )
+    return 'image/webp';
+  return '';
+}
+
+// Artes enviadas pelo Admin ficam no bucket público "message-template-themes" e são servidas
+// em /api/arquivos/publico/…, caminho que sanitizeImageUrl recusa (nada de /api/ como imagem).
+// Aqui lemos o arquivo direto do armazenamento e embutimos no SVG.
+export async function inlineThemeStorageImage(assetUrl: string, appOrigin: string) {
+  const raw = limitText(assetUrl, MAX_URL_PARAM_LENGTH);
+  if (!raw) return '';
+  let pathname = raw;
+  try {
+    const parsed = new URL(raw, appOrigin);
+    if (parsed.origin !== appOrigin) return '';
+    pathname = parsed.pathname;
+  } catch {
+    return '';
+  }
+  if (!pathname.startsWith(THEME_STORAGE_PREFIX)) return '';
+  let path = '';
+  try {
+    path = pathname
+      .slice(THEME_STORAGE_PREFIX.length)
+      .split('/')
+      .map((part) => decodeURIComponent(part))
+      .join('/');
+  } catch {
+    return '';
+  }
+  if (!path || path.split('/').some((part) => !part || part === '.' || part === '..')) return '';
+  try {
+    const result = await getDataClient().storage.from('message-template-themes').download(path);
+    if (result.error || !result.data) return '';
+    const data = result.data as Blob | ArrayBuffer;
+    const buffer = data instanceof ArrayBuffer ? data : await data.arrayBuffer();
+    if (!buffer.byteLength || buffer.byteLength > MAX_INLINE_IMAGE_BYTES) return '';
+    const mime = sniffImageMime(new Uint8Array(buffer.slice(0, 12)));
+    if (!mime) return '';
+    return `data:${mime};base64,${toBase64(buffer)}`;
+  } catch {
+    return '';
+  }
+}
+
 async function resolveInlineImageHref(sourceUrl: string, appOrigin: string) {
   const raw = sanitizeImageUrl(sourceUrl, appOrigin);
   if (!raw) return '';
@@ -809,10 +870,15 @@ export async function renderCardSvg(event: RequestEvent): Promise<CardRenderResu
   const hideBody = Boolean(showPhoto && themeLayout?.photo?.hideBodyWhenPhoto);
   const visibility = themeLayout?.visibility;
   const logoUrl = VTUR_LOGO_URL;
-  const backgroundUrl = await resolveInlineImageHref(
-    absoluteAssetUrl(url.origin, themeAssetUrlFromQuery || resolvedThemeAsset.asset_url),
-    url.origin
-  );
+  const backgroundUrl =
+    (await inlineThemeStorageImage(
+      String(url.searchParams.get('theme_asset_url') || '').trim() || resolvedThemeAsset.asset_url,
+      url.origin
+    )) ||
+    (await resolveInlineImageHref(
+      absoluteAssetUrl(url.origin, themeAssetUrlFromQuery || resolvedThemeAsset.asset_url),
+      url.origin
+    ));
   const logoSlotBase = resolveLogoSlot(themeLayout, width, height);
   const logoSlot = {
     ...logoSlotBase,
