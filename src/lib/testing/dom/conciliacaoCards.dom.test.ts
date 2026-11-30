@@ -135,3 +135,60 @@ it('Importação: trocar a data do movimento atualiza as linhas da prévia', asy
     await unmount(app);
   }
 });
+
+it('Detalhes: editar o valor das taxas recalcula e vai no salvar', async () => {
+  vi.stubGlobal('innerWidth', 1280);
+  const registro = {
+    id: 'r1',
+    documento: '11111',
+    status: 'BAIXA',
+    descricao: 'BAIXA DE RECIBO',
+    movimento_data: '2027-01-10',
+    valor_lancamentos: 1000,
+    valor_taxas: 100,
+    conciliado: false,
+    venda_id: 'v1',
+    venda_recibo_id: 'rc1'
+  };
+  api.get.mockImplementation(async (path: string) =>
+    path === '/api/v1/conciliacao/list' ? [registro] : {}
+  );
+  api.post.mockResolvedValue({});
+  const target = document.createElement('div');
+  document.body.appendChild(target);
+  const app = mount(Page, { target });
+  try {
+    await vi.waitFor(() => expect(target.querySelector('tr[role="button"]')).not.toBeNull());
+    target.querySelector<HTMLTableRowElement>('tr[role="button"]')!.click();
+    flushSync();
+    const taxas = () => document.getElementById('conciliacao-valor-taxas') as HTMLInputElement;
+    await vi.waitFor(() => expect(taxas()).not.toBeNull());
+    expect(taxas().disabled).toBe(true);
+    [...document.querySelectorAll('button')]
+      .find((b) => b.textContent?.trim() === 'Editar')!
+      .click();
+    flushSync();
+    expect(taxas().disabled).toBe(false);
+    const vendaRealAntes = (
+      document.getElementById('conciliacao-valor-venda-real') as HTMLInputElement
+    ).value;
+    taxas().value = '25000';
+    taxas().dispatchEvent(new Event('input', { bubbles: true }));
+    flushSync();
+    const vendaRealDepois = (
+      document.getElementById('conciliacao-valor-venda-real') as HTMLInputElement
+    ).value;
+    expect(vendaRealDepois).not.toBe(vendaRealAntes);
+    [...document.querySelectorAll('button')]
+      .find((b) => b.textContent?.trim() === 'Salvar')!
+      .click();
+    await vi.waitFor(() =>
+      expect(api.post).toHaveBeenCalledWith(
+        '/api/v1/conciliacao/assign',
+        expect.objectContaining({ conciliacaoId: 'r1', valorTaxas: 250, vendaId: 'v1' })
+      )
+    );
+  } finally {
+    await unmount(app);
+  }
+});
