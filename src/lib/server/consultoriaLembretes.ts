@@ -124,9 +124,11 @@ export function montarEmailLembrete(row: ConsultoriaLembreteRow, nomeConsultor: 
     .join('')}</table>
 <p style="color:#6B7280;font-size:12px;margin-top:24px">Lembrete automático do VTUR, conforme a antecedência escolhida na consultoria.</p>
 </body></html>`;
-  const text = [saudacao, 'Você tem uma consultoria marcada:', ...linhas.map(([k, v]) => `${k}: ${v}`)].join(
-    '\n'
-  );
+  const text = [
+    saudacao,
+    'Você tem uma consultoria marcada:',
+    ...linhas.map(([k, v]) => `${k}: ${v}`)
+  ].join('\n');
   return { subject, html, text };
 }
 
@@ -141,14 +143,24 @@ export function montarPushLembrete(row: ConsultoriaLembreteRow): NotificacaoPush
   };
 }
 
-async function tentarPush(deps: LembreteDeps, row: ConsultoriaLembreteRow, envios: Envio[], emISO: string) {
+async function tentarPush(
+  deps: LembreteDeps,
+  row: ConsultoriaLembreteRow,
+  envios: Envio[],
+  emISO: string
+) {
   if (!deps.enviarPush || !row.created_by || envios.some((e) => e.canal === 'push')) return false;
   try {
     const { enviados } = await deps.enviarPush(row.created_by, montarPushLembrete(row));
     if (enviados > 0) envios.push({ canal: 'push', em: emISO, ok: true });
     return enviados > 0;
   } catch (err) {
-    envios.push({ canal: 'push', em: emISO, ok: false, erro: String((err as Error)?.message || err).slice(0, 200) });
+    envios.push({
+      canal: 'push',
+      em: emISO,
+      ok: false,
+      erro: String((err as Error)?.message || err).slice(0, 200)
+    });
     return false;
   }
 }
@@ -158,7 +170,13 @@ export async function processarLembretesConsultoria(
   opcoes: { dryRun?: boolean } = {}
 ): Promise<ResultadoLembretes> {
   const agora = deps.agora.getTime();
-  const resultado: ResultadoLembretes = { verificadas: 0, devidas: 0, enviadas: 0, falhas: 0, ignoradas: 0 };
+  const resultado: ResultadoLembretes = {
+    verificadas: 0,
+    devidas: 0,
+    enviadas: 0,
+    falhas: 0,
+    ignoradas: 0
+  };
   const pendentes = await deps.buscarPendentes(
     new Date(agora).toISOString(),
     new Date(agora + JANELA_BUSCA_MS).toISOString(),
@@ -181,7 +199,10 @@ export async function processarLembretesConsultoria(
     if (!email) {
       // sem e-mail: registra e não tenta de novo (o push, se houver, já saiu)
       envios.push({ canal: 'email', em: emISO, ok: false, erro: 'consultor sem e-mail' });
-      await deps.registrar(row.id, { lembrete_enviado_em: emISO, lembrete_envios: JSON.stringify(envios) });
+      await deps.registrar(row.id, {
+        lembrete_enviado_em: emISO,
+        lembrete_envios: JSON.stringify(envios)
+      });
       if (pushOk) resultado.enviadas += 1;
       else resultado.ignoradas += 1;
       continue;
@@ -190,10 +211,18 @@ export async function processarLembretesConsultoria(
     try {
       await deps.enviarEmail({ to: email, ...montarEmailLembrete(row, usuario?.nome ?? null) });
       envios.push({ canal: 'email', em: emISO, ok: true });
-      await deps.registrar(row.id, { lembrete_enviado_em: emISO, lembrete_envios: JSON.stringify(envios) });
+      await deps.registrar(row.id, {
+        lembrete_enviado_em: emISO,
+        lembrete_envios: JSON.stringify(envios)
+      });
       resultado.enviadas += 1;
     } catch (err) {
-      envios.push({ canal: 'email', em: emISO, ok: false, erro: String((err as Error)?.message || err).slice(0, 200) });
+      envios.push({
+        canal: 'email',
+        em: emISO,
+        ok: false,
+        erro: String((err as Error)?.message || err).slice(0, 200)
+      });
       const falhas = envios.filter((e) => e.canal === 'email' && !e.ok).length;
       await deps.registrar(row.id, {
         // depois de MAX_TENTATIVAS, encerra para não tentar para sempre

@@ -41,7 +41,11 @@ function vapidConfig(): VapidConfig | null {
   const publicKey = String(env.VAPID_PUBLIC_KEY || '').trim();
   const privateKey = String(env.VAPID_PRIVATE_KEY || '').trim();
   if (!publicKey || !privateKey) return null;
-  return { publicKey, privateKey, subject: String(env.VAPID_SUBJECT || 'mailto:suporte@vtur.app').trim() };
+  return {
+    publicKey,
+    privateKey,
+    subject: String(env.VAPID_SUBJECT || 'mailto:suporte@vtur.app').trim()
+  };
 }
 
 function criarDependencias(): LembreteDeps {
@@ -58,7 +62,9 @@ function criarDependencias(): LembreteDeps {
     async buscarPendentes(de, ate, limite) {
       const { data, error } = await client
         .from('consultorias_online')
-        .select('id, cliente_nome, data_hora, lembrete, destino, quantidade_pessoas, created_by, lembrete_envios')
+        .select(
+          'id, cliente_nome, data_hora, lembrete, destino, quantidade_pessoas, created_by, lembrete_envios'
+        )
         .eq('fechada', false)
         .is('lembrete_enviado_em', null)
         .gte('data_hora', de)
@@ -81,12 +87,21 @@ function criarDependencias(): LembreteDeps {
     async enviarEmail(msg) {
       const { apiKey, from } = await configEnvio();
       if (!apiKey || !from) throw new Error('Resend não configurado.');
-      await sendEmailWithRetry(apiKey, { from, to: msg.to, subject: msg.subject, html: msg.html, text: msg.text });
+      await sendEmailWithRetry(apiKey, {
+        from,
+        to: msg.to,
+        subject: msg.subject,
+        html: msg.html,
+        text: msg.text
+      });
     },
     // Push só existe com as chaves VAPID configuradas (node scripts/gerar-vapid.mjs).
     ...(vapid
       ? {
-          async enviarPush(userId: string, notificacao: Parameters<NonNullable<LembreteDeps['enviarPush']>>[1]) {
+          async enviarPush(
+            userId: string,
+            notificacao: Parameters<NonNullable<LembreteDeps['enviarPush']>>[1]
+          ) {
             const { data, error } = await client
               .from('push_subscriptions')
               .select('endpoint, p256dh, auth')
@@ -95,7 +110,11 @@ function criarDependencias(): LembreteDeps {
               .limit(10);
             if (error) throw error;
             let enviados = 0;
-            for (const sub of (data || []) as { endpoint: string; p256dh: string; auth: string }[]) {
+            for (const sub of (data || []) as {
+              endpoint: string;
+              p256dh: string;
+              auth: string;
+            }[]) {
               if (!endpointPushPermitido(sub.endpoint)) continue;
               const r = await enviarPush(sub, notificacao, vapid, { ttlSegundos: 3600 });
               if (r.ok) enviados += 1;
@@ -138,7 +157,10 @@ async function handleCronRequest(request: Request) {
     return json({ status: 'ok', dryRun, ...resultado }, { headers: NO_STORE_HEADERS });
   } catch (err) {
     logServerError('[cron:lembretes-consultoria] falha', err);
-    return json({ error: 'Falha ao processar lembretes.' }, { status: 500, headers: NO_STORE_HEADERS });
+    return json(
+      { error: 'Falha ao processar lembretes.' },
+      { status: 500, headers: NO_STORE_HEADERS }
+    );
   }
 }
 

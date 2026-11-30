@@ -10,7 +10,7 @@
     FieldInput,
     FieldSelect,
     FieldTextarea,
-    LoadingState,
+    LoadingState
   } from '$lib/components/ui';
   import { mobileCardActions } from '$lib/actions/mobileCardActions';
   import MobileCardField from '$lib/components/ui/MobileCardField.svelte';
@@ -666,88 +666,88 @@
             </div>
           {:else}
             <div class="vtur-table-shell overflow-hidden">
-            <table class="table-mobile-cards w-full text-sm min-w-full divide-y divide-slate-200">
-              <thead class="bg-white/70">
-                <tr class="text-left text-slate-600">
-                  <th class="px-3 py-2 font-medium">Faixa</th>
-                  <th class="px-3 py-2 font-medium">De (%)</th>
-                  <th class="px-3 py-2 font-medium">Até (%)</th>
-                  <th class="px-3 py-2 font-medium">Inc. Meta (%)</th>
-                  <th class="px-3 py-2 font-medium">Inc. Comissão (%)</th>
-                  <th class="px-3 py-2 text-right font-medium">Ações</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-200 bg-white">
-                {#each form.tiers as tier, index}
-                  <tr use:mobileCardActions>
-                    <td data-label="Faixa" class="px-3 py-2">
-                      <MobileCardField value={tier.faixa}>
-                        <FieldSelect
-                          class_name="min-w-[110px]"
-                          value={tier.faixa}
-                          options={faixaOptions}
-                          on:change={(event) => handleTierFaixaChange(index, event)}
-                        />
-                      </MobileCardField>
-                    </td>
-                    <td data-label="De (%)" class="px-3 py-2">
-                      <MobileCardField value={tier.de_pct}>
-                        <FieldInput
-                          type="number"
-                          step="0.01"
-                          value={String(tier.de_pct)}
-                          on:input={(event) => handleTierInput(index, 'de_pct', event)}
-                          class_name="min-w-[120px]"
-                        />
-                      </MobileCardField>
-                    </td>
-                    <td data-label="Até (%)" class="px-3 py-2">
-                      <MobileCardField value={tier.ate_pct}>
-                        <FieldInput
-                          type="number"
-                          step="0.01"
-                          value={String(tier.ate_pct)}
-                          on:input={(event) => handleTierInput(index, 'ate_pct', event)}
-                          class_name="min-w-[120px]"
-                        />
-                      </MobileCardField>
-                    </td>
-                    <td data-label="Inc. Meta (%)" class="px-3 py-2">
-                      <MobileCardField value={tier.inc_pct_meta}>
-                        <FieldInput
-                          type="number"
-                          step="0.01"
-                          value={String(tier.inc_pct_meta)}
-                          on:input={(event) => handleTierInput(index, 'inc_pct_meta', event)}
-                          class_name="min-w-[140px]"
-                        />
-                      </MobileCardField>
-                    </td>
-                    <td data-label="Inc. Comissão (%)" class="px-3 py-2">
-                      <MobileCardField value={tier.inc_pct_comissao}>
-                        <FieldInput
-                          type="number"
-                          step="0.01"
-                          value={String(tier.inc_pct_comissao)}
-                          on:input={(event) => handleTierInput(index, 'inc_pct_comissao', event)}
-                          class_name="min-w-[160px]"
-                        />
-                      </MobileCardField>
-                    </td>
-                    <td data-label="Ações" class="vtur-table-row-actions px-3 py-2 text-right">
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="danger"
-                        on:click={() => removeTier(index)}
-                      >
-                        Remover
-                      </Button>
-                    </td>
+              <table class="table-mobile-cards w-full min-w-full divide-y divide-slate-200 text-sm">
+                <thead class="bg-white/70">
+                  <tr class="text-left text-slate-600">
+                    <th class="px-3 py-2 font-medium">Faixa</th>
+                    <th class="px-3 py-2 font-medium">De (%)</th>
+                    <th class="px-3 py-2 font-medium">Até (%)</th>
+                    <th class="px-3 py-2 font-medium">Inc. Meta (%)</th>
+                    <th class="px-3 py-2 font-medium">Inc. Comissão (%)</th>
+                    <th class="px-3 py-2 text-right font-medium">Ações</th>
                   </tr>
-                {/each}
-              </tbody>
-            </table>
+                </thead>
+                <tbody class="divide-y divide-slate-200 bg-white">
+                  {#each form.tiers as tier, index}
+                    <tr use:mobileCardActions>
+                      <td data-label="Faixa" class="px-3 py-2">
+                        <MobileCardField value={tier.faixa}>
+                          <FieldSelect
+                            class_name="min-w-[110px]"
+                            value={tier.faixa}
+                            options={faixaOptions}
+                            on:change={(event) => handleTierFaixaChange(index, event)}
+                          />
+                        </MobileCardField>
+                      </td>
+                      <td data-label="De (%)" class="px-3 py-2">
+                        <MobileCardField value={tier.de_pct}>
+                          <FieldInput
+                            type="number"
+                            step="0.01"
+                            value={String(tier.de_pct)}
+                            on:input={(event) => handleTierInput(index, 'de_pct', event)}
+                            class_name="min-w-[120px]"
+                          />
+                        </MobileCardField>
+                      </td>
+                      <td data-label="Até (%)" class="px-3 py-2">
+                        <MobileCardField value={tier.ate_pct}>
+                          <FieldInput
+                            type="number"
+                            step="0.01"
+                            value={String(tier.ate_pct)}
+                            on:input={(event) => handleTierInput(index, 'ate_pct', event)}
+                            class_name="min-w-[120px]"
+                          />
+                        </MobileCardField>
+                      </td>
+                      <td data-label="Inc. Meta (%)" class="px-3 py-2">
+                        <MobileCardField value={tier.inc_pct_meta}>
+                          <FieldInput
+                            type="number"
+                            step="0.01"
+                            value={String(tier.inc_pct_meta)}
+                            on:input={(event) => handleTierInput(index, 'inc_pct_meta', event)}
+                            class_name="min-w-[140px]"
+                          />
+                        </MobileCardField>
+                      </td>
+                      <td data-label="Inc. Comissão (%)" class="px-3 py-2">
+                        <MobileCardField value={tier.inc_pct_comissao}>
+                          <FieldInput
+                            type="number"
+                            step="0.01"
+                            value={String(tier.inc_pct_comissao)}
+                            on:input={(event) => handleTierInput(index, 'inc_pct_comissao', event)}
+                            class_name="min-w-[160px]"
+                          />
+                        </MobileCardField>
+                      </td>
+                      <td data-label="Ações" class="vtur-table-row-actions px-3 py-2 text-right">
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="danger"
+                          on:click={() => removeTier(index)}
+                        >
+                          Remover
+                        </Button>
+                      </td>
+                    </tr>
+                  {/each}
+                </tbody>
+              </table>
             </div>
           {/if}
         </div>

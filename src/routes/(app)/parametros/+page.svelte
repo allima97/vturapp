@@ -1297,125 +1297,129 @@
               {:else}
                 <div class="overflow-x-auto">
                   <div class="vtur-table-shell overflow-hidden">
-            <table class="table-mobile-cards w-full text-sm min-w-full divide-y divide-slate-200">
-                    <thead class="bg-white/80"
-                      ><tr class="text-left text-slate-600"
-                        ><th class="px-3 py-2 font-medium">Faixa</th><th
-                          class="px-3 py-2 font-medium">De (%)</th
-                        ><th class="px-3 py-2 font-medium">Até (%)</th><th
-                          class="px-3 py-2 font-medium">Inc. Meta (%)</th
-                        ><th class="px-3 py-2 font-medium">Inc. Comissão (%)</th><th
-                          class="px-3 py-2 text-right font-medium">Ações</th
-                        ></tr
-                      ></thead
+                    <table
+                      class="table-mobile-cards w-full min-w-full divide-y divide-slate-200 text-sm"
                     >
-                    <tbody class="divide-y divide-slate-200 bg-white">
-                      {#each sysForm.conciliacao_tiers as tier, index}
-                        <tr use:mobileCardActions={!bloqueado}>
-                          <td data-label="Faixa" class="px-3 py-2"
-                            ><MobileCardField value={tier.faixa}
-                              ><FieldSelect
-                                class_name="min-w-[110px]"
-                                value={tier.faixa}
-                                options={[
-                                  { value: 'PRE', label: 'PRE' },
-                                  { value: 'POS', label: 'POS' }
-                                ]}
-                                placeholder={null}
-                                disabled={bloqueado}
-                                on:change={(e) =>
-                                  updateTierSys(
-                                    index,
-                                    'faixa',
-                                    (e.target as HTMLSelectElement).value
-                                  )}
-                              /></MobileCardField
-                            ></td
-                          >
-                          <td data-label="De (%)" class="px-3 py-2"
-                            ><MobileCardField value={tier.de_pct}
-                              ><FieldInput
-                                type="number"
-                                step="0.01"
-                                value={tier.de_pct == null ? '' : String(tier.de_pct)}
-                                class_name="min-w-[120px]"
-                                disabled={bloqueado}
-                                on:input={(e) =>
-                                  updateTierSys(
-                                    index,
-                                    'de_pct',
-                                    (e.target as HTMLInputElement).value
-                                  )}
-                              /></MobileCardField
-                            ></td
-                          >
-                          <td data-label="Até (%)" class="px-3 py-2"
-                            ><MobileCardField value={tier.ate_pct}
-                              ><FieldInput
-                                type="number"
-                                step="0.01"
-                                value={tier.ate_pct == null ? '' : String(tier.ate_pct)}
-                                class_name="min-w-[120px]"
-                                disabled={bloqueado}
-                                on:input={(e) =>
-                                  updateTierSys(
-                                    index,
-                                    'ate_pct',
-                                    (e.target as HTMLInputElement).value
-                                  )}
-                              /></MobileCardField
-                            ></td
-                          >
-                          <td data-label="Inc. Meta (%)" class="px-3 py-2"
-                            ><MobileCardField value={tier.inc_pct_meta}
-                              ><FieldInput
-                                type="number"
-                                step="0.01"
-                                value={tier.inc_pct_meta == null ? '' : String(tier.inc_pct_meta)}
-                                class_name="min-w-[140px]"
-                                disabled={bloqueado}
-                                on:input={(e) =>
-                                  updateTierSys(
-                                    index,
-                                    'inc_pct_meta',
-                                    (e.target as HTMLInputElement).value
-                                  )}
-                              /></MobileCardField
-                            ></td
-                          >
-                          <td data-label="Inc. Comissão (%)" class="px-3 py-2"
-                            ><MobileCardField value={tier.inc_pct_comissao}
-                              ><FieldInput
-                                type="number"
-                                step="0.01"
-                                value={tier.inc_pct_comissao == null
-                                  ? ''
-                                  : String(tier.inc_pct_comissao)}
-                                class_name="min-w-[160px]"
-                                disabled={bloqueado}
-                                on:input={(e) =>
-                                  updateTierSys(
-                                    index,
-                                    'inc_pct_comissao',
-                                    (e.target as HTMLInputElement).value
-                                  )}
-                              /></MobileCardField
-                            ></td
-                          >
-                          <td data-label="Ações" class="vtur-table-row-actions px-3 py-2 text-right"
-                            ><Button
-                              type="button"
-                              size="sm"
-                              variant="danger"
-                              on:click={() => removeTierSys(index)}
-                              disabled={bloqueado}>Remover</Button
-                            ></td
-                          >
-                        </tr>
-                      {/each}
-                    </tbody>
-                  </table>
-            </div>
+                      <thead class="bg-white/80"
+                        ><tr class="text-left text-slate-600"
+                          ><th class="px-3 py-2 font-medium">Faixa</th><th
+                            class="px-3 py-2 font-medium">De (%)</th
+                          ><th class="px-3 py-2 font-medium">Até (%)</th><th
+                            class="px-3 py-2 font-medium">Inc. Meta (%)</th
+                          ><th class="px-3 py-2 font-medium">Inc. Comissão (%)</th><th
+                            class="px-3 py-2 text-right font-medium">Ações</th
+                          ></tr
+                        ></thead
+                      >
+                      <tbody class="divide-y divide-slate-200 bg-white">
+                        {#each sysForm.conciliacao_tiers as tier, index}
+                          <tr use:mobileCardActions={!bloqueado}>
+                            <td data-label="Faixa" class="px-3 py-2"
+                              ><MobileCardField value={tier.faixa}
+                                ><FieldSelect
+                                  class_name="min-w-[110px]"
+                                  value={tier.faixa}
+                                  options={[
+                                    { value: 'PRE', label: 'PRE' },
+                                    { value: 'POS', label: 'POS' }
+                                  ]}
+                                  placeholder={null}
+                                  disabled={bloqueado}
+                                  on:change={(e) =>
+                                    updateTierSys(
+                                      index,
+                                      'faixa',
+                                      (e.target as HTMLSelectElement).value
+                                    )}
+                                /></MobileCardField
+                              ></td
+                            >
+                            <td data-label="De (%)" class="px-3 py-2"
+                              ><MobileCardField value={tier.de_pct}
+                                ><FieldInput
+                                  type="number"
+                                  step="0.01"
+                                  value={tier.de_pct == null ? '' : String(tier.de_pct)}
+                                  class_name="min-w-[120px]"
+                                  disabled={bloqueado}
+                                  on:input={(e) =>
+                                    updateTierSys(
+                                      index,
+                                      'de_pct',
+                                      (e.target as HTMLInputElement).value
+                                    )}
+                                /></MobileCardField
+                              ></td
+                            >
+                            <td data-label="Até (%)" class="px-3 py-2"
+                              ><MobileCardField value={tier.ate_pct}
+                                ><FieldInput
+                                  type="number"
+                                  step="0.01"
+                                  value={tier.ate_pct == null ? '' : String(tier.ate_pct)}
+                                  class_name="min-w-[120px]"
+                                  disabled={bloqueado}
+                                  on:input={(e) =>
+                                    updateTierSys(
+                                      index,
+                                      'ate_pct',
+                                      (e.target as HTMLInputElement).value
+                                    )}
+                                /></MobileCardField
+                              ></td
+                            >
+                            <td data-label="Inc. Meta (%)" class="px-3 py-2"
+                              ><MobileCardField value={tier.inc_pct_meta}
+                                ><FieldInput
+                                  type="number"
+                                  step="0.01"
+                                  value={tier.inc_pct_meta == null ? '' : String(tier.inc_pct_meta)}
+                                  class_name="min-w-[140px]"
+                                  disabled={bloqueado}
+                                  on:input={(e) =>
+                                    updateTierSys(
+                                      index,
+                                      'inc_pct_meta',
+                                      (e.target as HTMLInputElement).value
+                                    )}
+                                /></MobileCardField
+                              ></td
+                            >
+                            <td data-label="Inc. Comissão (%)" class="px-3 py-2"
+                              ><MobileCardField value={tier.inc_pct_comissao}
+                                ><FieldInput
+                                  type="number"
+                                  step="0.01"
+                                  value={tier.inc_pct_comissao == null
+                                    ? ''
+                                    : String(tier.inc_pct_comissao)}
+                                  class_name="min-w-[160px]"
+                                  disabled={bloqueado}
+                                  on:input={(e) =>
+                                    updateTierSys(
+                                      index,
+                                      'inc_pct_comissao',
+                                      (e.target as HTMLInputElement).value
+                                    )}
+                                /></MobileCardField
+                              ></td
+                            >
+                            <td
+                              data-label="Ações"
+                              class="vtur-table-row-actions px-3 py-2 text-right"
+                              ><Button
+                                type="button"
+                                size="sm"
+                                variant="danger"
+                                on:click={() => removeTierSys(index)}
+                                disabled={bloqueado}>Remover</Button
+                              ></td
+                            >
+                          </tr>
+                        {/each}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
               {/if}
             </div>
@@ -1644,135 +1648,137 @@
                         {:else}
                           <div class="overflow-x-auto">
                             <div class="vtur-table-shell overflow-hidden">
-            <table class="table-mobile-cards w-full text-sm min-w-full divide-y divide-slate-200">
-                              <thead class="bg-white/80"
-                                ><tr class="text-left text-slate-600"
-                                  ><th class="px-3 py-2 font-medium">Faixa</th><th
-                                    class="px-3 py-2 font-medium">De (%)</th
-                                  ><th class="px-3 py-2 font-medium">Até (%)</th><th
-                                    class="px-3 py-2 font-medium">Inc. Meta (%)</th
-                                  ><th class="px-3 py-2 font-medium">Inc. Comissão (%)</th><th
-                                    class="px-3 py-2 text-right font-medium">Ações</th
-                                  ></tr
-                                ></thead
+                              <table
+                                class="table-mobile-cards w-full min-w-full divide-y divide-slate-200 text-sm"
                               >
-                              <tbody class="divide-y divide-slate-200 bg-white">
-                                {#each band.tiers as tier, tierIndex}
-                                  <tr use:mobileCardActions={!bloqueadoConciliacao && band.ativo}>
-                                    <td data-label="Faixa" class="px-3 py-2"
-                                      ><MobileCardField value={tier.faixa}
-                                        ><FieldSelect
-                                          class_name="min-w-[110px]"
-                                          value={tier.faixa}
-                                          options={[
-                                            { value: 'PRE', label: 'PRE' },
-                                            { value: 'POS', label: 'POS' }
-                                          ]}
-                                          placeholder={null}
+                                <thead class="bg-white/80"
+                                  ><tr class="text-left text-slate-600"
+                                    ><th class="px-3 py-2 font-medium">Faixa</th><th
+                                      class="px-3 py-2 font-medium">De (%)</th
+                                    ><th class="px-3 py-2 font-medium">Até (%)</th><th
+                                      class="px-3 py-2 font-medium">Inc. Meta (%)</th
+                                    ><th class="px-3 py-2 font-medium">Inc. Comissão (%)</th><th
+                                      class="px-3 py-2 text-right font-medium">Ações</th
+                                    ></tr
+                                  ></thead
+                                >
+                                <tbody class="divide-y divide-slate-200 bg-white">
+                                  {#each band.tiers as tier, tierIndex}
+                                    <tr use:mobileCardActions={!bloqueadoConciliacao && band.ativo}>
+                                      <td data-label="Faixa" class="px-3 py-2"
+                                        ><MobileCardField value={tier.faixa}
+                                          ><FieldSelect
+                                            class_name="min-w-[110px]"
+                                            value={tier.faixa}
+                                            options={[
+                                              { value: 'PRE', label: 'PRE' },
+                                              { value: 'POS', label: 'POS' }
+                                            ]}
+                                            placeholder={null}
+                                            disabled={bloqueadoConciliacao || !band.ativo}
+                                            on:change={(e) =>
+                                              updateBandTier(
+                                                bandIndex,
+                                                tierIndex,
+                                                'faixa',
+                                                (e.target as HTMLSelectElement).value
+                                              )}
+                                          /></MobileCardField
+                                        ></td
+                                      >
+                                      <td data-label="De (%)" class="px-3 py-2"
+                                        ><MobileCardField value={tier.de_pct}
+                                          ><FieldInput
+                                            type="number"
+                                            step="0.01"
+                                            value={tier.de_pct == null ? '' : String(tier.de_pct)}
+                                            class_name="min-w-[120px]"
+                                            disabled={bloqueadoConciliacao || !band.ativo}
+                                            on:input={(e) =>
+                                              updateBandTier(
+                                                bandIndex,
+                                                tierIndex,
+                                                'de_pct',
+                                                (e.target as HTMLInputElement).value
+                                              )}
+                                          /></MobileCardField
+                                        ></td
+                                      >
+                                      <td data-label="Até (%)" class="px-3 py-2"
+                                        ><MobileCardField value={tier.ate_pct}
+                                          ><FieldInput
+                                            type="number"
+                                            step="0.01"
+                                            value={tier.ate_pct == null ? '' : String(tier.ate_pct)}
+                                            class_name="min-w-[120px]"
+                                            disabled={bloqueadoConciliacao || !band.ativo}
+                                            on:input={(e) =>
+                                              updateBandTier(
+                                                bandIndex,
+                                                tierIndex,
+                                                'ate_pct',
+                                                (e.target as HTMLInputElement).value
+                                              )}
+                                          /></MobileCardField
+                                        ></td
+                                      >
+                                      <td data-label="Inc. Meta (%)" class="px-3 py-2"
+                                        ><MobileCardField value={tier.inc_pct_meta}
+                                          ><FieldInput
+                                            type="number"
+                                            step="0.01"
+                                            value={tier.inc_pct_meta == null
+                                              ? ''
+                                              : String(tier.inc_pct_meta)}
+                                            class_name="min-w-[140px]"
+                                            disabled={bloqueadoConciliacao || !band.ativo}
+                                            on:input={(e) =>
+                                              updateBandTier(
+                                                bandIndex,
+                                                tierIndex,
+                                                'inc_pct_meta',
+                                                (e.target as HTMLInputElement).value
+                                              )}
+                                          /></MobileCardField
+                                        ></td
+                                      >
+                                      <td data-label="Inc. Comissão (%)" class="px-3 py-2"
+                                        ><MobileCardField value={tier.inc_pct_comissao}
+                                          ><FieldInput
+                                            type="number"
+                                            step="0.01"
+                                            value={tier.inc_pct_comissao == null
+                                              ? ''
+                                              : String(tier.inc_pct_comissao)}
+                                            class_name="min-w-[160px]"
+                                            disabled={bloqueadoConciliacao || !band.ativo}
+                                            on:input={(e) =>
+                                              updateBandTier(
+                                                bandIndex,
+                                                tierIndex,
+                                                'inc_pct_comissao',
+                                                (e.target as HTMLInputElement).value
+                                              )}
+                                          /></MobileCardField
+                                        ></td
+                                      >
+                                      <td
+                                        data-label="Ações"
+                                        class="vtur-table-row-actions px-3 py-2 text-right"
+                                        ><Button
+                                          type="button"
+                                          size="sm"
+                                          variant="danger"
+                                          on:click={() => removeBandTier(bandIndex, tierIndex)}
                                           disabled={bloqueadoConciliacao || !band.ativo}
-                                          on:change={(e) =>
-                                            updateBandTier(
-                                              bandIndex,
-                                              tierIndex,
-                                              'faixa',
-                                              (e.target as HTMLSelectElement).value
-                                            )}
-                                        /></MobileCardField
-                                      ></td
-                                    >
-                                    <td data-label="De (%)" class="px-3 py-2"
-                                      ><MobileCardField value={tier.de_pct}
-                                        ><FieldInput
-                                          type="number"
-                                          step="0.01"
-                                          value={tier.de_pct == null ? '' : String(tier.de_pct)}
-                                          class_name="min-w-[120px]"
-                                          disabled={bloqueadoConciliacao || !band.ativo}
-                                          on:input={(e) =>
-                                            updateBandTier(
-                                              bandIndex,
-                                              tierIndex,
-                                              'de_pct',
-                                              (e.target as HTMLInputElement).value
-                                            )}
-                                        /></MobileCardField
-                                      ></td
-                                    >
-                                    <td data-label="Até (%)" class="px-3 py-2"
-                                      ><MobileCardField value={tier.ate_pct}
-                                        ><FieldInput
-                                          type="number"
-                                          step="0.01"
-                                          value={tier.ate_pct == null ? '' : String(tier.ate_pct)}
-                                          class_name="min-w-[120px]"
-                                          disabled={bloqueadoConciliacao || !band.ativo}
-                                          on:input={(e) =>
-                                            updateBandTier(
-                                              bandIndex,
-                                              tierIndex,
-                                              'ate_pct',
-                                              (e.target as HTMLInputElement).value
-                                            )}
-                                        /></MobileCardField
-                                      ></td
-                                    >
-                                    <td data-label="Inc. Meta (%)" class="px-3 py-2"
-                                      ><MobileCardField value={tier.inc_pct_meta}
-                                        ><FieldInput
-                                          type="number"
-                                          step="0.01"
-                                          value={tier.inc_pct_meta == null
-                                            ? ''
-                                            : String(tier.inc_pct_meta)}
-                                          class_name="min-w-[140px]"
-                                          disabled={bloqueadoConciliacao || !band.ativo}
-                                          on:input={(e) =>
-                                            updateBandTier(
-                                              bandIndex,
-                                              tierIndex,
-                                              'inc_pct_meta',
-                                              (e.target as HTMLInputElement).value
-                                            )}
-                                        /></MobileCardField
-                                      ></td
-                                    >
-                                    <td data-label="Inc. Comissão (%)" class="px-3 py-2"
-                                      ><MobileCardField value={tier.inc_pct_comissao}
-                                        ><FieldInput
-                                          type="number"
-                                          step="0.01"
-                                          value={tier.inc_pct_comissao == null
-                                            ? ''
-                                            : String(tier.inc_pct_comissao)}
-                                          class_name="min-w-[160px]"
-                                          disabled={bloqueadoConciliacao || !band.ativo}
-                                          on:input={(e) =>
-                                            updateBandTier(
-                                              bandIndex,
-                                              tierIndex,
-                                              'inc_pct_comissao',
-                                              (e.target as HTMLInputElement).value
-                                            )}
-                                        /></MobileCardField
-                                      ></td
-                                    >
-                                    <td
-                                      data-label="Ações"
-                                      class="vtur-table-row-actions px-3 py-2 text-right"
-                                      ><Button
-                                        type="button"
-                                        size="sm"
-                                        variant="danger"
-                                        on:click={() => removeBandTier(bandIndex, tierIndex)}
-                                        disabled={bloqueadoConciliacao || !band.ativo}
-                                        >Remover</Button
-                                      ></td
-                                    >
-                                  </tr>
-                                {/each}
-                              </tbody>
-                            </table>
-            </div>
+                                          >Remover</Button
+                                        ></td
+                                      >
+                                    </tr>
+                                  {/each}
+                                </tbody>
+                              </table>
+                            </div>
                           </div>
                         {/if}
                       </div>
@@ -1993,88 +1999,90 @@
               </div>
             {:else}
               <div class="vtur-table-shell overflow-hidden">
-              <table class="table-mobile-cards w-full text-sm min-w-full divide-y divide-slate-200">
-                <thead class="bg-white/70"
-                  ><tr class="text-left text-slate-600"
-                    ><th class="px-3 py-2 font-medium">Faixa</th><th class="px-3 py-2 font-medium"
-                      >De (%)</th
-                    ><th class="px-3 py-2 font-medium">Até (%)</th><th class="px-3 py-2 font-medium"
-                      >Inc. Meta (%)</th
-                    ><th class="px-3 py-2 font-medium">Inc. Comissão (%)</th><th
-                      class="px-3 py-2 text-right font-medium">Ações</th
-                    ></tr
-                  ></thead
+                <table
+                  class="table-mobile-cards w-full min-w-full divide-y divide-slate-200 text-sm"
                 >
-                <tbody class="divide-y divide-slate-200 bg-white">
-                  {#each ruleForm.tiers as tier, index}
-                    <tr use:mobileCardActions>
-                      <td data-label="Faixa" class="px-3 py-2"
-                        ><MobileCardField value={tier.faixa}
-                          ><FieldSelect
-                            class_name="min-w-[110px]"
-                            value={tier.faixa}
-                            options={faixaOptions}
-                            on:change={(e) => handleRuleTierFaixaChange(index, e)}
-                          /></MobileCardField
-                        ></td
-                      >
-                      <td data-label="De (%)" class="px-3 py-2"
-                        ><MobileCardField value={tier.de_pct}
-                          ><FieldInput
-                            type="number"
-                            step="0.01"
-                            value={String(tier.de_pct)}
-                            on:input={(e) => handleRuleTierInput(index, 'de_pct', e)}
-                            class_name="min-w-[120px]"
-                          /></MobileCardField
-                        ></td
-                      >
-                      <td data-label="Até (%)" class="px-3 py-2"
-                        ><MobileCardField value={tier.ate_pct}
-                          ><FieldInput
-                            type="number"
-                            step="0.01"
-                            value={String(tier.ate_pct)}
-                            on:input={(e) => handleRuleTierInput(index, 'ate_pct', e)}
-                            class_name="min-w-[120px]"
-                          /></MobileCardField
-                        ></td
-                      >
-                      <td data-label="Inc. Meta (%)" class="px-3 py-2"
-                        ><MobileCardField value={tier.inc_pct_meta}
-                          ><FieldInput
-                            type="number"
-                            step="0.01"
-                            value={String(tier.inc_pct_meta)}
-                            on:input={(e) => handleRuleTierInput(index, 'inc_pct_meta', e)}
-                            class_name="min-w-[140px]"
-                          /></MobileCardField
-                        ></td
-                      >
-                      <td data-label="Inc. Comissão (%)" class="px-3 py-2"
-                        ><MobileCardField value={tier.inc_pct_comissao}
-                          ><FieldInput
-                            type="number"
-                            step="0.01"
-                            value={String(tier.inc_pct_comissao)}
-                            on:input={(e) => handleRuleTierInput(index, 'inc_pct_comissao', e)}
-                            class_name="min-w-[160px]"
-                          /></MobileCardField
-                        ></td
-                      >
-                      <td data-label="Ações" class="vtur-table-row-actions px-3 py-2 text-right"
-                        ><Button
-                          type="button"
-                          size="sm"
-                          variant="danger"
-                          on:click={() => removeRuleTier(index)}>Remover</Button
-                        ></td
-                      >
-                    </tr>
-                  {/each}
-                </tbody>
-              </table>
-            </div>
+                  <thead class="bg-white/70"
+                    ><tr class="text-left text-slate-600"
+                      ><th class="px-3 py-2 font-medium">Faixa</th><th class="px-3 py-2 font-medium"
+                        >De (%)</th
+                      ><th class="px-3 py-2 font-medium">Até (%)</th><th
+                        class="px-3 py-2 font-medium">Inc. Meta (%)</th
+                      ><th class="px-3 py-2 font-medium">Inc. Comissão (%)</th><th
+                        class="px-3 py-2 text-right font-medium">Ações</th
+                      ></tr
+                    ></thead
+                  >
+                  <tbody class="divide-y divide-slate-200 bg-white">
+                    {#each ruleForm.tiers as tier, index}
+                      <tr use:mobileCardActions>
+                        <td data-label="Faixa" class="px-3 py-2"
+                          ><MobileCardField value={tier.faixa}
+                            ><FieldSelect
+                              class_name="min-w-[110px]"
+                              value={tier.faixa}
+                              options={faixaOptions}
+                              on:change={(e) => handleRuleTierFaixaChange(index, e)}
+                            /></MobileCardField
+                          ></td
+                        >
+                        <td data-label="De (%)" class="px-3 py-2"
+                          ><MobileCardField value={tier.de_pct}
+                            ><FieldInput
+                              type="number"
+                              step="0.01"
+                              value={String(tier.de_pct)}
+                              on:input={(e) => handleRuleTierInput(index, 'de_pct', e)}
+                              class_name="min-w-[120px]"
+                            /></MobileCardField
+                          ></td
+                        >
+                        <td data-label="Até (%)" class="px-3 py-2"
+                          ><MobileCardField value={tier.ate_pct}
+                            ><FieldInput
+                              type="number"
+                              step="0.01"
+                              value={String(tier.ate_pct)}
+                              on:input={(e) => handleRuleTierInput(index, 'ate_pct', e)}
+                              class_name="min-w-[120px]"
+                            /></MobileCardField
+                          ></td
+                        >
+                        <td data-label="Inc. Meta (%)" class="px-3 py-2"
+                          ><MobileCardField value={tier.inc_pct_meta}
+                            ><FieldInput
+                              type="number"
+                              step="0.01"
+                              value={String(tier.inc_pct_meta)}
+                              on:input={(e) => handleRuleTierInput(index, 'inc_pct_meta', e)}
+                              class_name="min-w-[140px]"
+                            /></MobileCardField
+                          ></td
+                        >
+                        <td data-label="Inc. Comissão (%)" class="px-3 py-2"
+                          ><MobileCardField value={tier.inc_pct_comissao}
+                            ><FieldInput
+                              type="number"
+                              step="0.01"
+                              value={String(tier.inc_pct_comissao)}
+                              on:input={(e) => handleRuleTierInput(index, 'inc_pct_comissao', e)}
+                              class_name="min-w-[160px]"
+                            /></MobileCardField
+                          ></td
+                        >
+                        <td data-label="Ações" class="vtur-table-row-actions px-3 py-2 text-right"
+                          ><Button
+                            type="button"
+                            size="sm"
+                            variant="danger"
+                            on:click={() => removeRuleTier(index)}>Remover</Button
+                          ></td
+                        >
+                      </tr>
+                    {/each}
+                  </tbody>
+                </table>
+              </div>
             {/if}
           </div>
         {/if}

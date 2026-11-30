@@ -177,4 +177,3 @@
     </div>
   </svelte:fragment>
 </DataTable>
-

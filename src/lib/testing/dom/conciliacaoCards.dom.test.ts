@@ -55,3 +55,83 @@ it('permite editar os valores da importação após selecionar o cartão', async
     await unmount(app);
   }
 });
+
+it('Visão geral: o filtro de recibo da aba extraída continua filtrando a lista', async () => {
+  vi.stubGlobal('innerWidth', 1280);
+  const registros = [
+    {
+      id: 'r1',
+      documento: '11111',
+      status: 'BAIXA',
+      descricao: 'BAIXA A',
+      movimento_data: '2027-01-10',
+      valor_lancamentos: 100,
+      conciliado: true
+    },
+    {
+      id: 'r2',
+      documento: '22222',
+      status: 'BAIXA',
+      descricao: 'BAIXA B',
+      movimento_data: '2027-01-11',
+      valor_lancamentos: 200,
+      conciliado: false
+    }
+  ];
+  api.get.mockImplementation(async (path: string) =>
+    path === '/api/v1/conciliacao/list'
+      ? registros
+      : path === '/api/v1/user/context'
+        ? { company_id: 'e1', empresas: [{ id: 'e1', nome: 'Agência' }] }
+        : {}
+  );
+  api.post.mockResolvedValue({});
+  const target = document.createElement('div');
+  document.body.appendChild(target);
+  const app = mount(Page, { target });
+  const contador = () =>
+    target.textContent
+      ?.replace(/\s+/g, ' ')
+      .match(/(\d+) de (\d+) registro/)
+      ?.slice(1, 3);
+  try {
+    await vi.waitFor(() => expect(contador()).toEqual(['2', '2']));
+    const busca = target.querySelector<HTMLInputElement>('#vg-documento')!;
+    busca.value = '22222';
+    busca.dispatchEvent(new Event('input', { bubbles: true }));
+    flushSync();
+    await vi.waitFor(() => expect(contador()).toEqual(['1', '2']));
+  } finally {
+    await unmount(app);
+  }
+});
+
+it('Importação: trocar a data do movimento atualiza as linhas da prévia', async () => {
+  vi.stubGlobal('innerWidth', 1280);
+  api.get.mockResolvedValue({});
+  api.post.mockResolvedValue({ matches: {} });
+  const target = document.createElement('div');
+  document.body.appendChild(target);
+  const app = mount(Page, { target });
+  try {
+    flushSync();
+    [...target.querySelectorAll('button')]
+      .find((b) => b.textContent?.trim() === 'Importar')!
+      .click();
+    flushSync();
+    const textarea = target.querySelector<HTMLTextAreaElement>('#conciliacao-paste')!;
+    textarea.value = 'DOCUMENTO;DESCRICAO;VALOR_LANCAMENTOS;TAXAS\n12345;BAIXA DE RECIBO;100,00;0';
+    textarea.dispatchEvent(new Event('input', { bubbles: true }));
+    flushSync();
+    const celulaData = () => target.querySelector('td[data-label="Data"]')?.textContent?.trim();
+    await vi.waitFor(() => expect(celulaData()).toBeTruthy());
+    const data = target.querySelector<HTMLInputElement>('#conciliacao-import-movimento-date')!;
+    data.value = '2027-03-15';
+    data.dispatchEvent(new Event('input', { bubbles: true }));
+    data.dispatchEvent(new Event('change', { bubbles: true }));
+    flushSync();
+    await vi.waitFor(() => expect(celulaData()).toBe('15/03/2027'));
+  } finally {
+    await unmount(app);
+  }
+});

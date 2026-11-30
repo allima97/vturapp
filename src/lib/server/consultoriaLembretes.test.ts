@@ -10,7 +10,12 @@ import {
 const AGORA = new Date('2027-01-10T12:00:00.000Z');
 const emMin = (min: number) => new Date(AGORA.getTime() + min * 60_000).toISOString();
 
-function row(id: string, minutosAte: number, lembrete: string, extra: Partial<ConsultoriaLembreteRow> = {}) {
+function row(
+  id: string,
+  minutosAte: number,
+  lembrete: string,
+  extra: Partial<ConsultoriaLembreteRow> = {}
+) {
   return {
     id,
     cliente_nome: `Cliente ${id}`,
@@ -25,7 +30,10 @@ function row(id: string, minutosAte: number, lembrete: string, extra: Partial<Co
 }
 
 function deps(rows: ConsultoriaLembreteRow[], over: Partial<LembreteDeps> = {}) {
-  const registrados: Record<string, { lembrete_enviado_em: string | null; lembrete_envios: string }> = {};
+  const registrados: Record<
+    string,
+    { lembrete_enviado_em: string | null; lembrete_envios: string }
+  > = {};
   const d: LembreteDeps = {
     agora: AGORA,
     buscarPendentes: async () => rows,
@@ -76,14 +84,19 @@ describe('lembretes de consultoria', () => {
       em: 'x',
       ok: false
     }));
-    const ultima = deps([row('a', 10, '15min', { lembrete_envios: JSON.stringify(anteriores) })], falha);
+    const ultima = deps(
+      [row('a', 10, '15min', { lembrete_envios: JSON.stringify(anteriores) })],
+      falha
+    );
     const r = await processarLembretesConsultoria(ultima.d);
     expect(r.falhas).toBe(1);
     expect(ultima.registrados.a.lembrete_enviado_em).toBe(AGORA.toISOString());
   });
 
   it('consultor sem e-mail: marca como tratado para não repetir', async () => {
-    const { d, registrados } = deps([row('a', 10, '15min')], { buscarUsuario: async () => ({ email: null, nome: null }) });
+    const { d, registrados } = deps([row('a', 10, '15min')], {
+      buscarUsuario: async () => ({ email: null, nome: null })
+    });
     const r = await processarLembretesConsultoria(d);
     expect(r.ignoradas).toBe(1);
     expect(d.enviarEmail).not.toHaveBeenCalled();
@@ -106,12 +119,17 @@ describe('lembretes de consultoria', () => {
     const falha = vi.fn(async () => Promise.reject(new Error('Resend fora')));
     const { d, registrados } = deps([row('a', 10, '15min')], { enviarPush, enviarEmail: falha });
     await processarLembretesConsultoria(d);
-    expect(enviarPush).toHaveBeenCalledWith('u1', expect.objectContaining({ title: 'Consultoria com Cliente a', url: '/consultoria-online' }));
+    expect(enviarPush).toHaveBeenCalledWith(
+      'u1',
+      expect.objectContaining({ title: 'Consultoria com Cliente a', url: '/consultoria-online' })
+    );
     const envios = JSON.parse(registrados.a.lembrete_envios);
     expect(envios.map((e: { canal: string }) => e.canal)).toEqual(['push', 'email']);
 
     // próximo ciclo: e-mail tenta de novo, push não
-    const d2 = deps([row('a', 10, '15min', { lembrete_envios: registrados.a.lembrete_envios })], { enviarPush }).d;
+    const d2 = deps([row('a', 10, '15min', { lembrete_envios: registrados.a.lembrete_envios })], {
+      enviarPush
+    }).d;
     await processarLembretesConsultoria(d2);
     expect(enviarPush).toHaveBeenCalledTimes(1);
   });

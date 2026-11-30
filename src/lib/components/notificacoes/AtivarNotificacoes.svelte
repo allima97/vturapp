@@ -24,12 +24,18 @@
   }
 
   onMount(async () => {
-    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+    if (
+      !('serviceWorker' in navigator) ||
+      !('PushManager' in window) ||
+      !('Notification' in window)
+    ) {
       estado = 'sem-suporte';
       return;
     }
     try {
-      const cfg = await apiGet<{ disponivel: boolean; publicKey: string | null }>('/api/v1/push/chave');
+      const cfg = await apiGet<{ disponivel: boolean; publicKey: string | null }>(
+        '/api/v1/push/chave'
+      );
       if (!cfg.disponivel || !cfg.publicKey) {
         estado = 'indisponivel';
         return;

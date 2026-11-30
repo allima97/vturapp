@@ -10,7 +10,12 @@ import {
 
 const enc = new TextEncoder();
 
-async function hkdf(salt: Uint8Array<ArrayBuffer>, ikm: Uint8Array<ArrayBuffer>, info: Uint8Array<ArrayBuffer>, bytes: number) {
+async function hkdf(
+  salt: Uint8Array<ArrayBuffer>,
+  ikm: Uint8Array<ArrayBuffer>,
+  info: Uint8Array<ArrayBuffer>,
+  bytes: number
+) {
   const k = await crypto.subtle.importKey('raw', ikm, 'HKDF', false, ['deriveBits']);
   return new Uint8Array(
     await crypto.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt, info }, k, bytes * 8)
@@ -25,20 +30,34 @@ async function navegador() {
   const uaPublic = new Uint8Array(await crypto.subtle.exportKey('raw', par.publicKey));
   const auth = crypto.getRandomValues(new Uint8Array(16));
   return {
-    sub: { endpoint: 'https://push.exemplo.com/abc', p256dh: b64urlEncode(uaPublic), auth: b64urlEncode(auth) },
+    sub: {
+      endpoint: 'https://push.exemplo.com/abc',
+      p256dh: b64urlEncode(uaPublic),
+      auth: b64urlEncode(auth)
+    },
     async decifrar(corpo: Uint8Array<ArrayBuffer>) {
       const salt = corpo.slice(0, 16);
       const idlen = corpo[20];
       const asPublic = corpo.slice(21, 21 + idlen);
       const cifrado = corpo.slice(21 + idlen);
-      const asKey = await crypto.subtle.importKey('raw', asPublic, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
-      const ecdh = new Uint8Array(await crypto.subtle.deriveBits({ name: 'ECDH', public: asKey }, par.privateKey, 256));
+      const asKey = await crypto.subtle.importKey(
+        'raw',
+        asPublic,
+        { name: 'ECDH', namedCurve: 'P-256' },
+        false,
+        []
+      );
+      const ecdh = new Uint8Array(
+        await crypto.subtle.deriveBits({ name: 'ECDH', public: asKey }, par.privateKey, 256)
+      );
       const info = new Uint8Array([...enc.encode('WebPush: info\0'), ...uaPublic, ...asPublic]);
       const ikm = await hkdf(auth, ecdh, info, 32);
       const cek = await hkdf(salt, ikm, enc.encode('Content-Encoding: aes128gcm\0'), 16);
       const nonce = await hkdf(salt, ikm, enc.encode('Content-Encoding: nonce\0'), 12);
       const k = await crypto.subtle.importKey('raw', cek, 'AES-GCM', false, ['decrypt']);
-      const claro = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: nonce }, k, cifrado));
+      const claro = new Uint8Array(
+        await crypto.subtle.decrypt({ name: 'AES-GCM', iv: nonce }, k, cifrado)
+      );
       expect(claro[claro.length - 1]).toBe(2); // delimitador de último registro
       return new TextDecoder().decode(claro.slice(0, -1));
     }
@@ -69,7 +88,11 @@ describe('webPush', () => {
 
   it('assina o VAPID com ES256 verificável pela chave pública', async () => {
     const { cfg, publica } = await chavesVapid();
-    const cab = await cabecalhoVapid('https://fcm.googleapis.com/fcm/send/x', cfg, Date.UTC(2027, 0, 1));
+    const cab = await cabecalhoVapid(
+      'https://fcm.googleapis.com/fcm/send/x',
+      cfg,
+      Date.UTC(2027, 0, 1)
+    );
     const m = /^vapid t=([^.]+)\.([^.]+)\.([^,]+), k=(.+)$/.exec(cab)!;
     expect(m[4]).toBe(cfg.publicKey);
     const claims = JSON.parse(new TextDecoder().decode(b64urlDecode(m[2])));
@@ -102,7 +125,9 @@ describe('webPush', () => {
   it('aceita só endpoints dos serviços de push conhecidos', () => {
     expect(endpointPushPermitido('https://fcm.googleapis.com/fcm/send/abc')).toBe(true);
     expect(endpointPushPermitido('https://web.push.apple.com/QG')).toBe(true);
-    expect(endpointPushPermitido('https://updates.push.services.mozilla.com/wpush/v2/x')).toBe(true);
+    expect(endpointPushPermitido('https://updates.push.services.mozilla.com/wpush/v2/x')).toBe(
+      true
+    );
     expect(endpointPushPermitido('https://169.254.169.254/latest')).toBe(false);
     expect(endpointPushPermitido('https://fcm.googleapis.com.evil.com/x')).toBe(false);
     expect(endpointPushPermitido('http://fcm.googleapis.com/x')).toBe(false);

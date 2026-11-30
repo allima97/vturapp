@@ -3,37 +3,32 @@
   import PageHeader from '$lib/components/ui/PageHeader.svelte';
   import Card from '$lib/components/ui/Card.svelte';
   import Button from '$lib/components/ui/Button.svelte';
-  import FileDropzone from '$lib/components/ui/FileDropzone.svelte';
   import Dialog from '$lib/components/ui/Dialog.svelte';
-  import DataTable from '$lib/components/ui/DataTable.svelte';
   import LoadingState from '$lib/components/ui/LoadingState.svelte';
-  import MobileCardField from '$lib/components/ui/MobileCardField.svelte';
-  import { mobileCardActions } from '$lib/actions/mobileCardActions';
   import AbaAlteracoes from './_components/AbaAlteracoes.svelte';
   import AbaExecucoes from './_components/AbaExecucoes.svelte';
   import AbaRegistros from './_components/AbaRegistros.svelte';
+  import AbaImportacao from './_components/AbaImportacao.svelte';
+  import AbaVisaoGeral from './_components/AbaVisaoGeral.svelte';
   import JanelaAuditoriaVinculos from './_components/JanelaAuditoriaVinculos.svelte';
+  import AvisoLacunaCronologica from './_components/AvisoLacunaCronologica.svelte';
+  import LogConciliacao from './_components/LogConciliacao.svelte';
+  import TabelaDiferencasImportacao from './_components/TabelaDiferencasImportacao.svelte';
   import FieldCheckbox from '$lib/components/ui/form/FieldCheckbox.svelte';
-  import { BottomSheet, FieldInput, FieldSelect, FieldTextarea } from '$lib/components/ui';
+  import { FieldInput, FieldSelect, FieldTextarea } from '$lib/components/ui';
   import { toast } from '$lib/stores/ui';
   import { buildConciliacaoMetrics } from '$lib/conciliacao/business';
   import {
     parseConciliacaoImportFile,
     parseConciliacaoImportText
   } from '$lib/conciliacao/importParser';
-  import { extractRexturFromText } from '$lib/conciliacao/facialRexturExtractor';
   import { todayISODateLocal } from '$lib/date';
   import {
-    auditExpectedActual,
-    auditIssueBorderClass,
-    auditSeverityClass,
-    auditSeverityLabel,
     exigeRanking,
     formatCurrency,
     formatDate,
     formatDateTime,
     formatDocumentoConciliacao,
-    formatMoney,
     formatPercent,
     formatPtBrInput,
     getDiffModalSeverity,
@@ -41,6 +36,15 @@
     resolveMetaDifLabel,
     statusImportLabel
   } from './_components/formatters';
+  import {
+    buildSituacaoCell,
+    escapeHtml,
+    montarLinhasPreviaImportacao,
+    parsePtBrNullable,
+    parsePtBrNumberInput,
+    parseRexturConciliacaoImportText,
+    rotuloVendedorImportacao
+  } from './_components/importacao';
   import type {
     ConciliacaoChange,
     ConciliacaoExecution,
@@ -49,6 +53,7 @@
     ConciliacaoSummary,
     DetalheRateioInfo,
     EmpresaOption,
+    ImportDiferenca,
     ImportLookupMatch,
     ImportPreviewRow,
     ProdutoOption,
@@ -58,25 +63,7 @@
   import { toUserMessage } from '$lib/utils/errors';
   import { apiGet, apiPost, isCanceledApiError } from '$lib/services/api';
   import type { ConciliacaoLinhaInput } from '../../../api/v1/conciliacao/_types';
-  import {
-    AlertCircle,
-    Calendar,
-    CheckCircle,
-    Clock3,
-    FileText,
-    Database,
-    Download,
-    FileClock,
-    GitBranch,
-    Loader2,
-    RefreshCcw,
-    Save,
-    Pencil,
-    ShieldAlert,
-    SlidersHorizontal,
-    Upload,
-    Users
-  } from '$lib/icons';
+  import { Database, Download, RefreshCcw, Pencil, ShieldAlert, Upload } from '$lib/icons';
 
   let activeTab = 'visao_geral';
   let activeKpiView:
@@ -179,17 +166,7 @@
   let importLookupSignature = '';
   let importLookupLoading = false;
   let importDiferencasModalOpen = false;
-  let importDiferencas: Array<{
-    documento: string;
-    movimento_data: string;
-    valor_importacao: number;
-    valor_sistema: number;
-    taxas_importacao: number;
-    taxas_sistema: number;
-    diff_total: number;
-    diff_taxas: number;
-    severidade: 'warning' | 'critical';
-  }> = [];
+  let importDiferencas: ImportDiferenca[] = [];
   let importDiferencasConfirmadas = false;
   let importParseError = '';
   let importParseCacheKey = '';
@@ -479,13 +456,6 @@
     return true;
   });
 
-  function normalizeRexturLocalizador(value?: string | null) {
-    return String(value || '')
-      .trim()
-      .replace(/^REXTUR[\s-]*/i, '')
-      .toUpperCase();
-  }
-
   function clearImportState() {
     importFiles = undefined;
     importText = '';
@@ -509,47 +479,6 @@
     if (importMode === mode) return;
     importMode = mode;
     clearImportState();
-  }
-
-  function parseRexturConciliacaoImportText(text: string, fallbackDate?: string | null) {
-    const raw = String(text || '').trim();
-    if (!raw) return { linhas: [] as ConciliacaoLinhaInput[], ignored: 0 };
-
-    const result = extractRexturFromText(raw);
-    const movimentoData = fallbackDate || todayISODateLocal();
-    const linhas = result.contratos.map((contrato) => {
-      const localizador = normalizeRexturLocalizador(
-        contrato.reserva_numero || contrato.contrato_numero
-      );
-      const passageiro = String(
-        contrato.contratante?.nome || contrato.passageiros?.[0]?.nome || ''
-      ).trim();
-      const destino = String(contrato.destino || contrato.produto_principal || '').trim();
-      const valorTotal = Number(contrato.total_pago ?? contrato.total_bruto ?? 0);
-      const valorTaxas = Math.max(0, Number(contrato.taxas_embarque || 0));
-      const valorRav = Math.max(0, Number(contrato.taxa_du || 0));
-
-      return {
-        documento: 'REXTUR',
-        numero_reserva: localizador || null,
-        movimento_data: movimentoData,
-        status: 'BAIXA',
-        descricao: ['BAIXA REXTUR', localizador ? `LOC ${localizador}` : '', passageiro, destino]
-          .filter(Boolean)
-          .join(' - '),
-        valor_lancamentos: Number.isFinite(valorTotal) ? valorTotal : 0,
-        valor_taxas: valorTaxas || null,
-        valor_descontos: null,
-        valor_abatimentos: null,
-        valor_nao_comissionavel: valorRav || null,
-        valor_comissao_loja: valorRav || null,
-        percentual_comissao_loja: null,
-        origem: 'rextur',
-        raw: { localizador, origem: 'rextur' }
-      } satisfies ConciliacaoLinhaInput;
-    });
-
-    return { linhas, ignored: 0 };
   }
 
   function parseImportTextForPreview(text: string, mode: typeof importMode, fallbackDate: string) {
@@ -1681,72 +1610,17 @@
     }
   }
 
-  function buildImportPreviewRows(
-    rows: ConciliacaoLinhaInput[],
-    fallbackDate: string | null
-  ): ImportPreviewRow[] {
-    return rows.map((row) => {
-      const hydratedRow = row as ConciliacaoLinhaInput & {
-        venda_id?: string | null;
-        venda_recibo_id?: string | null;
-      };
-      const metrics = buildConciliacaoMetrics({
-        descricao: row.descricao,
-        valorLancamentos: row.valor_lancamentos,
-        valorTaxas: row.valor_taxas,
-        valorDescontos: row.valor_descontos,
-        valorAbatimentos: row.valor_abatimentos,
-        valorNaoComissionavel: row.valor_nao_comissionavel,
-        valorSaldo: row.valor_saldo,
-        valorOpfax: row.valor_opfax,
-        valorCalculadaLoja: row.valor_calculada_loja,
-        valorVisaoMaster: row.valor_visao_master,
-        valorComissaoLoja: row.valor_comissao_loja,
-        percentualComissaoLoja: row.percentual_comissao_loja
-      });
+  function buildImportPreviewRows(rows: ConciliacaoLinhaInput[], fallbackDate: string | null) {
+    return montarLinhasPreviaImportacao(
+      rows,
+      fallbackDate,
+      importLookupMatches,
+      resolveImportVendedorLabel
+    );
+  }
 
-      const documento = String(row.documento || '').trim();
-      const lookup = documento ? importLookupMatches[documento] : null;
-      const rankingVendedorId =
-        String(row.ranking_vendedor_id || lookup?.vendedor_id || '').trim() || null;
-      const vendaId = String(hydratedRow.venda_id || lookup?.venda_id || '').trim() || null;
-      const vendaReciboId =
-        String(hydratedRow.venda_recibo_id || lookup?.venda_recibo_id || '').trim() || null;
-      const temDiferenca = Boolean(lookup?.diff_total != null || lookup?.diff_taxas != null);
-
-      return {
-        documento,
-        numero_reserva: String(row.numero_reserva || '').trim() || null,
-        movimento_data: fallbackDate || row.movimento_data || null,
-        status: row.status || null,
-        descricao: row.descricao || null,
-        vendedor_ranking: resolveImportVendedorLabel(rankingVendedorId, row.status),
-        meta_dif: resolveMetaDifLabel(
-          metrics.percentualComissaoLoja,
-          row.ranking_produto_id ? 'Sim' : 'Não'
-        ),
-        valor_lancamentos: row.valor_lancamentos ?? null,
-        valor_taxas: row.valor_taxas ?? null,
-        valor_descontos: row.valor_descontos ?? null,
-        valor_abatimentos: row.valor_abatimentos ?? null,
-        valor_nao_comissionavel: row.valor_nao_comissionavel ?? null,
-        valor_venda_real: metrics.valorVendaReal,
-        valor_comissao_loja: metrics.valorComissaoLoja,
-        valor_saldo: row.valor_saldo ?? null,
-        percentual_comissao_loja: metrics.percentualComissaoLoja,
-        faixa_comissao: metrics.faixaComissao,
-        ranking_vendedor_id: rankingVendedorId,
-        ranking_produto_id: String(row.ranking_produto_id || '').trim() || null,
-        venda_id: vendaId,
-        venda_recibo_id: vendaReciboId,
-        sistema_valor_total: lookup?.sistema_valor_total ?? null,
-        sistema_valor_taxas: lookup?.sistema_valor_taxas ?? null,
-        tem_diferenca: temDiferenca,
-        diff_total: lookup?.diff_total ?? null,
-        diff_taxas: lookup?.diff_taxas ?? null,
-        origem: String(row.origem || '').trim() || null
-      };
-    });
+  function resolveImportVendedorLabel(rankingVendedorId: string | null, status?: string | null) {
+    return rotuloVendedorImportacao(rankingVendedorId, status, vendedores);
   }
 
   function applyImportMovimentoDate(value: string) {
@@ -1760,39 +1634,6 @@
 
   function handleImportMovimentoDateChange() {
     applyImportMovimentoDate(importFallbackDate);
-  }
-
-  function resolveImportVendedorLabel(rankingVendedorId: string | null, status?: string | null) {
-    if (rankingVendedorId) {
-      const found = vendedores.find((vendedor) => vendedor.id === rankingVendedorId);
-      return found?.nome_completo || 'Vendedor atribuído';
-    }
-
-    const statusUpper = String(status || '').toUpperCase();
-    if (statusUpper === 'ESTORNO' || statusUpper === 'OPFAX') return 'Ignorado';
-    return 'Pendente';
-  }
-
-  function linhaExigeAtribuicao(row: ImportPreviewRow) {
-    return String(row.status || '').toUpperCase() === 'BAIXA';
-  }
-
-  function parsePtBrNumberInput(value: string) {
-    const raw = String(value || '').trim();
-    if (!raw) return 0;
-    const cleaned = raw
-      .replace(/R\$/gi, '')
-      .replace(/\s+/g, '')
-      .replace(/\.(?=\d{3}(\D|$))/g, '')
-      .replace(',', '.');
-    const parsed = Number(cleaned);
-    return Number.isFinite(parsed) ? parsed : 0;
-  }
-
-  function parsePtBrNullable(value: string) {
-    const raw = String(value || '').trim();
-    if (!raw) return null;
-    return parsePtBrNumberInput(raw);
   }
 
   function fillDetailsForm(row: ConciliacaoItem) {
@@ -1922,39 +1763,6 @@
 
   function currentMonth() {
     return todayISODateLocal().slice(0, 7);
-  }
-
-  function escapeHtml(value: string) {
-    return value
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#039;');
-  }
-
-  function buildSituacaoCell(row: ConciliacaoItem) {
-    const chips = [];
-    chips.push(
-      row.conciliado
-        ? '<span class="rounded-full bg-green-100 px-2 py-1 text-xs font-semibold text-green-700">Conciliado</span>'
-        : '<span class="rounded-full bg-amber-100 px-2 py-1 text-xs font-semibold text-amber-700">Pendente</span>'
-    );
-    if (row.ranking_vendedor?.nome_completo) {
-      chips.push(
-        `<span class="rounded-full bg-blue-100 px-2 py-1 text-xs font-semibold text-blue-700">${escapeHtml(row.ranking_vendedor.nome_completo)}</span>`
-      );
-    } else if (!row.venda_id) {
-      chips.push(
-        '<span class="rounded-full bg-red-100 px-2 py-1 text-xs font-semibold text-red-700">Sem ranking</span>'
-      );
-    }
-    if (row.is_baixa_rac) {
-      chips.push(
-        '<span class="rounded-full bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-700">Baixa RAC</span>'
-      );
-    }
-    return `<div class="flex flex-wrap gap-1">${chips.join('')}</div>`;
   }
 </script>
 
@@ -2216,751 +2024,64 @@
 {/if}
 
 {#if summary.lacunaCronologica}
-  <Card color="financeiro" class="mb-4">
-    <div
-      class="flex flex-col gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-amber-900 md:flex-row md:items-start md:justify-between"
-    >
-      <div class="flex-1">
-        <div class="flex items-center gap-2 text-sm font-semibold">
-          <ShieldAlert size={18} />
-          Conciliação bloqueada por dias faltantes
-        </div>
-        <p class="mt-1 text-sm">{summary.lacunaCronologica.aviso}</p>
-        {#if summary.lacunaCronologica.dias_faltantes?.length}
-          <p class="mt-2 text-xs font-semibold">
-            Dias faltantes: {summary.lacunaCronologica.dias_faltantes
-              .map((dia) => formatDate(dia))
-              .join(', ')}
-          </p>
-        {/if}
-        {#if diasSemMovimento.length > 0}
-          <p class="mt-1 text-xs text-amber-700">
-            Dias sem movimento: {diasSemMovimento.map((dia) => formatDate(dia)).join(', ')}
-          </p>
-        {/if}
-      </div>
-      <div class="flex flex-col gap-2">
-        <Button variant="secondary" size="xs" on:click={abrirImportacao}>
-          <Upload size={14} class="mr-2" />
-          Importar dias faltantes
-        </Button>
-        <Button
-          variant="outline"
-          size="xs"
-          color="orange"
-          on:click={() => {
-            semMovimentoModalOpen = true;
-          }}
-        >
-          <Calendar size={14} class="mr-2" />
-          Marcar sem movimento
-        </Button>
-      </div>
-    </div>
-  </Card>
+  <AvisoLacunaCronologica
+    lacuna={summary.lacunaCronologica}
+    {diasSemMovimento}
+    onImportar={abrirImportacao}
+    onMarcarSemMovimento={() => {
+      semMovimentoModalOpen = true;
+    }}
+  />
 {/if}
 
-<Card title="Log da conciliação" color="financeiro" class="mb-4">
-  <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-    <p class="text-sm text-slate-600">
-      Registro local das ações executadas nesta tela. Use para conferir se o saneamento de
-      duplicados rodou.
-    </p>
-    <Button
-      variant="secondary"
-      size="xs"
-      on:click={clearOperationLogs}
-      disabled={operationLogs.length === 0}
-    >
-      Limpar log
-    </Button>
-  </div>
-
-  {#if operationLogs.length === 0}
-    <div class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">
-      Nenhuma ação de conciliação registrada nesta tela ainda.
-    </div>
-  {:else}
-    <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
-      <table class="table-mobile-cards w-full min-w-[1120px] text-sm">
-        <thead class="bg-slate-50 text-slate-700">
-          <tr>
-            <th class="px-3 py-2 text-center">Quando</th>
-            <th class="px-3 py-2 text-center">Ação</th>
-            <th class="px-3 py-2 text-center">Mês</th>
-            <th class="px-3 py-2 text-right">Grupos duplicados</th>
-            <th class="px-3 py-2 text-right">Duplicados removidos</th>
-            <th class="px-3 py-2 text-right">Checados</th>
-            <th class="px-3 py-2 text-right">Conciliados</th>
-            <th class="px-3 py-2 text-right">Recalculados</th>
-            <th class="px-3 py-2 text-right">Taxas atualizadas</th>
-            <th class="px-3 py-2 text-center">Status</th>
-            <th class="px-3 py-2 text-left">Mensagem</th>
-          </tr>
-        </thead>
-        <tbody>
-          {#each operationLogs as item}
-            <tr class="border-t border-slate-100">
-              <td data-label="Quando" class="px-3 py-2">{formatDateTime(item.created_at)}</td>
-              <td data-label="Ação" class="px-3 py-2">{item.action}</td>
-              <td data-label="Mês" class="px-3 py-2">{item.month}</td>
-              <td data-label="Grupos duplicados" class="px-3 py-2 text-right"
-                >{item.duplicateGroups}</td
-              >
-              <td
-                data-label="Duplicados removidos"
-                class="px-3 py-2 text-right font-semibold {item.duplicatesRemoved > 0
-                  ? 'text-orange-700'
-                  : 'text-slate-700'}">{item.duplicatesRemoved}</td
-              >
-              <td data-label="Checados" class="px-3 py-2 text-right"
-                >{item.checked || item.recalculatedChecked}</td
-              >
-              <td data-label="Conciliados" class="px-3 py-2 text-right">{item.reconciled}</td>
-              <td data-label="Recalculados" class="px-3 py-2 text-right">{item.recalculated}</td>
-              <td data-label="Taxas atualizadas" class="px-3 py-2 text-right"
-                >{item.updatedTaxes}</td
-              >
-              <td data-label="Status" class="px-3 py-2">
-                <span
-                  class="rounded-full px-2 py-1 text-xs font-semibold {item.status === 'success'
-                    ? 'bg-green-100 text-green-700'
-                    : 'bg-red-100 text-red-700'}"
-                >
-                  {item.status === 'success' ? 'OK' : 'Erro'}
-                </span>
-              </td>
-              <td data-label="Mensagem" class="px-3 py-2">{item.message}</td>
-            </tr>
-          {/each}
-        </tbody>
-      </table>
-    </div>
-  {/if}
-</Card>
+<LogConciliacao {operationLogs} {clearOperationLogs} />
 
 {#if activeTab === 'importacao'}
-  <Card title="Importar conciliação" color="financeiro" class="mb-6">
-    <div class="space-y-3">
-      <div class="flex flex-wrap gap-2">
-        <Button
-          variant={importMode === 'movimento' ? 'selected' : 'secondary'}
-          color="financeiro"
-          size="sm"
-          on:click={() => setImportMode('movimento')}
-        >
-          Movimento
-        </Button>
-        <Button
-          variant={importMode === 'rextur' ? 'selected' : 'secondary'}
-          color="financeiro"
-          size="sm"
-          on:click={() => setImportMode('rextur')}
-        >
-          Rextur
-        </Button>
-      </div>
-
-      {#if importMode === 'movimento'}
-        <FileDropzone
-          accept=".txt,.xls,.xlsx"
-          icon={FileText}
-          title="Clique para escolher o arquivo"
-          bind:files={importFiles}
-          on:change={() => void handleFileChange()}
-        />
-      {:else}
-        <div
-          class="rounded-xl border border-orange-200 bg-orange-50 px-4 py-3 text-sm text-orange-900"
-        >
-          Cole a Reserva Fácil Rextur abaixo. A conciliação será criada com recibo <strong
-            >REXTUR</strong
-          > e reserva igual ao localizador, sem cadastro de CPF.
-        </div>
-      {/if}
-      <div class="grid gap-3 md:grid-cols-[minmax(220px,280px)_1fr]">
-        <FieldInput
-          id="conciliacao-import-movimento-date"
-          label="Data do movimento"
-          type="date"
-          bind:value={importFallbackDate}
-          helper={importMode === 'rextur'
-            ? 'Data de baixa da reserva Rextur.'
-            : 'Se o arquivo não trouxer a data, informe aqui antes de importar.'}
-          class_name="w-full"
-          on:change={handleImportMovimentoDateChange}
-        />
-        {#if importPreparedRows.length > 0 && !importFallbackDate}
-          <div
-            class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800"
-          >
-            A data do movimento não foi reconhecida no arquivo. Informe a data acima para aplicar em
-            todas as linhas do preview.
-          </div>
-        {/if}
-      </div>
-      <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-7">
-        <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
-          <p class="text-xs text-slate-500">Linhas reconhecidas</p>
-          <p class="text-base font-semibold">{importRowsTotal}</p>
-        </div>
-        <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
-          <p class="text-xs text-slate-500">Importáveis</p>
-          <p class="text-base font-semibold">{importPreparedRows.length}</p>
-        </div>
-        <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
-          <p class="text-xs text-slate-500">Ignoradas</p>
-          <p class="text-base font-semibold">{importIgnored}</p>
-        </div>
-        <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
-          <p class="text-xs text-slate-500">Atribuídas auto</p>
-          <p class="text-base font-semibold">{importAutoLinked}</p>
-        </div>
-        <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
-          <p class="text-xs text-slate-500">Arquivo</p>
-          <p class="text-sm font-semibold">{importFileName || '-'}</p>
-        </div>
-        <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
-          <p class="text-xs text-slate-500">Data movimento</p>
-          <p class="text-sm font-semibold">{formatDate(importFallbackDate)}</p>
-        </div>
-        <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
-          <p class="text-xs text-slate-500">Pendentes atribuição</p>
-          <p class="text-base font-semibold">
-            {importPreparedRows.filter(
-              (row) => exigeRanking(row.status) && !row.ranking_vendedor_id
-            ).length}
-          </p>
-        </div>
-      </div>
-
-      {#if importLookupLoading}
-        <LoadingState
-          title="Buscando usuários nas vendas"
-          message="Estamos procurando vendedores e recibos correspondentes para preencher o ranking automaticamente."
-          compact={true}
-        />
-      {/if}
-
-      <FieldTextarea
-        id="conciliacao-paste"
-        label={importMode === 'rextur' ? 'Reserva Fácil Rextur' : 'Conteúdo do extrato (opcional)'}
-        bind:value={importText}
-        rows={importMode === 'rextur' ? 8 : 5}
-        class_name="w-full"
-      />
-
-      {#if importParseError}
-        <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-          {importParseError}
-        </div>
-      {/if}
-
-      {#if importPreparedRows.length === 0}
-        <div
-          class="rounded-xl border border-dashed border-slate-200 px-4 py-10 text-sm text-slate-500"
-        >
-          {importMode === 'rextur'
-            ? 'Cole o conteúdo da Reserva Fácil Rextur para carregar o preview.'
-            : 'Selecione um arquivo para carregar o preview de importação.'}
-        </div>
-      {:else}
-        <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
-          <table class="table-mobile-cards w-full min-w-[2100px] text-sm">
-            <thead class="bg-slate-50 text-slate-700">
-              <tr>
-                <th class="px-3 py-2 text-center">Data</th>
-                <th class="px-3 py-2 text-center">Documento</th>
-                <th class="px-3 py-2 text-center">Status</th>
-                <th class="px-3 py-2 text-center">Descrição</th>
-                <th class="px-3 py-2 text-center">Vendedor ranking</th>
-                <th class="px-3 py-2 text-center">Meta dif.</th>
-                <th class="px-3 py-2 text-right">Lançamentos</th>
-                <th class="px-3 py-2 text-right">Taxas</th>
-                <th class="px-3 py-2 text-right">Descontos</th>
-                <th class="px-3 py-2 text-right">Abatimentos</th>
-                <th class="px-3 py-2 text-right">Não comissionável</th>
-                <th class="px-3 py-2 text-right">Venda real</th>
-                <th class="px-3 py-2 text-right">Comissão loja</th>
-                <th class="px-3 py-2 text-right">% loja</th>
-              </tr>
-            </thead>
-            <tbody>
-              {#each importPreparedRows as row, index}
-                {@const diffSeverity = getImportDiffSeverity(row)}
-                <tr
-                  class="border-t border-slate-100 {diffSeverity === 'critical'
-                    ? 'bg-red-50'
-                    : diffSeverity === 'warning'
-                      ? 'bg-orange-50'
-                      : ''}"
-                  use:mobileCardActions
-                >
-                  <td data-label="Data" class="px-3 py-2">{formatDate(row.movimento_data)}</td>
-                  <td data-label="Documento" class="px-3 py-2">
-                    {formatDocumentoConciliacao(row)}
-                    {#if row.tem_diferenca}
-                      <span
-                        class="ml-1 inline-flex items-center rounded-sm px-1.5 py-0.5 text-xs font-semibold {diffSeverity ===
-                        'critical'
-                          ? 'bg-red-200 text-red-800'
-                          : 'bg-orange-200 text-orange-800'}"
-                        title={diffSeverity === 'critical'
-                          ? 'Diferença de 10% ou mais entre importação e venda cadastrada'
-                          : 'Diferença menor que 10% entre importação e venda cadastrada'}>!</span
-                      >
-                    {/if}
-                  </td>
-                  <td data-label="Status" class="px-3 py-2">{statusImportLabel(row.status)}</td>
-                  <td data-label="Descrição" class="px-3 py-2">{row.descricao || '-'}</td>
-                  <td data-label="Vendedor ranking" class="px-3 py-2">
-                    {#if exigeRanking(row.status)}
-                      <MobileCardField
-                        value={vendedores.find(
-                          (vendedor) => vendedor.id === row.ranking_vendedor_id
-                        )?.nome_completo || 'Selecione...'}
-                      >
-                        <FieldSelect
-                          id={`import-vendedor-${index}`}
-                          label="Vendedor"
-                          srLabel
-                          value={row.ranking_vendedor_id || ''}
-                          options={vendedores.map((vendedor) => ({
-                            value: vendedor.id,
-                            label: vendedor.nome_completo
-                          }))}
-                          placeholder="Selecione..."
-                          class_name="w-[210px]"
-                          on:change={(event) => handleImportVendedorChange(index, event)}
-                        />
-                      </MobileCardField>
-                    {:else}
-                      <span class="text-slate-500">Ignorado</span>
-                    {/if}
-                  </td>
-                  <td data-label="Meta dif." class="px-3 py-2">
-                    {#if exigeRanking(row.status) && produtosMeta.length > 0}
-                      <MobileCardField
-                        value={row.ranking_produto_id
-                          ? produtosMeta.find((produto) => produto.id === row.ranking_produto_id)
-                              ?.nome || '-'
-                          : 'Não'}
-                      >
-                        <FieldSelect
-                          id={`import-produto-${index}`}
-                          label="Produto diferenciado"
-                          srLabel
-                          value={row.ranking_produto_id || ''}
-                          options={[
-                            { value: '', label: 'Não' },
-                            ...produtosMeta.map((produto) => ({
-                              value: produto.id,
-                              label: produto.nome
-                            }))
-                          ]}
-                          placeholder={null}
-                          class_name="w-[170px]"
-                          on:change={(event) => handleImportProdutoChange(index, event)}
-                        />
-                      </MobileCardField>
-                    {:else}
-                      <span>{row.meta_dif || '-'}</span>
-                    {/if}
-                  </td>
-                  <td data-label="Lançamentos" class="px-3 py-2"
-                    ><MobileCardField value={formatMoney(row.valor_lancamentos)}
-                      ><FieldInput
-                        money
-                        label="Lançamentos"
-                        srLabel
-                        class_name="w-[130px]"
-                        value={String(row.valor_lancamentos ?? 0).replace('.', ',')}
-                        on:change={(event) =>
-                          handleImportMoneyChange(index, 'valor_lancamentos', event)}
-                      /></MobileCardField
-                    ></td
-                  >
-                  <td data-label="Taxas" class="px-3 py-2"
-                    ><MobileCardField value={formatMoney(row.valor_taxas)}
-                      ><FieldInput
-                        money
-                        label="Taxas"
-                        srLabel
-                        class_name="w-[130px]"
-                        value={String(row.valor_taxas ?? 0).replace('.', ',')}
-                        on:change={(event) => handleImportMoneyChange(index, 'valor_taxas', event)}
-                      /></MobileCardField
-                    ></td
-                  >
-                  <td data-label="Descontos" class="px-3 py-2"
-                    ><MobileCardField value={formatMoney(row.valor_descontos)}
-                      ><FieldInput
-                        money
-                        label="Descontos"
-                        srLabel
-                        class_name="w-[130px]"
-                        value={String(row.valor_descontos ?? 0).replace('.', ',')}
-                        on:change={(event) =>
-                          handleImportMoneyChange(index, 'valor_descontos', event)}
-                      /></MobileCardField
-                    ></td
-                  >
-                  <td data-label="Abatimentos" class="px-3 py-2"
-                    ><MobileCardField value={formatMoney(row.valor_abatimentos)}
-                      ><FieldInput
-                        money
-                        label="Abatimentos"
-                        srLabel
-                        class_name="w-[130px]"
-                        value={String(row.valor_abatimentos ?? 0).replace('.', ',')}
-                        on:change={(event) =>
-                          handleImportMoneyChange(index, 'valor_abatimentos', event)}
-                      /></MobileCardField
-                    ></td
-                  >
-                  <td data-label="Não comissionável" class="px-3 py-2"
-                    ><MobileCardField value={formatMoney(row.valor_nao_comissionavel)}
-                      ><FieldInput
-                        money
-                        label="Não comissionável"
-                        srLabel
-                        class_name="w-[150px]"
-                        value={String(row.valor_nao_comissionavel ?? 0).replace('.', ',')}
-                        on:change={(event) =>
-                          handleImportMoneyChange(index, 'valor_nao_comissionavel', event)}
-                      /></MobileCardField
-                    ></td
-                  >
-                  <td data-label="Venda real" class="px-3 py-2 text-right"
-                    >{formatMoney(row.valor_venda_real)}</td
-                  >
-                  <td data-label="Comissão loja" class="px-3 py-2"
-                    ><MobileCardField value={formatMoney(row.valor_comissao_loja)}
-                      ><FieldInput
-                        money
-                        label="Comissão loja"
-                        srLabel
-                        class_name="w-[130px]"
-                        value={String(row.valor_comissao_loja ?? 0).replace('.', ',')}
-                        on:change={(event) =>
-                          handleImportMoneyChange(index, 'valor_comissao_loja', event)}
-                      /></MobileCardField
-                    ></td
-                  >
-                  <td data-label="% loja" class="px-3 py-2 text-right"
-                    >{formatPercent(row.percentual_comissao_loja)}</td
-                  >
-                </tr>
-              {/each}
-            </tbody>
-          </table>
-        </div>
-      {/if}
-
-      <div class="flex flex-wrap gap-2">
-        <Button
-          color="financeiro"
-          on:click={importPreviewRows}
-          disabled={importPreparedRows.length === 0}
-          loading={importing}><Upload size={16} class="mr-2" />Importar</Button
-        >
-        <Button variant="secondary" on:click={clearImportState}>Limpar</Button>
-      </div>
-    </div>
-  </Card>
+  <AbaImportacao
+    {importMode}
+    bind:importFiles
+    {importFileName}
+    bind:importFallbackDate
+    bind:importText
+    {importParseError}
+    {importPreparedRows}
+    {importRowsTotal}
+    {importAutoLinked}
+    {importIgnored}
+    {importLookupLoading}
+    {importing}
+    {vendedores}
+    {produtosMeta}
+    {setImportMode}
+    {handleFileChange}
+    {handleImportMovimentoDateChange}
+    {handleImportVendedorChange}
+    {handleImportProdutoChange}
+    {handleImportMoneyChange}
+    {importPreviewRows}
+    {clearImportState}
+  />
 {:else if activeTab === 'visao_geral'}
-  <!-- Mobile: botão de filtros -->
-  <div class="mb-4 sm:hidden">
-    <Button variant="secondary" class_name="w-full" on:click={() => (showFilterSheet = true)}>
-      <SlidersHorizontal size={16} class="mr-2" />
-      Filtros
-      {#if vgFiltroDocumento || vgFiltroVendedor !== 'all' || vgFiltroStatus !== 'all' || vgFiltroMes !== 'all' || vgFiltroDia !== 'all' || vgFiltroReciboEncontrado !== 'all' || vgFiltroRanking !== 'all' || vgFiltroConciliado !== 'all'}
-        <span class="bg-financeiro-500 ml-2 inline-flex h-2 w-2 rounded-full"></span>
-      {/if}
-    </Button>
-  </div>
-
-  <Card title="Visão geral" color="financeiro" class="mb-6">
-    <div class="mb-3 grid hidden gap-3 sm:grid md:grid-cols-2 xl:grid-cols-8">
-      <FieldInput
-        id="vg-documento"
-        label="Recibo"
-        type="text"
-        bind:value={vgFiltroDocumento}
-        placeholder="Buscar..."
-        class_name="w-full"
-      />
-      <FieldSelect
-        id="vg-status"
-        label="Status"
-        bind:value={vgFiltroStatus}
-        options={vgStatusSelectOptions}
-        class_name="w-full"
-      />
-      <FieldSelect
-        id="vg-vendedor"
-        label="Vendedor ranking"
-        bind:value={vgFiltroVendedor}
-        options={vgVendedorSelectOptions}
-        class_name="w-full"
-      />
-      <FieldSelect
-        id="vg-mes"
-        label="Mês"
-        bind:value={vgFiltroMes}
-        options={vgMesSelectOptions}
-        class_name="w-full"
-      />
-      <FieldSelect
-        id="vg-dia"
-        label="Dia"
-        bind:value={vgFiltroDia}
-        options={vgDiaSelectOptions}
-        class_name="w-full"
-      />
-      <FieldSelect
-        id="vg-recibo-encontrado"
-        label="Recibo encontrado"
-        bind:value={vgFiltroReciboEncontrado}
-        options={[
-          { value: 'all', label: 'Todos' },
-          { value: 'sim', label: 'Sim' },
-          { value: 'nao', label: 'Não' }
-        ]}
-        class_name="w-full"
-      />
-      <FieldSelect
-        id="vg-ranking"
-        label="Ranking"
-        bind:value={vgFiltroRanking}
-        options={[
-          { value: 'all', label: 'Todos' },
-          { value: 'sim', label: 'Sim' },
-          { value: 'nao', label: 'Não' }
-        ]}
-        class_name="w-full"
-      />
-      <FieldSelect
-        id="vg-conciliado"
-        label="Conciliado"
-        bind:value={vgFiltroConciliado}
-        options={[
-          { value: 'all', label: 'Todos' },
-          { value: 'sim', label: 'Sim' },
-          { value: 'nao', label: 'Não' }
-        ]}
-        class_name="w-full"
-      />
-    </div>
-
-    <div class="mb-3 hidden flex-wrap items-center gap-2 text-sm text-slate-600 sm:flex">
-      <span
-        ><strong>{visaoGeralFiltrados.length}</strong> de <strong>{visaoGeralRows.length}</strong> registro(s)</span
-      >
-      <Button
-        variant="secondary"
-        size="xs"
-        on:click={() => {
-          vgFiltroDocumento = '';
-          vgFiltroVendedor = 'all';
-          vgFiltroStatus = 'all';
-          vgFiltroMes = 'all';
-          vgFiltroDia = 'all';
-          vgFiltroReciboEncontrado = 'all';
-          vgFiltroRanking = 'all';
-          vgFiltroConciliado = 'all';
-        }}
-      >
-        Limpar
-      </Button>
-    </div>
-
-    <BottomSheet bind:open={showFilterSheet} title="Filtrar Visão Geral">
-      <div class="space-y-4">
-        <FieldInput
-          id="vg-documento-mobile"
-          label="Recibo"
-          type="text"
-          bind:value={vgFiltroDocumento}
-          placeholder="Buscar..."
-          class_name="w-full"
-        />
-        <FieldSelect
-          id="vg-status-mobile"
-          label="Status"
-          bind:value={vgFiltroStatus}
-          options={vgStatusSelectOptions}
-          class_name="w-full"
-        />
-        <FieldSelect
-          id="vg-vendedor-mobile"
-          label="Vendedor ranking"
-          bind:value={vgFiltroVendedor}
-          options={vgVendedorSelectOptions}
-          class_name="w-full"
-        />
-        <FieldSelect
-          id="vg-mes-mobile"
-          label="Mês"
-          bind:value={vgFiltroMes}
-          options={vgMesSelectOptions}
-          class_name="w-full"
-        />
-        <FieldSelect
-          id="vg-dia-mobile"
-          label="Dia"
-          bind:value={vgFiltroDia}
-          options={vgDiaSelectOptions}
-          class_name="w-full"
-        />
-        <FieldSelect
-          id="vg-recibo-encontrado-mobile"
-          label="Recibo encontrado"
-          bind:value={vgFiltroReciboEncontrado}
-          options={[
-            { value: 'all', label: 'Todos' },
-            { value: 'sim', label: 'Sim' },
-            { value: 'nao', label: 'Não' }
-          ]}
-          class_name="w-full"
-        />
-        <FieldSelect
-          id="vg-ranking-mobile"
-          label="Ranking"
-          bind:value={vgFiltroRanking}
-          options={[
-            { value: 'all', label: 'Todos' },
-            { value: 'sim', label: 'Sim' },
-            { value: 'nao', label: 'Não' }
-          ]}
-          class_name="w-full"
-        />
-        <FieldSelect
-          id="vg-conciliado-mobile"
-          label="Conciliado"
-          bind:value={vgFiltroConciliado}
-          options={[
-            { value: 'all', label: 'Todos' },
-            { value: 'sim', label: 'Sim' },
-            { value: 'nao', label: 'Não' }
-          ]}
-          class_name="w-full"
-        />
-      </div>
-      <Button variant="primary" class_name="w-full mt-2" on:click={() => (showFilterSheet = false)}>
-        Aplicar filtros
-      </Button>
-    </BottomSheet>
-
-    {#if registrosLoading || loading}
-      <LoadingState />
-    {:else}
-      <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
-        <table class="table-mobile-cards w-full min-w-[2050px] text-sm">
-          <thead class="bg-slate-50 text-slate-700">
-            <tr>
-              <th class="px-3 py-2 text-center">Data</th>
-              <th class="px-3 py-2 text-center">Documento</th>
-              <th class="px-3 py-2 text-center">Status</th>
-              <th class="px-3 py-2 text-center">Recibo encontrado</th>
-              <th class="px-3 py-2 text-center">Vendedor ranking</th>
-              <th class="px-3 py-2 text-center">Ranking</th>
-              <th class="px-3 py-2 text-center">Meta dif.</th>
-              <th class="px-3 py-2 text-right">Lançamentos</th>
-              <th class="px-3 py-2 text-right">Taxas (arq)</th>
-              <th class="px-3 py-2 text-right">Descontos</th>
-              <th class="px-3 py-2 text-right">Abatimentos</th>
-              <th class="px-3 py-2 text-right">Não comissionável</th>
-              <th class="px-3 py-2 text-right">Venda real</th>
-              <th class="px-3 py-2 text-right">Comissão loja</th>
-              <th class="px-3 py-2 text-right">% loja</th>
-              <th class="px-3 py-2 text-right">Total (sist)</th>
-              <th class="px-3 py-2 text-right">Taxas (sist)</th>
-              <th class="px-3 py-2 text-right">Diff total</th>
-              <th class="px-3 py-2 text-right">Diff taxas</th>
-              <th class="px-3 py-2 text-center">Conciliado</th>
-            </tr>
-          </thead>
-          <tbody>
-            {#each visaoGeralFiltrados as row}
-              <tr
-                class="cursor-pointer border-t border-slate-100 hover:bg-slate-50"
-                tabindex="0"
-                role="button"
-                on:click={() => openDetails(row)}
-                on:keydown={(event) => {
-                  if (event.key === 'Enter' || event.key === ' ') {
-                    event.preventDefault();
-                    openDetails(row);
-                  }
-                }}
-              >
-                <td data-label="Data" class="px-3 py-2">{formatDate(row.movimento_data)}</td>
-                <td data-label="Documento" class="px-3 py-2">{formatDocumentoConciliacao(row)}</td>
-                <td data-label="Status" class="px-3 py-2">{statusImportLabel(row.status)}</td>
-                <td data-label="Recibo encontrado" class="px-3 py-2"
-                  >{row.venda_recibo_id ? 'Sim' : 'Não'}</td
-                >
-                <td data-label="Vendedor ranking" class="px-3 py-2"
-                  >{row.ranking_vendedor?.nome_completo || 'Não atribuído'}</td
-                >
-                <td data-label="Ranking" class="px-3 py-2"
-                  >{exigeRanking(row.status)
-                    ? row.ranking_vendedor_id
-                      ? 'OK'
-                      : 'Pendente'
-                    : '-'}</td
-                >
-                <td data-label="Meta dif." class="px-3 py-2"
-                  >{resolveMetaDifLabel(
-                    row.percentual_comissao_loja,
-                    row.ranking_produto?.nome
-                  )}</td
-                >
-                <td data-label="Lançamentos" class="px-3 py-2 text-right"
-                  >{formatMoney(row.valor_lancamentos)}</td
-                >
-                <td data-label="Taxas (arq)" class="px-3 py-2 text-right"
-                  >{formatMoney(row.valor_taxas)}</td
-                >
-                <td data-label="Descontos" class="px-3 py-2 text-right"
-                  >{formatMoney(row.valor_descontos)}</td
-                >
-                <td data-label="Abatimentos" class="px-3 py-2 text-right"
-                  >{formatMoney(row.valor_abatimentos)}</td
-                >
-                <td data-label="Não comissionável" class="px-3 py-2 text-right"
-                  >{formatMoney(row.valor_nao_comissionavel)}</td
-                >
-                <td data-label="Venda real" class="px-3 py-2 text-right"
-                  >{formatMoney(row.valor_venda_real)}</td
-                >
-                <td data-label="Comissão loja" class="px-3 py-2 text-right"
-                  >{formatMoney(row.valor_comissao_loja)}</td
-                >
-                <td data-label="% loja" class="px-3 py-2 text-right"
-                  >{formatPercent(row.percentual_comissao_loja)}</td
-                >
-                <td data-label="Total (sist)" class="px-3 py-2 text-right"
-                  >{formatMoney(row.sistema_valor_total)}</td
-                >
-                <td data-label="Taxas (sist)" class="px-3 py-2 text-right"
-                  >{formatMoney(row.sistema_valor_taxas)}</td
-                >
-                <td data-label="Diff total" class="px-3 py-2 text-right"
-                  >{formatMoney(row.diff_total)}</td
-                >
-                <td data-label="Diff taxas" class="px-3 py-2 text-right"
-                  >{formatMoney(row.diff_taxas)}</td
-                >
-                <td data-label="Conciliado" class="px-3 py-2">{row.conciliado ? 'Sim' : 'Não'}</td>
-              </tr>
-            {/each}
-          </tbody>
-        </table>
-      </div>
-    {/if}
-  </Card>
+  <AbaVisaoGeral
+    {visaoGeralRows}
+    {visaoGeralFiltrados}
+    {vgStatusSelectOptions}
+    {vgVendedorSelectOptions}
+    {vgMesSelectOptions}
+    {vgDiaSelectOptions}
+    bind:vgFiltroDocumento
+    bind:vgFiltroVendedor
+    bind:vgFiltroStatus
+    bind:vgFiltroMes
+    bind:vgFiltroDia
+    bind:vgFiltroReciboEncontrado
+    bind:vgFiltroRanking
+    bind:vgFiltroConciliado
+    bind:showFilterSheet
+    {loading}
+    {registrosLoading}
+    {openDetails}
+  />
 {:else if activeTab === 'registros'}
   <AbaRegistros {filteredRecords} {registrosLoading} {loading} {openDetails} />
 {:else if activeTab === 'alteracoes'}
@@ -3326,61 +2447,7 @@
       Foram detectadas diferenças entre os valores do arquivo importado e as vendas já cadastradas
       no sistema. Isso pode indicar erro na leitura do arquivo ou divergência real. Confira abaixo:
     </p>
-    <div class="overflow-x-auto rounded-xl border border-slate-200">
-      <table class="table-mobile-cards w-full text-sm">
-        <thead class="bg-slate-50 text-slate-700">
-          <tr>
-            <th class="px-3 py-2 text-left">Documento</th>
-            <th class="px-3 py-2 text-right">Valor importação</th>
-            <th class="px-3 py-2 text-right">Valor sistema</th>
-            <th class="px-3 py-2 text-right">Diferença</th>
-            <th class="px-3 py-2 text-right">Taxas importação</th>
-            <th class="px-3 py-2 text-right">Taxas sistema</th>
-            <th class="px-3 py-2 text-right">Diferença</th>
-          </tr>
-        </thead>
-        <tbody>
-          {#each importDiferencas as diff}
-            {@const diffSeverity = diff.severidade || getDiffModalSeverity(diff)}
-            <tr
-              class="border-t border-slate-100 {diffSeverity === 'critical'
-                ? 'bg-red-50'
-                : 'bg-orange-50'}"
-            >
-              <td data-label="Documento" class="px-3 py-2 font-medium">{diff.documento}</td>
-              <td data-label="Valor importação" class="px-3 py-2 text-right"
-                >{formatCurrency(diff.valor_importacao)}</td
-              >
-              <td data-label="Valor sistema" class="px-3 py-2 text-right"
-                >{formatCurrency(diff.valor_sistema)}</td
-              >
-              <td
-                data-label="Diferença de valor"
-                class="px-3 py-2 text-right font-semibold {diff.diff_total > 0
-                  ? 'text-green-700'
-                  : diff.diff_total < 0
-                    ? 'text-red-700'
-                    : ''}">{diff.diff_total > 0 ? '+' : ''}{formatCurrency(diff.diff_total)}</td
-              >
-              <td data-label="Taxas importação" class="px-3 py-2 text-right"
-                >{formatCurrency(diff.taxas_importacao)}</td
-              >
-              <td data-label="Taxas sistema" class="px-3 py-2 text-right"
-                >{formatCurrency(diff.taxas_sistema)}</td
-              >
-              <td
-                data-label="Diferença de taxas"
-                class="px-3 py-2 text-right font-semibold {diff.diff_taxas > 0
-                  ? 'text-green-700'
-                  : diff.diff_taxas < 0
-                    ? 'text-red-700'
-                    : ''}">{diff.diff_taxas > 0 ? '+' : ''}{formatCurrency(diff.diff_taxas)}</td
-              >
-            </tr>
-          {/each}
-        </tbody>
-      </table>
-    </div>
+    <TabelaDiferencasImportacao {importDiferencas} />
     <p class="text-xs text-slate-500">
       Se confirmar, o sistema usará os valores do arquivo importado e sobrescreverá os valores da
       venda cadastrada.
