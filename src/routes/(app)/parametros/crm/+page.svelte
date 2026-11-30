@@ -431,7 +431,7 @@
     ];
   })();
 
-  $: filteredMessages = (() => {
+  $: rankedMessages = (() => {
     const normalizeCategory = (value?: string | null) => normalizeText(String(value || ''));
     const isGeneralCategory = (value?: string | null) => {
       const normalized = normalizeCategory(value);
@@ -469,9 +469,31 @@
       .sort((a, b) => {
         if (a.categoryRank !== b.categoryRank) return b.categoryRank - a.categoryRank;
         return PT_BR_COLLATOR.compare(String(a.message.nome || ''), String(b.message.nome || ''));
-      })
-      .map((entry) => entry.message);
+      });
   })();
+
+  $: filteredMessages = rankedMessages.map((entry) => entry.message);
+
+  // Campo "Texto" na escolha da arte: textos da mesma ocasião/categoria do tema (ou gerais),
+  // incluindo os criados no Admin → CRM → Templates. Sem nenhum assim, mostra todos.
+  $: textoEtapa1Options = (() => {
+    const relevantes = rankedMessages
+      .filter((entry) => entry.categoryRank >= 3)
+      .map((e) => e.message);
+    const lista = relevantes.length ? relevantes : filteredMessages;
+    const atual = filteredMessages.find((m) => m.id === selectedMessageTemplateId);
+    const comAtual = atual && !lista.some((m) => m.id === atual.id) ? [atual, ...lista] : lista;
+    return comAtual.map((message) => ({
+      value: message.id,
+      label: String(message.nome || message.titulo || 'Texto')
+    }));
+  })();
+
+  function handleTextoEtapa1Change(event: Event) {
+    const id = String((event.target as HTMLSelectElement | null)?.value || '').trim();
+    const tpl = filteredMessages.find((message) => message.id === id);
+    if (tpl) selectMessageTemplate(tpl);
+  }
 
   $: previewDisplayUrl = previewUrl || selectedTheme?.asset_url || null;
   $: showComposer = Boolean(selectedTheme);
@@ -818,7 +840,7 @@
         </p>
       </div>
 
-      <div class="mb-4 grid grid-cols-1 gap-3 xl:grid-cols-[1fr_1fr_1fr_auto]">
+      <div class="mb-4 grid grid-cols-1 gap-3 xl:grid-cols-[1fr_1fr_1fr_1fr_auto]">
         <FieldSelect
           id="crm-tema-etapa1"
           label="Tema"
@@ -838,6 +860,19 @@
           disabled={!temaFilter || filteredThemes.length === 0}
           class_name="w-full"
           on:change={handleThemeSelectChange}
+        />
+
+        <FieldSelect
+          id="crm-texto-etapa1"
+          label="Texto"
+          value={selectedMessageTemplateId}
+          options={selectedTheme && textoEtapa1Options.length
+            ? textoEtapa1Options
+            : [{ label: 'Selecione um template primeiro', value: '' }]}
+          placeholder={null}
+          disabled={!selectedTheme || textoEtapa1Options.length === 0}
+          class_name="w-full"
+          on:change={handleTextoEtapa1Change}
         />
 
         <FieldInput
