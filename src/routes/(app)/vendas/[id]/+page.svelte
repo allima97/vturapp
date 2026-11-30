@@ -6,9 +6,7 @@
   import PageHeader from '$lib/components/ui/PageHeader.svelte';
   import Card from '$lib/components/ui/Card.svelte';
   import Button from '$lib/components/ui/Button.svelte';
-  import Dialog from '$lib/components/ui/Dialog.svelte';
-  import { FieldInput, FieldSelect, LoadingState } from '$lib/components/ui';
-  import CidadeGeograficaAutocomplete from '$lib/components/vendas/CidadeGeograficaAutocomplete.svelte';
+  import { LoadingState } from '$lib/components/ui';
   import { vendasGeograficasAtivas } from '$lib/config/destinosGeograficos';
   import { criarEstadoCidadeGeografica } from '$lib/features/vendas/cidadeGeograficaEstado';
   import KPICard from '$lib/components/kpis/KPICard.svelte';
@@ -22,155 +20,41 @@
     Phone,
     Calendar,
     MapPin,
-    Receipt,
-    CreditCard,
     FileText,
     TrendingUp,
     Package,
     XCircle,
     AlertCircle,
     Clock,
-    CheckCircle,
-    Shield,
-    BarChart2,
-    AlertTriangle,
-    Info
+    CheckCircle
   } from '$lib/icons';
   import { toast } from '$lib/stores/ui';
   import { permissoes } from '$lib/stores/permissoes';
   import { Merge } from '$lib/icons';
-  import { formatCurrency as formatCurrencyValue, formatDate as formatDateValue } from '$lib/utils/formatters';
   import { toUserMessage } from '$lib/utils/errors';
   import { ApiError, apiDelete, apiFetch, apiGet, apiPatch, apiPost } from '$lib/services/api';
   import { ensureServerSessionCookie } from '$lib/services/session';
 
   import { confirmAction } from '$lib/stores/confirm';
+  import CardRecibos from './_components/CardRecibos.svelte';
+  import DialogoRecibo from './_components/DialogoRecibo.svelte';
+  import CardPagamentos from './_components/CardPagamentos.svelte';
+  import CardResumoFinanceiro from './_components/CardResumoFinanceiro.svelte';
+  import CardRankingConciliacao from './_components/CardRankingConciliacao.svelte';
+  import { formatCurrency, formatDate } from './_components/formatadores';
+  import type {
+    CadastroBasePayload,
+    VendaReciboResumo,
+    VendaPagamentoResumo,
+    VendaDetalheView,
+    RankingReciboSnapshot,
+    RankingTotaisSnapshot,
+    RankingRecibosPayload
+  } from './_components/tipos';
   const vendaId = $page.params.id;
   const vendaIdSafe = vendaId ?? '';
   const INITIAL_LOAD_RETRY_STATUSES = new Set([0, 404, 503, 504]);
   const PT_BR_COLLATOR = new Intl.Collator('pt-BR');
-
-  type CadastroBasePayload = {
-    produtos?: Array<{ id: string; nome?: string | null; cidade_id?: string | null }> | null;
-    cidades?: Array<{ id: string; label?: string | null; nome?: string | null }> | null;
-    tiposPacote?: Array<{ id?: string | null; nome?: string | null }> | null;
-  };
-
-  type VendaReciboResumo = {
-    id?: string | null;
-    numero_recibo?: string | null;
-    produto_id?: string | null;
-    produto_resolvido_id?: string | null;
-    numero_reserva?: string | null;
-    data_inicio?: string | null;
-    data_fim?: string | null;
-    valor_total?: number | string | null;
-    tipo_pacote?: string | null;
-    destino_cidade_id?: string | null;
-    destino_cidade?: { nome?: string | null } | null;
-    produto_resolvido?: { nome?: string | null } | null;
-    tipo_produtos?: { nome?: string | null; tipo?: string | null } | null;
-    produto?: { nome?: string | null } | null;
-  };
-
-  type VendaPagamentoResumo = {
-    valor_total?: number | string | null;
-    forma_nome?: string | null;
-    forma_pagamento?: { nome?: string | null } | null;
-    operacao?: string | null;
-    parcelas_qtd?: number | null;
-    parcelas?: Array<unknown> | null;
-    paga_comissao?: boolean | null;
-  };
-
-  type VendaDetalhePayload = {
-    status?: string | null;
-    cancelada?: boolean | null;
-    data_final?: string | null;
-    data_embarque?: string | null;
-    recibos?: VendaReciboResumo[] | null;
-    pagamentos?: VendaPagamentoResumo[] | null;
-    valor_total?: number | string | null;
-    valor_taxas?: number | string | null;
-    valor_total_pago?: number | string | null;
-    destino_cidade?: { nome?: string | null } | null;
-    destino?: { nome?: string | null } | null;
-  };
-
-  type VendaClienteResumo = {
-    nome?: string | null;
-    email?: string | null;
-    telefone?: string | null;
-  };
-
-  type VendaVendedorResumo = {
-    nome_completo?: string | null;
-  };
-
-  type VendaDetalheView = VendaDetalhePayload & {
-    codigo?: string | null;
-    created_at?: string | null;
-    updated_at?: string | null;
-    data_lancamento?: string | null;
-    data_venda?: string | null;
-    vendedor_id?: string | null;
-    vendedor?: VendaVendedorResumo | null;
-    cliente?: VendaClienteResumo | null;
-    cliente_email?: string | null;
-    cliente_telefone?: string | null;
-    valor_total_bruto?: number | string | null;
-    valor_nao_comissionado?: number | string | null;
-    conciliado?: boolean | null;
-    notas?: string | null;
-    observacoes?: string | null;
-    _lite?: boolean | null;
-  };
-
-  type RankingReciboRateio = {
-    percentual_origem?: number | null;
-    percentual_destino?: number | null;
-    vendedor_destino_id?: string | null;
-    vendedor_destino?: { nome_completo?: string | null } | null;
-  };
-
-  type RankingReciboConcMeta = {
-    valor_lancamentos: number;
-    valor_descontos: number;
-    valor_abatimentos: number;
-    valor_nao_comissionavel: number;
-  };
-
-  type RankingReciboSnapshot = {
-    recibo_id: string;
-    numero_recibo?: string | null;
-    provisorio?: boolean | null;
-    conciliacao_status?: string | null;
-    tem_conciliacao?: boolean | null;
-    valor_ranking_efetivo: number;
-    venda_valor_total: number;
-    conc_valor_ranking?: number | null;
-    is_seguro_viagem?: boolean | null;
-    ranking_produto_nome?: string | null;
-    diverge?: boolean | null;
-    divergencia_valor: number | null;
-    diverge_taxas?: boolean | null;
-    divergencia_taxas: number | null;
-    rateio?: RankingReciboRateio | null;
-    conc_meta?: RankingReciboConcMeta | null;
-  };
-
-  type RankingTotaisSnapshot = {
-    algum_provisorio?: boolean | null;
-    algum_diverge?: boolean | null;
-    valor_ranking_efetivo: number;
-    divergencia_total: number;
-    divergencia_taxas_total: number;
-  };
-
-  type RankingRecibosPayload = {
-    recibos?: RankingReciboSnapshot[] | null;
-    totais?: RankingTotaisSnapshot | null;
-  };
 
   let venda: VendaDetalheView | null = null;
   let loading = true;
@@ -631,15 +515,6 @@
     } catch (err) {
       toast.error(toUserMessage(err, 'Erro ao excluir venda'));
     }
-  }
-
-
-  function formatDate(dateString: string | null | undefined): string {
-    return formatDateValue(dateString);
-  }
-
-  function formatCurrency(value: number | string | null | undefined): string {
-    return formatCurrencyValue(Number(value || 0));
   }
 
   function getReciboCidade(recibo: VendaReciboResumo): string {
@@ -1155,256 +1030,30 @@
         </div>
       </Card>
 
-      <Card header="Recibos" color="vendas">
-        {#if venda.recibos && venda.recibos.length > 0}
-          <div class="overflow-x-visible md:overflow-x-auto">
-            <table class="table-mobile-cards w-full">
-              <thead>
-                <tr class="border-b border-slate-200">
-                  <th class="px-3 py-3 text-left text-sm font-semibold text-slate-600">Recibo</th>
-                  <th class="px-3 py-3 text-left text-sm font-semibold text-slate-600">Produto</th>
-                  <th class="px-3 py-3 text-left text-sm font-semibold text-slate-600">Cidade</th>
-                  <th class="px-3 py-3 text-center text-sm font-semibold text-slate-600">Reserva</th
-                  >
-                  <th class="px-3 py-3 text-center text-sm font-semibold text-slate-600">Período</th
-                  >
-                  <th class="px-3 py-3 text-right text-sm font-semibold text-slate-600">Valor</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-100">
-                {#each venda.recibos as recibo}
-                  <tr
-                    class="cursor-pointer hover:bg-slate-50"
-                    on:click={() => startEditRecibo(recibo)}
-                    on:keydown={(event) => {
-                      if (event.key === 'Enter' || event.key === ' ') {
-                        event.preventDefault();
-                        startEditRecibo(recibo);
-                      }
-                    }}
-                    tabindex="0"
-                    role="button"
-                    aria-label={`Abrir detalhes do recibo ${recibo.numero_recibo || ''}`.trim()}
-                  >
-                    <td class="px-3 py-3 text-slate-900" data-label="Recibo">
-                      <p class="font-medium">{recibo.numero_recibo || 'N/A'}</p>
-                    </td>
-                    <td class="px-3 py-3 text-slate-700" data-label="Produto">
-                      {getReciboProdutoNome(recibo)}
-                    </td>
-                    <td class="px-3 py-3 text-slate-700" data-label="Cidade"
-                      >{getReciboCidade(recibo)}</td
-                    >
-                    <td class="px-3 py-3 text-center text-slate-700" data-label="Reserva"
-                      >{recibo.numero_reserva || '-'}</td
-                    >
-                    <td class="px-3 py-3 text-center text-slate-700" data-label="Período"
-                      >{formatDate(recibo.data_inicio)} - {formatDate(recibo.data_fim)}</td
-                    >
-                    <td class="px-3 py-3 text-right font-medium text-slate-900" data-label="Valor"
-                      >{formatCurrency(recibo.valor_total)}</td
-                    >
-                  </tr>
-                {/each}
-              </tbody>
-              <tfoot>
-                <tr class="border-t-2 border-slate-200">
-                  <td colspan="5" class="px-3 py-4 text-right font-semibold text-slate-900"
-                    >Total dos Recibos:</td
-                  >
-                  <td class="text-vendas-600 px-3 py-4 text-right text-xl font-bold"
-                    >{formatCurrency(totalRecibosValor)}</td
-                  >
-                </tr>
-              </tfoot>
-            </table>
-          </div>
-        {:else}
-          <div class="py-8 text-center text-slate-500">
-            <Receipt size={48} class="mx-auto mb-3 opacity-30" />
-            <p>Nenhum recibo cadastrado</p>
-          </div>
-        {/if}
-      </Card>
+      <CardRecibos
+        {venda}
+        {totalRecibosValor}
+        {getReciboCidade}
+        {getReciboProdutoNome}
+        {startEditRecibo}
+      />
 
-      <Dialog
-        bind:open={showEditReciboDialog}
-        title="Detalhes do recibo"
-        description={canEdit
-          ? 'Revise os dados do recibo. Para alterar, clique em Editar.'
-          : 'Visualizacao dos dados do recibo.'}
-        color="vendas"
-        size="lg"
-        showConfirm={false}
-        loading={savingRecibo}
-        onCancel={cancelEditRecibo}
-        onclose={cancelEditRecibo}
-      >
-        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <FieldInput
-            id="recibo-numero"
-            label="Recibo"
-            bind:value={reciboForm.numero_recibo}
-            required
-            disabled={!canEdit || !isEditingReciboDetails || savingRecibo}
-          />
-          <FieldSelect
-            id="recibo-produto"
-            label="Produto"
-            bind:value={reciboForm.produto_id}
-            options={produtoSelectOptions}
-            disabled={!canEdit || !isEditingReciboDetails || savingRecibo}
-          />
-          {#if vendasGeograficasAtivas}
-            <CidadeGeograficaAutocomplete
-              id="recibo-cidade"
-              label="Cidade"
-              bind:value={reciboForm.destino_cidade_id}
-              cities={cidadesBase}
-              estado={estadoCidadeRecibo}
-              disabled={!canEdit || !isEditingReciboDetails || savingRecibo}
-              on:loaded={(event) => {
-                for (const cidade of event.detail) {
-                  cidadesBase = [...cidadesBase.filter((item) => item.id !== cidade.id), cidade];
-                }
-              }}
-            />
-          {:else}
-            <FieldSelect
-              id="recibo-cidade"
-              label="Cidade"
-              bind:value={reciboForm.destino_cidade_id}
-              options={cidadeSelectOptions}
-              disabled={!canEdit || !isEditingReciboDetails || savingRecibo}
-            />
-          {/if}
-          <FieldInput
-            id="recibo-reserva"
-            label="Reserva"
-            bind:value={reciboForm.numero_reserva}
-            disabled={!canEdit || !isEditingReciboDetails || savingRecibo}
-          />
-          <FieldInput
-            id="recibo-data-inicio"
-            label="Período inicial"
-            type="date"
-            bind:value={reciboForm.data_inicio}
-            disabled={!canEdit || !isEditingReciboDetails || savingRecibo}
-          />
-          <FieldInput
-            id="recibo-data-fim"
-            label="Período final"
-            type="date"
-            bind:value={reciboForm.data_fim}
-            min={reciboForm.data_inicio || null}
-            disabled={!canEdit || !isEditingReciboDetails || savingRecibo}
-          />
-          <FieldInput
-            money
-            id="recibo-valor"
-            label="Valor"
-            type="number"
-            step="0.01"
-            bind:value={reciboForm.valor_total}
-            disabled={!canEdit || !isEditingReciboDetails || savingRecibo}
-          />
-          <FieldSelect
-            id="recibo-tipo-pacote"
-            label="Tipo de Pacote"
-            bind:value={reciboForm.tipo_pacote}
-            options={tipoPacoteOptions}
-            disabled={!canEdit || !isEditingReciboDetails || savingRecibo}
-          />
-        </div>
-        <svelte:fragment slot="actions">
-          {#if canEdit}
-            {#if isEditingReciboDetails}
-              <Button
-                variant="primary"
-                color="vendas"
-                on:click={saveRecibo}
-                loading={savingRecibo}
-                disabled={savingRecibo}
-              >
-                Salvar
-              </Button>
-            {:else}
-              <Button
-                variant="primary"
-                color="vendas"
-                on:click={() => (isEditingReciboDetails = true)}
-              >
-                Editar
-              </Button>
-            {/if}
-          {/if}
-        </svelte:fragment>
-      </Dialog>
+      <DialogoRecibo
+        bind:showEditReciboDialog
+        bind:reciboForm
+        bind:cidadesBase
+        bind:isEditingReciboDetails
+        {canEdit}
+        {savingRecibo}
+        {estadoCidadeRecibo}
+        {cidadeSelectOptions}
+        {produtoSelectOptions}
+        {tipoPacoteOptions}
+        {saveRecibo}
+        {cancelEditRecibo}
+      />
 
-      <Card header="Pagamentos" color="vendas">
-        {#if venda.pagamentos && venda.pagamentos.length > 0}
-          <div class="overflow-x-visible md:overflow-x-auto">
-            <table class="table-mobile-cards w-full">
-              <thead>
-                <tr class="border-b border-slate-200">
-                  <th class="px-3 py-3 text-left text-sm font-semibold text-slate-600">Forma</th>
-                  <th class="px-3 py-3 text-center text-sm font-semibold text-slate-600"
-                    >Parcelas</th
-                  >
-                  <th class="px-3 py-3 text-center text-sm font-semibold text-slate-600"
-                    >Comissão</th
-                  >
-                  <th class="px-3 py-3 text-right text-sm font-semibold text-slate-600">Valor</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-100">
-                {#each venda.pagamentos as pagamento}
-                  <tr class="hover:bg-slate-50">
-                    <td class="px-3 py-3 text-slate-900" data-label="Forma">
-                      <p class="font-medium">
-                        {pagamento.forma_nome || pagamento.forma_pagamento?.nome || 'N/A'}
-                      </p>
-                      {#if pagamento.operacao}
-                        <p class="text-sm text-slate-500">{pagamento.operacao}</p>
-                      {/if}
-                    </td>
-                    <td class="px-3 py-3 text-center text-slate-700" data-label="Parcelas"
-                      >{pagamento.parcelas_qtd || pagamento.parcelas?.length || 1}x</td
-                    >
-                    <td class="px-3 py-3 text-center" data-label="Comissão">
-                      <span
-                        class="rounded-full px-2 py-1 text-xs {pagamento.paga_comissao !== false
-                          ? 'bg-green-100 text-green-700'
-                          : 'bg-slate-100 text-slate-600'}"
-                      >
-                        {pagamento.paga_comissao !== false ? 'Sim' : 'Não'}
-                      </span>
-                    </td>
-                    <td class="px-3 py-3 text-right font-medium text-slate-900" data-label="Valor"
-                      >{formatCurrency(pagamento.valor_total)}</td
-                    >
-                  </tr>
-                {/each}
-              </tbody>
-              <tfoot>
-                <tr class="border-t-2 border-slate-200">
-                  <td colspan="3" class="px-3 py-4 text-right font-semibold text-slate-900"
-                    >Total Pago:</td
-                  >
-                  <td class="text-vendas-600 px-3 py-4 text-right text-xl font-bold"
-                    >{formatCurrency(totalPagamentosValor)}</td
-                  >
-                </tr>
-              </tfoot>
-            </table>
-          </div>
-        {:else}
-          <div class="py-8 text-center text-slate-500">
-            <CreditCard size={48} class="mx-auto mb-3 opacity-30" />
-            <p>Nenhum pagamento cadastrado</p>
-          </div>
-        {/if}
-      </Card>
+      <CardPagamentos {venda} {totalPagamentosValor} />
 
       {#if venda.notas || venda.observacoes}
         <Card header="Observações" color="vendas">
@@ -1418,261 +1067,17 @@
     <div class="space-y-6">
       <!-- Cancelar/Excluir venda agora ficam no cabeçalho da página, ao lado
            de Editar/Mesclar/Voltar, em vez de num card isolado aqui embaixo. -->
-      <Card header="Resumo Financeiro" color="vendas">
-        <div class="space-y-4">
-          <div class="flex items-center justify-between border-b border-slate-100 py-2">
-            <span class="text-sm text-slate-500">Valor Total</span>
-            <span class="font-semibold text-slate-900">{formatCurrency(venda.valor_total)}</span>
-          </div>
-          <div class="flex items-center justify-between border-b border-slate-100 py-2">
-            <span class="text-sm text-slate-500">Valor Bruto</span>
-            <span class="font-semibold text-slate-900"
-              >{formatCurrency(venda.valor_total_bruto)}</span
-            >
-          </div>
-          <div class="flex items-center justify-between border-b border-slate-100 py-2">
-            <span class="text-sm text-slate-500">Taxas</span>
-            <span class="font-semibold text-slate-900">{formatCurrency(venda.valor_taxas)}</span>
-          </div>
-          <div class="flex items-center justify-between border-b border-slate-100 py-2">
-            <span class="text-sm text-slate-500">Total Pago</span>
-            <span class="font-semibold text-slate-900">{formatCurrency(totalPagamentosValor)}</span>
-          </div>
-          <div class="flex items-center justify-between border-b border-slate-100 py-2">
-            <span class="text-sm text-slate-500">Total Recibos</span>
-            <span class="font-semibold text-slate-900">{formatCurrency(totalRecibosValor)}</span>
-          </div>
-          <div class="flex items-center justify-between border-b border-slate-100 py-2">
-            <span class="text-sm text-slate-500">Diferença</span>
-            <span
-              class="font-semibold {fechamentoFinanceiroOk ? 'text-green-700' : 'text-amber-700'}"
-              >{formatCurrency(diferencaFinanceira)}</span
-            >
-          </div>
-          <div class="flex items-center justify-between border-b border-slate-100 py-2">
-            <span class="text-sm text-slate-500">Conciliação</span>
-            <span class="font-semibold {conciliacaoPendente ? 'text-red-700' : 'text-green-700'}"
-              >{conciliacaoPendente ? 'Pendente' : 'OK'}</span
-            >
-          </div>
-          <div class="flex items-center justify-between py-2">
-            <span class="text-sm text-slate-500">Não Comissionado</span>
-            <span class="font-semibold text-slate-900"
-              >{formatCurrency(venda.valor_nao_comissionado)}</span
-            >
-          </div>
-        </div>
-      </Card>
+      <CardResumoFinanceiro
+        {venda}
+        {totalRecibosValor}
+        {totalPagamentosValor}
+        {diferencaFinanceira}
+        {fechamentoFinanceiroOk}
+        {conciliacaoPendente}
+      />
 
       <!-- Card: Ranking e Conciliação por Recibo -->
-      <Card header="Ranking e Conciliação" color="vendas">
-        {#if rankingTotais?.algum_provisorio}
-          <div class="mb-3 flex items-center gap-1">
-            <span
-              class="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700"
-            >
-              <Clock size={11} /> Provisório — conciliação pendente
-            </span>
-          </div>
-        {/if}
-
-        {#if rankingLoading}
-          <LoadingState compact={true} />
-        {:else if rankingRecibos.length === 0}
-          <p class="py-4 text-center text-sm text-slate-400">Nenhum recibo encontrado.</p>
-        {:else}
-          <!-- Alerta de divergência geral -->
-          {#if rankingTotais?.algum_diverge}
-            <div
-              class="mb-3 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2"
-            >
-              <AlertTriangle size={15} class="mt-0.5 shrink-0 text-amber-600" />
-              <p class="text-xs text-amber-800">
-                Um ou mais recibos possuem divergência entre os valores da venda e os valores
-                conciliados. O ranking usa o valor conciliado apenas quando a conciliação está
-                confirmada.
-              </p>
-            </div>
-          {/if}
-
-          <!-- Lista de recibos -->
-          <div class="space-y-3">
-            {#each rankingRecibos as rec (rec.recibo_id)}
-              <div
-                class="rounded-lg border {rec.diverge
-                  ? 'border-amber-200 bg-amber-50/40'
-                  : rec.provisorio
-                    ? 'border-slate-200 bg-slate-50/40'
-                    : 'border-green-100 bg-green-50/20'} p-3"
-              >
-                <!-- Cabeçalho do recibo -->
-                <div class="mb-2 flex items-center justify-between">
-                  <div class="flex items-center gap-2">
-                    <Receipt size={13} class="shrink-0 text-slate-400" />
-                    <span class="text-sm font-semibold text-slate-800"
-                      >{rec.numero_recibo || '-'}</span
-                    >
-                    {#if rec.provisorio}
-                      <span
-                        class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-500"
-                      >
-                        <Clock size={10} /> Prov.
-                      </span>
-                    {:else if rec.conciliacao_status === 'confirmada'}
-                      <span
-                        class="inline-flex items-center gap-1 rounded-full bg-green-100 px-2 py-0.5 text-xs text-green-700"
-                      >
-                        <CheckCircle size={10} /> Conciliado
-                      </span>
-                    {:else if rec.tem_conciliacao}
-                      <span
-                        class="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-700"
-                      >
-                        <Clock size={10} />
-                        {rec.conciliacao_status || 'Pendente'}
-                      </span>
-                    {:else}
-                      <span
-                        class="inline-flex items-center gap-1 rounded-full bg-blue-100 px-2 py-0.5 text-xs text-blue-700"
-                      >
-                        <Info size={10} />
-                        {rec.conciliacao_status || 'Em aberto'}
-                      </span>
-                    {/if}
-                  </div>
-                  <span
-                    class="text-sm font-bold {rec.provisorio ? 'text-slate-600' : 'text-slate-900'}"
-                  >
-                    {formatCurrency(rec.valor_ranking_efetivo)}
-                  </span>
-                </div>
-
-                <!-- Linha: valor da venda vs conciliação -->
-                <div class="grid grid-cols-2 gap-2 text-xs text-slate-500">
-                  <div>
-                    <span class="mb-0.5 block text-slate-400">Venda (entrada)</span>
-                    <span class="font-medium text-slate-700"
-                      >{formatCurrency(rec.venda_valor_total)}</span
-                    >
-                  </div>
-                  {#if rec.tem_conciliacao}
-                    <div>
-                      <span class="mb-0.5 block text-slate-400">Conciliação</span>
-                      <span class="font-medium {rec.diverge ? 'text-amber-700' : 'text-green-700'}">
-                        {formatCurrency(rec.conc_valor_ranking ?? 0)}
-                      </span>
-                    </div>
-                  {/if}
-                </div>
-
-                {#if rec.is_seguro_viagem || rec.ranking_produto_nome}
-                  <div
-                    class="mt-2 inline-flex items-center gap-1 rounded-sm border border-cyan-100 bg-cyan-50 px-2 py-1 text-xs text-cyan-700"
-                  >
-                    <Package size={11} />
-                    Produto de ranking: {rec.ranking_produto_nome ||
-                      (rec.is_seguro_viagem ? 'Seguro viagem' : 'Diferenciado')}
-                  </div>
-                {/if}
-
-                <!-- Divergência -->
-                {#if rec.diverge && rec.divergencia_valor !== null}
-                  <div class="mt-2 flex items-center gap-1 text-xs text-amber-700">
-                    <AlertTriangle size={11} />
-                    Diferença: {formatCurrency(Math.abs(rec.divergencia_valor))}
-                    {rec.divergencia_valor > 0 ? '(conciliação maior)' : '(conciliação menor)'}
-                  </div>
-                {/if}
-                {#if rec.diverge_taxas && rec.divergencia_taxas !== null}
-                  <div class="mt-2 flex items-center gap-1 text-xs text-amber-700">
-                    <AlertTriangle size={11} />
-                    Diferença nas taxas: {formatCurrency(Math.abs(rec.divergencia_taxas))}
-                    {rec.divergencia_taxas > 0 ? '(conciliação maior)' : '(conciliação menor)'}
-                  </div>
-                {/if}
-
-                <!-- Rateio -->
-                {#if rec.rateio}
-                  <div
-                    class="mt-2 flex items-center gap-1 rounded-sm border border-indigo-100 bg-indigo-50 px-2 py-1 text-xs text-indigo-700"
-                  >
-                    <TrendingUp size={11} />
-                    Rateio: {rec.rateio.percentual_origem}% origem / {rec.rateio
-                      .percentual_destino}% para {rec.rateio.vendedor_destino?.nome_completo ||
-                      rec.rateio.vendedor_destino_id}
-                  </div>
-                {/if}
-
-                <!-- Detalhes conciliação (lançamentos, descontos, abatimentos) -->
-                {#if rec.conc_meta && (rec.conc_meta.valor_lancamentos > 0 || rec.conc_meta.valor_descontos > 0 || rec.conc_meta.valor_abatimentos > 0)}
-                  <div class="mt-2 grid grid-cols-3 gap-1 text-xs text-slate-400">
-                    <div>
-                      <span class="block">Lançamentos</span>
-                      <span class="font-medium text-slate-600"
-                        >{formatCurrency(rec.conc_meta.valor_lancamentos)}</span
-                      >
-                    </div>
-                    <div>
-                      <span class="block">Descontos</span>
-                      <span class="font-medium text-slate-600"
-                        >{formatCurrency(rec.conc_meta.valor_descontos)}</span
-                      >
-                    </div>
-                    <div>
-                      <span class="block">Abatimentos</span>
-                      <span class="font-medium text-slate-600"
-                        >{formatCurrency(rec.conc_meta.valor_abatimentos)}</span
-                      >
-                    </div>
-                  </div>
-                  {#if rec.conc_meta.valor_nao_comissionavel > 0}
-                    <div class="mt-1 flex items-center gap-1 text-xs text-slate-400">
-                      <span>Não comissionável:</span>
-                      <span class="font-medium text-slate-600"
-                        >{formatCurrency(rec.conc_meta.valor_nao_comissionavel)}</span
-                      >
-                      <span class="text-slate-300">— deduzido do valor de ranking</span>
-                    </div>
-                  {/if}
-                {/if}
-              </div>
-            {/each}
-          </div>
-
-          <!-- Total -->
-          {#if rankingTotais}
-            <div class="mt-4 border-t border-slate-200 pt-3">
-              <div class="flex items-center justify-between">
-                <span class="text-sm font-semibold text-slate-700">Total Ranking</span>
-                <span class="text-base font-bold text-slate-900"
-                  >{formatCurrency(rankingTotais.valor_ranking_efetivo)}</span
-                >
-              </div>
-              {#if Math.abs(rankingTotais.divergencia_total) > 0.5}
-                <div class="mt-1 flex items-center justify-between text-xs text-amber-600">
-                  <span>Divergência total venda vs conciliação</span>
-                  <span class="font-semibold"
-                    >{formatCurrency(Math.abs(rankingTotais.divergencia_total))}</span
-                  >
-                </div>
-              {/if}
-              {#if Math.abs(rankingTotais.divergencia_taxas_total || 0) > 0.5}
-                <div class="mt-1 flex items-center justify-between text-xs text-amber-600">
-                  <span>Divergência total de taxas</span>
-                  <span class="font-semibold"
-                    >{formatCurrency(Math.abs(rankingTotais.divergencia_taxas_total || 0))}</span
-                  >
-                </div>
-              {/if}
-              <p class="mt-2 text-xs text-slate-400">
-                {rankingTotais.algum_provisorio
-                  ? 'Valores provisórios até a conciliação ser concluída. O ranking efetivo permanece nos dados da venda enquanto não houver conciliação confirmada.'
-                  : 'Valores conciliados. O ranking usa os dados da conciliação.'}
-              </p>
-            </div>
-          {/if}
-        {/if}
-      </Card>
+      <CardRankingConciliacao {rankingRecibos} {rankingTotais} {rankingLoading} />
     </div>
   </div>
 {/if}
