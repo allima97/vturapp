@@ -39,6 +39,51 @@ function readAdminCrmPayload(value: unknown): Record<string, unknown> {
   return value as Record<string, unknown>;
 }
 
+function medidaValida(valor: unknown): number | null {
+  const n = Number(valor);
+  return Number.isInteger(n) && n > 0 && n <= 20000 ? n : null;
+}
+
+// Tema de arte: as colunas width_px/height_px são NOT NULL (default 0) e, num tema novo,
+// user_id, categoria e os estilos também são obrigatórios. O formulário do Admin não manda
+// esses campos (ou manda medidas nulas quando a arte vem por URL), então o servidor completa.
+export async function prepararTema(
+  client: ReturnType<typeof getAdminClient>,
+  dados: Record<string, unknown>,
+  modo: 'insert' | 'update',
+  userId: string
+): Promise<Record<string, unknown>> {
+  const out: Record<string, unknown> = { ...dados };
+  for (const campo of ['width_px', 'height_px'] as const) {
+    if (campo in out) {
+      const medida = medidaValida(out[campo]);
+      if (medida === null) delete out[campo];
+      else out[campo] = medida;
+    }
+  }
+  if (modo === 'update') return out;
+
+  if (!out.user_id) out.user_id = userId;
+  if (!String(out.categoria || '').trim()) {
+    let categoria = '';
+    const categoriaId = String(out.categoria_id || '').trim();
+    if (categoriaId) {
+      const { data } = await client
+        .from('crm_template_categories')
+        .select('nome')
+        .eq('id', categoriaId)
+        .maybeSingle();
+      categoria = String((data as { nome?: string } | null)?.nome || '').trim();
+    }
+    out.categoria = categoria || 'geral';
+  }
+  for (const estilo of ['title_style', 'body_style', 'signature_style'] as const) {
+    if (!out[estilo] || typeof out[estilo] !== 'object') out[estilo] = {};
+  }
+  if (!String(out.scope || '').trim()) out.scope = 'system';
+  return out;
+}
+
 export async function handleAdminCrmGet(event: RequestEvent) {
   try {
     const client = getAdminClient();
@@ -139,11 +184,16 @@ export async function handleAdminCrmPost(event: RequestEvent) {
     }
 
     if (action === 'upsert') {
-      if (id && isUuid(id)) {
-        const { error: updateError } = await client.from(table).update(payloadObject).eq('id', id);
+      const atualizar = Boolean(id && isUuid(id));
+      const dados =
+        entity === 'tema'
+          ? await prepararTema(client, payloadObject, atualizar ? 'update' : 'insert', user.id)
+          : payloadObject;
+      if (atualizar) {
+        const { error: updateError } = await client.from(table).update(dados).eq('id', id);
         if (updateError) throw updateError;
       } else {
-        const { error: insertError } = await client.from(table).insert(payloadObject);
+        const { error: insertError } = await client.from(table).insert(dados);
         if (insertError) throw insertError;
       }
       return json({ ok: true }, { headers: NO_STORE_HEADERS });

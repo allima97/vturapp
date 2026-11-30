@@ -836,7 +836,7 @@
         "$lib/server/v1"
       ],
       "mutates": false,
-      "lines": 163
+      "lines": 213
     },
     {
       "route": "/api/v1/admin/email",
