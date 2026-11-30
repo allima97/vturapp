@@ -15,7 +15,7 @@ import {
 } from '$lib/cards/officialLibrary';
 import { resolveThemeAssetMeta } from '$lib/cards/themeAssetMeta';
 import { DYNAMIC_READ_HEADERS, NO_STORE_HEADERS } from '$lib/server/httpCache';
-import { toUserMessage } from '$lib/utils/errors';
+
 
 type ScopeValue = 'system' | 'master' | 'gestor' | 'user';
 const THEME_SELECT =

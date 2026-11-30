@@ -4,8 +4,7 @@ import { json } from '@sveltejs/kit';
 import type { RequestEvent } from '@sveltejs/kit';
 import {
   ensureCanManageCompanies,
-  getAccessibleCompanyIds,
-  loadManagedCompanies
+  getAccessibleCompanyIds
 } from '$lib/server/admin';
 import {
   getAdminClient,

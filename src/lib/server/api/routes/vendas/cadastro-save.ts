@@ -16,8 +16,7 @@ import {
   syncVendaChildren,
   ensureAssignableActiveSeller,
   ensureReciboReservaUnicos,
-  closeQuoteIfNeeded,
-  toNullableString
+  closeQuoteIfNeeded
 } from '$lib/server/vendasSave';
 import { NO_STORE_HEADERS } from '$lib/server/httpCache';
 import { registrarLog } from '$lib/server/auditLog';

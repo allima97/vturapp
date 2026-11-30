@@ -18,7 +18,7 @@ import { and, desc, eq, lt, like, or } from 'drizzle-orm';
 import type { DrizzleDb } from '$lib/server/db/client';
 import { clientes, clienteAnexos, type Cliente, type ClienteAnexo } from '$lib/server/db/schema';
 import { injectTenantId } from '$lib/server/tenant/guard';
-import { r2Upload, r2Delete, r2Key } from '$lib/server/r2/client';
+import { r2Upload, r2Delete } from '$lib/server/r2/client';
 import { validateUploadedFile } from '$lib/server/uploadValidation';
 import { validarCliente, type ClienteInput } from './validation';
 

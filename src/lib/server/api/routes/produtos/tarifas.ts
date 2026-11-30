@@ -12,7 +12,6 @@ import {
 import { fetchProdutoTarifas, sanitizeTarifasPayload } from '$lib/server/cadastros-base';
 import {
   CATALOG_READ_HEADERS,
-  DYNAMIC_READ_HEADERS,
   NO_STORE_HEADERS
 } from '$lib/server/httpCache';
 import { invalidateCatalogReadModels } from '$lib/server/readModelCache';

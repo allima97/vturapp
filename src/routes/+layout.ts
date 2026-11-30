@@ -1,5 +1,5 @@
 import { browser, dev } from '$app/environment';
-import { auth, type Session } from '$lib/stores/auth';
+import { auth } from '$lib/stores/auth';
 import { permissoes } from '$lib/stores/permissoes';
 import { createBrowserDataClient } from '$lib/db/browserData';
 import { toUserMessage } from '$lib/utils/errors';

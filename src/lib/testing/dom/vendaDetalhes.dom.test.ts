@@ -1,5 +1,5 @@
-import { afterEach, expect, it, vi } from 'vitest';
-import { flushSync, mount, unmount } from 'svelte';
+import { expect, it, vi } from 'vitest';
+import { mount, unmount } from 'svelte';
 
 const mocks = vi.hoisted(() => ({
   get: vi.fn(),

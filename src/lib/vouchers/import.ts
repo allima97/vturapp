@@ -11,8 +11,7 @@ import type {
   VoucherHotel,
   VoucherImportResult,
   VoucherPassengerDetail,
-  VoucherProvider,
-  VoucherTransferInfo
+  VoucherProvider
 } from './types';
 
 const MONTH_INDEX: Record<string, number> = {

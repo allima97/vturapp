@@ -1,7 +1,7 @@
 /** Fase 5.3: Placar de vendas — mesmos números da API do ranking, sem cálculo próprio. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushSync, mount, tick, unmount } from 'svelte';
-import { writable } from 'svelte/store';
+
 
 const st = vi.hoisted(() => ({
   perms: null as any,

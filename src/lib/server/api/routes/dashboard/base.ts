@@ -12,7 +12,7 @@ import {
   resolveUserScope,
   toErrorResponse
 } from '$lib/server/v1';
-import { CONFIG_READ_HEADERS, DYNAMIC_READ_HEADERS, NO_STORE_HEADERS } from '$lib/server/httpCache';
+import { CONFIG_READ_HEADERS, NO_STORE_HEADERS } from '$lib/server/httpCache';
 import {
   buildReadModelCacheKey,
   getCachedReadModel,

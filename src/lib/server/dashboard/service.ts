@@ -10,11 +10,8 @@ import { eq, sql, and, desc, asc, gte, lte } from 'drizzle-orm';
 import {
   vendas,
   vendaItens,
-  vendaPagamentos,
   clientes,
-  produtos,
-  user,
-  membrosEmpresa
+  user
 } from '$lib/server/db/schema';
 import type { DrizzleDb } from '$lib/server/db/client';
 

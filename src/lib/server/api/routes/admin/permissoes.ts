@@ -4,7 +4,6 @@ import { registrarLog } from '$lib/server/auditLog';
 import { json } from '@sveltejs/kit';
 import type { RequestEvent } from '@sveltejs/kit';
 import {
-  buildPermissionMatrix,
   ensureAssignablePermissionSet,
   ensureCanManagePermissions,
   listManagedUsers,

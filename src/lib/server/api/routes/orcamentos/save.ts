@@ -1,12 +1,11 @@
 // Migrado para Hono de src/routes/api/v1/orcamentos/save/+server.ts — corpo IDÊNTICO ao original
 // (só nome/assinatura do handler e caminhos de import mudaram). Ver src/lib/server/api/app.ts.
 import type { RequestEvent } from '@sveltejs/kit';
-import { error } from '@sveltejs/kit';
+
 import {
   requireAuthenticatedUser,
   resolveUserScope,
   ensureModuloAccess,
-  normalizeText,
   isUuid,
   logServerError
 } from '$lib/server/v1';

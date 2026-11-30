@@ -3,9 +3,7 @@
 import type { RequestEvent } from '@sveltejs/kit';
 import { json } from '@sveltejs/kit';
 import {
-  ensureModuloAccess,
   getAdminClient,
-  logServerError,
   requireAuthenticatedUser,
   resolveUserScope,
   toErrorResponse

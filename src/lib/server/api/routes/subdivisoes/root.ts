@@ -21,7 +21,6 @@ import {
 } from '$lib/server/readModelCache';
 import {
   CATALOG_READ_HEADERS,
-  DYNAMIC_READ_HEADERS,
   NO_STORE_HEADERS
 } from '$lib/server/httpCache';
 

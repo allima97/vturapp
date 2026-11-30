@@ -5,7 +5,6 @@ import { json } from '@sveltejs/kit';
 import {
   ensureModuloAccess,
   getAdminClient,
-  isUuid,
   requireAuthenticatedUser,
   resolveScopedCompanyIds,
   resolveUserScope,

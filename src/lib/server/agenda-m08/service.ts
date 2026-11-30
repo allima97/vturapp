@@ -4,7 +4,7 @@
  * Isolamento de tenant: todas as operações filtram por empresaId.
  * Operador vê apenas seus próprios itens; gerente vê todos da empresa.
  */
-import { and, eq, gte, lte, ne, sql } from 'drizzle-orm';
+import { and, eq, ne, sql } from 'drizzle-orm';
 import type { DrizzleDb } from '$lib/server/db/client';
 import { agendaItens } from '$lib/server/db/schema';
 import type { AgendaItem } from '$lib/server/db/schema';

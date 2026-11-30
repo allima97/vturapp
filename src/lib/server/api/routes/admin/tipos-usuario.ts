@@ -2,11 +2,9 @@
 // (só nome/assinatura do handler e caminhos de import mudaram). Ver src/lib/server/api/app.ts.
 import { json, type RequestEvent } from '@sveltejs/kit';
 import {
-  buildPermissionMatrix,
   ensureCanManagePermissions,
   isRestrictedUserTypeName,
-  loadManagedUserTypes,
-  loadUserTypeDefaultPermissions
+  loadManagedUserTypes
 } from '$lib/server/admin';
 import {
   getAdminClient,

@@ -9,7 +9,7 @@
  */
 
 import { describe, it, expect, beforeAll, vi } from 'vitest';
-import { SELF } from 'cloudflare:test';
+
 import { env } from 'cloudflare:test';
 import { applyD1Migrations } from 'cloudflare:test';
 

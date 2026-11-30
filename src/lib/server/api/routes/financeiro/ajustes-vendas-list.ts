@@ -10,8 +10,7 @@ import {
   requireAuthenticatedUser,
   resolveScopedCompanyIds,
   resolveUserScope,
-  sanitizePostgrestSearchTerm,
-  toErrorResponse
+  sanitizePostgrestSearchTerm
 } from '$lib/server/v1';
 import { NO_STORE_HEADERS, SHORT_DYNAMIC_READ_HEADERS } from '$lib/server/httpCache';
 import {

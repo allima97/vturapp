@@ -9,7 +9,7 @@
  */
 
 import { describe, it, expect, beforeAll, vi } from 'vitest';
-import { env, applyD1Migrations, SELF } from 'cloudflare:test';
+import { env, applyD1Migrations } from 'cloudflare:test';
 
 vi.mock('$lib/brand', () => ({ VTUR_LOGO_URL: 'https://example.com/logo.png' }));
 

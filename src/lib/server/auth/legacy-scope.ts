@@ -11,7 +11,6 @@ import { and, eq, like } from 'drizzle-orm';
 import { getDb } from '$lib/server/db/client';
 import {
   financeiroEmpresas,
-  gestorEquipeCompartilhada,
   gestorVendedor,
   masterEmpresas,
   moduloAcesso,

@@ -11,7 +11,7 @@ import {
   resolveUserScope
 } from '$lib/server/v1';
 import { renderEmailHtml, renderEmailText } from '$lib/server/emailMarkdown';
-import { buildFromEmails, resolveFromEmails, resolveResendApiKey } from '$lib/server/emailSettings';
+import { resolveFromEmails, resolveResendApiKey } from '$lib/server/emailSettings';
 import { fetchWithTimeout } from '$lib/server/fetchWithTimeout';
 import { NO_STORE_HEADERS } from '$lib/server/httpCache';
 import { checkPersistentRateLimit } from '$lib/server/persistentRateLimit';

@@ -5,7 +5,6 @@ import { json } from '@sveltejs/kit';
 import {
   getAdminClient,
   requireAuthenticatedUser,
-  resolveScopedCompanyIds,
   resolveUserScope,
   toErrorResponse
 } from '$lib/server/v1';

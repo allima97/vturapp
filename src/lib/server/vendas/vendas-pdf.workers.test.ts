@@ -30,7 +30,7 @@ import { env } from 'cloudflare:test';
 import { applyD1Migrations } from 'cloudflare:test';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { getDb } from '$lib/server/db/client';
-import { criarVenda, cancelarVenda, obterVenda } from './service';
+import { criarVenda, cancelarVenda } from './service';
 import type { VendaNormalizada } from './validation';
 
 // ─────────────────────────────────────────────────────────────────────────────

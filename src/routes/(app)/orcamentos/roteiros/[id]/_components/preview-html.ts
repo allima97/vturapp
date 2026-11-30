@@ -539,7 +539,7 @@ export function buildRoteiroPreviewHtml(
   // "Cidades Visitadas" (mesma informação que o modelo completo exibe em "Cidades:").
   const rot3SplitCidades = (valor: string | null | undefined) =>
     String(valor || '')
-      .split(/\s*[•|\/]\s*/)
+      .split(/\s*[•|/]\s*/)
       .map((parte) => nomeCidadeNoPdf(parte.trim()))
       .filter(Boolean);
   const rot3Visitadas = rot3SplitCidades([inicioCidade, fimCidade].filter(Boolean).join(' • '));

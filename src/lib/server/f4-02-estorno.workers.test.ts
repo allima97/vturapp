@@ -27,7 +27,7 @@ import { env } from 'cloudflare:test';
 import { applyD1Migrations } from 'cloudflare:test';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { getDb } from '$lib/server/db/client';
-import { criarVenda, estornarPagamento, obterVenda, VendaError } from '$lib/server/vendas/service';
+import { criarVenda, estornarPagamento, VendaError } from '$lib/server/vendas/service';
 import type { VendaNormalizada } from '$lib/server/vendas/validation';
 
 const MIGRATIONS = (env as unknown as Record<string, unknown>).TEST_MIGRATIONS as Parameters<

@@ -22,7 +22,7 @@ declare module 'cloudflare:test' {
 }
 
 import { env, applyD1Migrations } from 'cloudflare:test';
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { limparD1 } from '$lib/testing/limparD1';
 import { getDb } from '$lib/server/db/client';
 import { empresas, membrosEmpresa, user, auditLogs } from '$lib/server/db/schema';
