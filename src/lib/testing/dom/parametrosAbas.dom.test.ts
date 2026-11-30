@@ -183,3 +183,62 @@ it('mostra os valores das faixas e só libera edição após selecionar o cartã
     await unmount(app);
   }
 });
+
+it('Parâmetros do sistema: campos editados vão no salvar', async () => {
+  vi.stubGlobal('innerWidth', 1280);
+  api.get.mockResolvedValue({});
+  api.fetch.mockImplementation(async (path: string, init?: { method?: string }) => {
+    if (path === '/api/v1/parametros/sistema' && init?.method === 'POST') return { id: 'p1' };
+    if (path === '/api/v1/parametros/sistema')
+      return {
+        params: {
+          company_id: 'e1',
+          usar_taxas_na_meta: false,
+          foco_valor: 'bruto',
+          conciliacao_regra_ativa: true,
+          conciliacao_meta_atingida: 10
+        },
+        origem: 'banco'
+      };
+    return {};
+  });
+  const target = document.createElement('div');
+  document.body.appendChild(target);
+  const app = mount(Page, { target });
+  try {
+    await vi.waitFor(() =>
+      expect(target.querySelector<HTMLInputElement>('#conciliacao-batida')?.value).toBe('10')
+    );
+    const rotulo = [...target.querySelectorAll('label')].find((l) =>
+      l.textContent?.includes('Meta considera taxas')
+    )!;
+    const checkbox = document.getElementById(rotulo.htmlFor) as HTMLInputElement;
+    expect(checkbox.checked).toBe(false);
+    checkbox.click();
+    const select = document.getElementById('foco-valores') as unknown as HTMLSelectElement;
+    select.value = 'liquido';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    const meta = target.querySelector<HTMLInputElement>('#conciliacao-batida')!;
+    meta.value = '12.5';
+    meta.dispatchEvent(new Event('input', { bubbles: true }));
+    flushSync();
+    [...target.querySelectorAll('button')]
+      .find((b) => b.textContent?.includes('Salvar parâmetros'))!
+      .click();
+    await vi.waitFor(() =>
+      expect(api.fetch).toHaveBeenCalledWith(
+        '/api/v1/parametros/sistema',
+        expect.objectContaining({
+          method: 'POST',
+          body: expect.objectContaining({
+            usar_taxas_na_meta: true,
+            foco_valor: 'liquido',
+            conciliacao_meta_atingida: 12.5
+          })
+        })
+      )
+    );
+  } finally {
+    await unmount(app);
+  }
+});
