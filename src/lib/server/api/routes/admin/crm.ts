@@ -39,6 +39,45 @@ function readAdminCrmPayload(value: unknown): Record<string, unknown> {
   return value as Record<string, unknown>;
 }
 
+const ROTULO_COLUNA: Record<string, string> = {
+  nome: 'nome',
+  asset_url: 'URL da arte',
+  categoria: 'categoria',
+  categoria_id: 'categoria',
+  scope: 'escopo',
+  user_id: 'usuário',
+  titulo: 'título',
+  corpo: 'mensagem',
+  icone: 'ícone'
+};
+
+// Traduz recusas do banco (D1/SQLite) em mensagens que o admin entende, sem expor SQL.
+// Sem isso tudo vira 500 "Erro ao salvar CRM Admin." e a causa só aparece no log.
+export function respostaRecusaBanco(error: unknown, acao: 'salvar' | 'excluir'): Response | null {
+  const mensagem = String((error as { message?: unknown } | null)?.message || '');
+  const coluna = /constraint failed: \w+\.(\w+)/i.exec(mensagem)?.[1] || '';
+  const rotulo = ROTULO_COLUNA[coluna] || coluna;
+  let texto = '';
+  let status = 400;
+  if (/NOT NULL constraint failed/i.test(mensagem)) {
+    texto = `Preencha o campo obrigatório: ${rotulo}.`;
+  } else if (/FOREIGN KEY constraint failed/i.test(mensagem)) {
+    status = 409;
+    texto =
+      acao === 'excluir'
+        ? 'Não é possível excluir: o item está em uso (por exemplo, um template usa este tema ou categoria).'
+        : 'Não foi possível salvar: a categoria, a empresa ou o usuário informado não existe mais. Recarregue a página e tente de novo.';
+  } else if (/UNIQUE constraint failed/i.test(mensagem)) {
+    status = 409;
+    texto = `Já existe um item com esse ${rotulo || 'valor'}.`;
+  } else if (/CHECK constraint failed/i.test(mensagem)) {
+    texto = 'Algum valor informado não é aceito. Revise os campos e tente de novo.';
+  } else {
+    return null;
+  }
+  return json({ error: texto }, { status, headers: NO_STORE_HEADERS });
+}
+
 function medidaValida(valor: unknown): number | null {
   const n = Number(valor);
   return Number.isInteger(n) && n > 0 && n <= 20000 ? n : null;
@@ -179,7 +218,12 @@ export async function handleAdminCrmPost(event: RequestEvent) {
       if (!isUuid(id))
         return json({ error: 'ID inválido.' }, { status: 400, headers: NO_STORE_HEADERS });
       const { error: deleteError } = await client.from(table).delete().eq('id', id);
-      if (deleteError) throw deleteError;
+      if (deleteError) {
+        console.error('[admin/crm] exclusão recusada', { entity, message: deleteError.message });
+        const recusa = respostaRecusaBanco(deleteError, 'excluir');
+        if (recusa) return recusa;
+        throw deleteError;
+      }
       return json({ ok: true }, { headers: NO_STORE_HEADERS });
     }
 
@@ -191,10 +235,23 @@ export async function handleAdminCrmPost(event: RequestEvent) {
           : payloadObject;
       if (atualizar) {
         const { error: updateError } = await client.from(table).update(dados).eq('id', id);
-        if (updateError) throw updateError;
+        if (updateError) {
+          console.error('[admin/crm] atualização recusada', {
+            entity,
+            message: updateError.message
+          });
+          const recusa = respostaRecusaBanco(updateError, 'salvar');
+          if (recusa) return recusa;
+          throw updateError;
+        }
       } else {
         const { error: insertError } = await client.from(table).insert(dados);
-        if (insertError) throw insertError;
+        if (insertError) {
+          console.error('[admin/crm] inclusão recusada', { entity, message: insertError.message });
+          const recusa = respostaRecusaBanco(insertError, 'salvar');
+          if (recusa) return recusa;
+          throw insertError;
+        }
       }
       return json({ ok: true }, { headers: NO_STORE_HEADERS });
     }

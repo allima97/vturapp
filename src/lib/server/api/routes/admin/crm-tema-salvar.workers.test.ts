@@ -3,7 +3,7 @@ import { applyD1Migrations, env } from 'cloudflare:test';
 import { expect, it } from 'vitest';
 import { createDataClient } from '$lib/server/data/query';
 
-import { prepararTema } from './crm';
+import { prepararTema, respostaRecusaBanco } from './crm';
 
 async function preparar() {
   await applyD1Migrations(env.DB, env.TEST_MIGRATIONS);
@@ -107,4 +107,27 @@ it('tema novo com imagem enviada guarda medidas; edição sem medidas não as ap
     height_px: 1080,
     storage_path: 'sistema/a.png'
   });
+});
+
+it('recusas reais do banco viram mensagens claras (400/409) em vez de 500', async () => {
+  const { client, userId, categoriaId } = await preparar();
+  const { error: semCampo } = await client
+    .from('user_message_template_themes')
+    .insert(formulario(categoriaId));
+  const r1 = respostaRecusaBanco(semCampo, 'salvar')!;
+  expect(r1.status).toBe(400);
+  expect(((await r1.json()) as { error: string }).error).toMatch(/^Preencha o campo obrigatório/);
+
+  const dados = await prepararTema(
+    client as unknown as Parameters<typeof prepararTema>[0],
+    { ...formulario(crypto.randomUUID()), categoria: 'Natal' },
+    'insert',
+    userId
+  );
+  const { error: semCategoria } = await client.from('user_message_template_themes').insert(dados);
+  expect(semCategoria).not.toBeNull();
+  const r2 = respostaRecusaBanco(semCategoria, 'salvar')!;
+  expect(r2.status).toBe(409);
+
+  expect(respostaRecusaBanco({ message: 'network down' }, 'salvar')).toBeNull();
 });
