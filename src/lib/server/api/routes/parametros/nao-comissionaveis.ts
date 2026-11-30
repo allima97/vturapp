@@ -46,7 +46,7 @@ export async function handleParametrosNaoComissionaveisGet(event: RequestEvent) 
 
     const query = client
       .from('parametros_pagamentos_nao_comissionaveis')
-      .select('id, termo, termo_normalizado, ativo, created_at')
+      .select('id, termo, termo_normalizado, descricao, ativo, created_at')
       .order('termo');
 
     const { data, error: queryError } = await query.limit(200);
@@ -89,6 +89,7 @@ export async function handleParametrosNaoComissionaveisPost(event: RequestEvent)
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '')
         .replace(/\s+/g, ' '),
+      descricao: String(descricao ?? '').trim() || null,
       ativo: ativo !== false,
       created_by: scope.userId
     };

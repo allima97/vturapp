@@ -48,13 +48,6 @@ function formatDateBR(value?: string | null) {
   return raw;
 }
 
-function providerLabel(provider?: string | null) {
-  if (provider === 'special_tours') return 'Special Tours';
-  if (provider === 'europamundo') return 'Europamundo';
-  if (provider === 'sato_tours') return 'Sato Tours';
-  return 'Voucher';
-}
-
 const EUROPAMUNDO_APP_ICON_RULES: Array<{
   match: (value: string) => boolean;
   iconUrl: string;
@@ -234,18 +227,6 @@ function splitPassengerLines(value?: string | null) {
     if (normalized) lines.push(normalized);
   }
   return lines;
-}
-
-function renderMultilineDivs(value?: string | null, emptyLabel = '-') {
-  const lines = splitLinesFromMultilineText(value);
-  if (!lines.length) return `<div>${escapeHtml(emptyLabel)}</div>`;
-  return lines.map((line) => `<div>${escapeHtml(line)}</div>`).join('');
-}
-
-function renderMultilineList(value?: string | null) {
-  const lines = splitLinesFromMultilineText(value);
-  if (!lines.length) return '';
-  return `<ul class="voucher-bullet-list">${lines.map((line) => `<li>${escapeHtml(line)}</li>`).join('')}</ul>`;
 }
 
 function renderBulletListFromLines(lines: string[]) {

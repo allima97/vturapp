@@ -334,16 +334,6 @@ export function buildRoteiroPreviewHtml(
     rot3PagamentosHtmlShared = `<div class="rot3-pag-tabela">${colHdrPag}${rowsPag}${obsGerais}</div>`;
   }
 
-  const includesSection = buildPreviewListSection('O roteiro inclui', incluiTexto.split('\n'));
-  const excludesSection = buildPreviewListSection(
-    'O roteiro não inclui',
-    naoIncluiTexto.split('\n')
-  );
-  const infoSection = buildPreviewListSection(
-    'Informações importantes',
-    informacoesImportantes.split('\n')
-  );
-
   const footerLines = String(pdfSettings.rodape_texto || '')
     .split(/\r?\n/)
     .map((line) => line.trim())

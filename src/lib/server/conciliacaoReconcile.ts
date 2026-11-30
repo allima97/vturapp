@@ -1120,7 +1120,6 @@ async function reconcilePendentesCompany(params: {
     const documento = String(row.documento || '').trim();
     const numeroReserva = normalizeRexturLocalizador(row.numero_reserva) || null;
     const documentoIsRextur = isRexturDocumento(documento);
-    const movimentoData = String(row.movimento_data || '').trim() || null;
     const valorTaxas = Number(row.valor_taxas || 0);
     const metrics = buildConciliacaoMetrics({
       descricao: row.descricao,

@@ -25,27 +25,6 @@ function readSrc(rel: string): string {
 
 // ── Helpers de integração ─────────────────────────────────────────────────────
 
-/**
- * Cria um app v2 isolado em memória sem binding real do Workers runtime.
- * Importa createApiAppV2 e retorna um fetch handler simples.
- */
-async function buildApp() {
-  const { createApiAppV2 } = await import('$lib/server/api/app-v2');
-  // Bindings mínimos para o app funcionar no vitest regular
-  const fakeEnv = {
-    DB: null,
-    R2: null,
-    KV: null,
-    PUBLIC_ENVIRONMENT: 'development',
-    RESEND_API_KEY: 'test',
-    TURNSTILE_SECRET_KEY: 'test',
-    VITE_PUBLIC_TURNSTILE_SITE_KEY: 'test',
-    CF_PAGES_URL: 'http://localhost:5173'
-  } as unknown as Record<string, unknown>;
-  void fakeEnv;
-  return createApiAppV2();
-}
-
 // ── Suíte Q: Análise estática ─────────────────────────────────────────────────
 
 describe('Suíte Q — F6-02: auditoria de segurança', () => {

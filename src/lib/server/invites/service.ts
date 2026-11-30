@@ -155,7 +155,6 @@ export async function criarConvite(
 
   // Enviar e-mail de convite
   const linkConvite = `${baseUrl}/auth/convite?token=${token}`;
-  const nomeConvidante = convidadoPorId;
 
   await sendEmailWithRetry(resendApiKey, {
     from: 'convites@vturapp.com.br',
@@ -315,7 +314,7 @@ function templateConvite(params: {
   linkConvite: string;
   expiresAt: string;
 }): string {
-  const { email, empresaNome, papel, linkConvite, expiresAt } = params;
+  const { empresaNome, papel, linkConvite, expiresAt } = params;
   const expDate = new Date(expiresAt).toLocaleDateString('pt-BR', {
     day: '2-digit',
     month: 'long',

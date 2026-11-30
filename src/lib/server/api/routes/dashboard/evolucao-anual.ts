@@ -117,7 +117,6 @@ export async function handleDashboardEvolucaoAnualGet(event: RequestEvent) {
     const tipoNome = String(scope.tipoNome || '').toUpperCase();
     const isMaster = tipoNome.includes('MASTER');
     const isGestor = tipoNome.includes('GESTOR');
-    const isVendedor = !isMaster && !isGestor && !scope.isAdmin;
     const hasConfiguredCompanyScope = (scope.companyIds || []).some(isUuid);
 
     const { searchParams } = event.url;

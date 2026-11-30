@@ -6,8 +6,16 @@ import { cloudflareTest, readD1Migrations } from '@cloudflare/vitest-pool-worker
 // projeto workers usa o plugin cloudflareTest() no lugar de defineWorkersProject().
 // O armazenamento agora é isolado por arquivo de teste (isolatedStorage saiu), o que
 // também elimina o erro "Expected .sqlite, got ...sqlite-shm" do pool antigo.
+// Pula só migrations sem nenhum comando (arquivos só de comentários). Antes o filtro
+// descartava também migrations reais que começavam com um comentário explicativo.
+const semComentarios = (query: string) =>
+  query
+    .split('\n')
+    .filter((linha) => !linha.trim().startsWith('--'))
+    .join('\n')
+    .trim();
 const d1Migrations = (await readD1Migrations('./drizzle')).filter((migration) =>
-  migration.queries.some((query) => query.trim() && !query.trim().startsWith('--'))
+  migration.queries.some((query) => semComentarios(query) !== '')
 );
 
 /**

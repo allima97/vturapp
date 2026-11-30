@@ -169,7 +169,7 @@ describe('Suíte P — F6-01: carga com volume representativo', () => {
   it('P2. listarVendas: p95 < 150 ms com 100 registros por empresa (dados frios)', async () => {
     const tempos: number[] = [];
 
-    for (const [i, empresaId] of EMPRESA_IDS.entries()) {
+    for (const empresaId of EMPRESA_IDS) {
       const drizzleDb = getDb(env.DB);
       // 10 chamadas por empresa com cursores diferentes (simula navegação)
       for (let page = 0; page < 10; page++) {
@@ -224,7 +224,7 @@ describe('Suíte P — F6-01: carga com volume representativo', () => {
 
   // P4 ──────────────────────────────────────────────────────────────────────
   it('P4. isolamento de tenant: nenhuma empresa vê vendas de outra após carga', async () => {
-    for (const [i, empresaId] of EMPRESA_IDS.entries()) {
+    for (const empresaId of EMPRESA_IDS) {
       // listarVendas filtra por empresaId internamente — verificamos pelo count por empresa
       const resultado = await listarVendas(getDb(env.DB), empresaId, { limite: 200 });
       expect(

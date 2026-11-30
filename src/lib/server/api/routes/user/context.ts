@@ -19,12 +19,6 @@ import { chunkArray, dedupeById, QUERY_IN_BATCH_SIZE } from '$lib/utils/array';
 
 const PT_BR_COLLATOR = new Intl.Collator('pt-BR');
 
-type CompanyContextRow = {
-  id: string | null;
-  nome_fantasia: string | null;
-  nome_empresa: string | null;
-};
-
 export async function handleUserContextGet(event: RequestEvent) {
   try {
     const client = getAdminClient();

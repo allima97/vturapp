@@ -529,14 +529,6 @@ function toBase64(buffer: ArrayBuffer) {
   return btoa(binary);
 }
 
-async function blobToImageDataUrl(blob: Blob, fallbackMime: string) {
-  if (!blob || typeof blob.arrayBuffer !== 'function') return '';
-  const payload = await blob.arrayBuffer();
-  if (!payload.byteLength || payload.byteLength > MAX_INLINE_IMAGE_BYTES) return '';
-  const mime = normalizeImageMime(blob.type, fallbackMime || 'image/png');
-  return `data:${mime};base64,${toBase64(payload)}`;
-}
-
 async function resolveInlineImageHref(sourceUrl: string, appOrigin: string) {
   const raw = sanitizeImageUrl(sourceUrl, appOrigin);
   if (!raw) return '';

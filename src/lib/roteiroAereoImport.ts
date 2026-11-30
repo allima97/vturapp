@@ -1838,8 +1838,6 @@ function parseConsolidadoraFormat(
     const origin = origins.values[i] || '';
     const dest = destinations.values[i] || '';
 
-    const cityOut = resolveCityFromAirportLabel(origin, runtimeAliases, airportCodeCityLookup);
-    const cityIn = resolveCityFromAirportLabel(dest, runtimeAliases, airportCodeCityLookup);
     const airportOut = normalizeAirportField(origin, runtimeAliases, airportCodeCityLookup);
     const airportIn = normalizeAirportField(dest, runtimeAliases, airportCodeCityLookup);
 

@@ -778,8 +778,6 @@ export async function handleConciliacaoImportPost(event: RequestEvent) {
       // Detecta diferenças entre importação e venda existente
       const vendaReciboIdLinked = String(row.venda_recibo_id || '').trim();
       if (vendaReciboIdLinked) {
-        const importTotal = Number(l.valor_lancamentos || 0);
-        const importTaxas = Number(l.valor_taxas || 0);
         // Tenta obter valores do recibo encontrado em buildRow (via findReciboByNumero)
         // Como não temos acesso direto, buscamos do cache ou fazemos uma busca em batch depois
       }

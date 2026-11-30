@@ -100,21 +100,6 @@ function isPlainObject(value: unknown): value is PlainObject {
   return !!value && typeof value === 'object' && !Array.isArray(value);
 }
 
-function isEmailLike(value?: string | null) {
-  const raw = String(value || '').trim();
-  return raw.includes('@') ? raw : '';
-}
-
-function looksLikeResendSmtpCompat(settings?: PlainObject | null) {
-  const host = String(settings?.smtp_host || '')
-    .trim()
-    .toLowerCase();
-  const user = String(settings?.smtp_user || '')
-    .trim()
-    .toLowerCase();
-  return host === 'smtp.resend.com' && user === 'resend';
-}
-
 function parseBodyOffset(value: unknown) {
   const raw = String(value ?? '').trim();
   if (!raw) return 0;

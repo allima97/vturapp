@@ -8,7 +8,6 @@ import {
   logServerError,
   NO_MATCH_COMPANY_ID,
   requireAuthenticatedUser,
-  resolveAccessibleClientIds,
   resolveScopedCompanyIds,
   resolveScopedVendedorIds,
   resolveUserScope,
@@ -57,13 +56,7 @@ import {
   READ_MODEL_TAGS,
   scopeCacheTags
 } from '$lib/server/readModelCache';
-import {
-  cleanStringSet,
-  chunkArray,
-  dedupeById as dedupeRowsById,
-  QUERY_IN_BATCH_SIZE,
-  uniqueCleanStrings
-} from '$lib/utils/array';
+import { cleanStringSet, chunkArray, uniqueCleanStrings } from '$lib/utils/array';
 import { toCleanString as toStr, toFiniteNumber as toNum } from '$lib/utils/values';
 import { isFormaNaoComissionavel } from '$lib/naoComissionavel';
 import { carregarTermosNaoComissionaveis as carregarTermosNaoComissionaveisBase } from '$lib/server/naoComissionavelTermos';
@@ -93,12 +86,6 @@ type PagamentosNaoComissionaveisResumo = {
   porRecibo: Map<string, number>;
 };
 
-type VendedorLookupRow = {
-  id?: string | null;
-  nome_completo?: string | null;
-  email?: string | null;
-};
-
 type ReportSalesRowLike = {
   id?: string | null;
   vendedor_id?: string | null;
@@ -124,8 +111,6 @@ type ReportSalesViewRow = ReportVendaRow & {
   linked_venda_id?: string | null;
   linked_recibo_id?: string | null;
 };
-
-type SyntheticConciliacaoVendaRow = ReturnType<typeof buildConciliacaoSyntheticVendas>[number];
 
 type ConsultaReceiptRow = {
   id?: string | null;
@@ -557,26 +542,6 @@ function getRecibosAtivos(row: ReportSalesRowLike) {
   );
 }
 
-function getVendaValorExibicao(row: ReportSalesRowLike) {
-  const recibos = getRecibosAtivos(row);
-  if (recibos.length === 0) return 0;
-  return Number(
-    recibos
-      .reduce((sum: number, recibo: ReportReceiptRow) => sum + getReciboBrutoExibicao(recibo), 0)
-      .toFixed(2)
-  );
-}
-
-function getVendaTaxasExibicao(row: ReportSalesRowLike) {
-  const recibos = getRecibosAtivos(row);
-  if (recibos.length === 0) return 0;
-  return Number(
-    recibos
-      .reduce((sum: number, recibo: ReportReceiptRow) => sum + getReciboTaxasExibicao(recibo), 0)
-      .toFixed(2)
-  );
-}
-
 function computeReceiptRankingEntries(
   rowsInput: ReportSalesRowLike[],
   naoComissionadoPorVenda: PagamentosNaoComissionaveisResumo
@@ -701,8 +666,6 @@ export async function handleRelatoriosVendasGet(event: RequestEvent) {
 
     const { searchParams } = event.url;
     const defaultRange = getCurrentYearRange();
-    const hasDataInicio = Boolean(searchParams.get('data_inicio'));
-    const hasDataFim = Boolean(searchParams.get('data_fim'));
     const monthEnd = todayISODateLocal();
     const monthStart = `${monthEnd.slice(0, 7)}-01`;
     const vendedorDefaultRange = scope.isVendedor || scope.usoIndividual;
@@ -746,14 +709,6 @@ export async function handleRelatoriosVendasGet(event: RequestEvent) {
     const includeSummary =
       String(searchParams.get('include_summary') ?? searchParams.get('summary') ?? '1').trim() !==
       '0';
-    const accessibleClientIds =
-      !scope.isAdmin &&
-      !scope.isMaster &&
-      !scope.isFinanceiro &&
-      !scope.isGestor &&
-      vendedorIds.length === 0
-        ? await resolveAccessibleClientIds(client, { companyIds, vendedorIds })
-        : [];
 
     const mergeRowsById = <T extends { id?: string | null }>(baseRows: T[], extraRows: T[]) => {
       const map = new Map<string, T>();
@@ -1076,138 +1031,6 @@ export async function handleRelatoriosVendasGet(event: RequestEvent) {
 
         return true;
       });
-
-    const loadConsultaRowsBatch = async (
-      periodStart: string,
-      periodEnd: string,
-      clientIdsFilter?: string[]
-    ) => {
-      const companyBatches = companyIds.length > 0 ? chunkArray(companyIds) : [null];
-      const vendedorBatches = vendedorIds.length > 0 ? chunkArray(vendedorIds) : [null];
-      const clientBatches =
-        clientIdsFilter && clientIdsFilter.length > 0 ? chunkArray(clientIdsFilter) : [null];
-
-      const batchRows = await Promise.all(
-        companyBatches.flatMap((companyBatch) =>
-          vendedorBatches.flatMap((vendedorBatch) =>
-            clientBatches.map(async (clientBatch) => {
-              let query = client
-                .from('vendas')
-                .select(
-                  `
-          id,
-          numero_venda,
-          vendedor_id,
-          cliente_id,
-          company_id,
-          data_venda,
-          data_embarque,
-          data_final,
-          valor_total,
-          valor_total_bruto,
-          valor_nao_comissionado,
-          valor_taxas,
-          cancelada,
-          clientes (nome, whatsapp),
-          vendedor:users!vendedor_id (nome_completo),
-          destino_cidade:cidades!destino_cidade_id (id, nome),
-          destinos:produtos!destino_id (nome, cidade_id),
-          recibos:vendas_recibos (
-            id,
-            numero_recibo,
-            numero_reserva,
-            destino_cidade:cidades!destino_cidade_id (id, nome),
-            tipo_pacote,
-            valor_total,
-            valor_taxas,
-            valor_du,
-            valor_rav,
-            data_inicio,
-            data_fim,
-            tipo_produtos (id, nome, tipo),
-            produto_resolvido:produtos!produto_resolvido_id (id, nome, cidade_id)
-          )
-        `
-                )
-                .order('data_venda', { ascending: false })
-                .limit(5000);
-
-              if (periodStart) query = query.gte('data_venda', periodStart);
-              if (periodEnd) query = query.lte('data_venda', periodEnd);
-              if (companyBatch) query = query.in('company_id', companyBatch);
-              if (vendedorBatch) query = query.in('vendedor_id', vendedorBatch);
-              if (clienteId) query = query.eq('cliente_id', clienteId);
-              else if (
-                !scope.isAdmin &&
-                vendedorIds.length === 0 &&
-                clientBatch &&
-                clientBatch.length > 0
-              )
-                query = query.in('cliente_id', clientBatch);
-
-              const { data, error } = await query;
-              if (error) throw error;
-              return (data || []) as ConsultaVendaRow[];
-            })
-          )
-        )
-      );
-      const rows = batchRows.flat();
-
-      return dedupeRowsById(rows).map((row) => ({
-        ...row,
-        recibos: Array.isArray(row?.recibos) ? row.recibos : []
-      })) as ConsultaVendaRow[];
-    };
-
-    const loadConsultaRowsForPeriod = async (periodStart: string, periodEnd: string) => {
-      if (
-        !clienteId &&
-        !scope.isAdmin &&
-        vendedorIds.length === 0 &&
-        accessibleClientIds.length > QUERY_IN_BATCH_SIZE
-      ) {
-        const batchRows = await Promise.all(
-          chunkArray(accessibleClientIds).map((batch) =>
-            loadConsultaRowsBatch(periodStart, periodEnd, batch)
-          )
-        );
-        const rows = batchRows.flat();
-        return dedupeRowsById(rows);
-      }
-
-      const clientIdsFilter =
-        !clienteId && !scope.isAdmin && vendedorIds.length === 0 && accessibleClientIds.length > 0
-          ? accessibleClientIds
-          : undefined;
-
-      return loadConsultaRowsBatch(periodStart, periodEnd, clientIdsFilter);
-    };
-
-    const computeConsultaKpiTotalFromRows = (rowsInput: ConsultaVendaRow[]) => {
-      const filtered = filterRowsForReport(rowsInput);
-      let total = 0;
-
-      for (const row of filtered) {
-        const status = getVendaStatus(row);
-        if (statusFilter && status !== statusFilter) {
-          continue;
-        }
-
-        const recibos = Array.isArray(row?.recibos) ? row.recibos : [];
-        if (recibos.length > 0) {
-          total += recibos.reduce(
-            (sum: number, recibo) => sum + Number(recibo?.valor_total || 0),
-            0
-          );
-          continue;
-        }
-
-        total += Number(row?.valor_total || 0);
-      }
-
-      return Number(total.toFixed(2));
-    };
 
     const rowsViewRaw = (await getCachedReadModel({
       key: buildReadModelCacheKey('relatorios:vendas:rows-view', {

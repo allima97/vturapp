@@ -185,7 +185,6 @@ describe('Suíte S — F6-05: acessibilidade e experiência', () => {
         (f) => f.includes('+layout.svelte') && !f.includes('(')
       );
       if (layoutRaiz) {
-        const src = readFileSync(layoutRaiz, 'utf-8');
         // Layout raiz deve referenciar lang ou isso é definido em app.html
         console.warn('[S6] app.html não encontrado — verificar manualmente');
       }

@@ -36,18 +36,6 @@ type ParsedConciliacaoRevertBody = {
   changeIds?: unknown[];
 };
 
-function round2(value: number) {
-  return Math.round(value * 100) / 100;
-}
-
-function diff(a: number, b: number) {
-  return round2(a - b);
-}
-
-function matches(a: number, b: number) {
-  return Math.abs(a - b) <= 0.01;
-}
-
 function collectChangeIds(rows: ConciliacaoChangeLookupRow[]) {
   const ids: string[] = [];
   for (const row of rows) {

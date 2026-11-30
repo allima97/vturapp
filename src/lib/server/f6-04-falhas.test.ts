@@ -76,7 +76,6 @@ describe('Suíte R — F6-04: falhas e degradação', () => {
     // ou com try/catch próprio que não re-lança
     // Verificar que o envio de e-mail não está no caminho crítico (antes do return)
     const emailIdx = service.indexOf('email');
-    const returnIdx = service.lastIndexOf('return');
     if (emailIdx > -1) {
       // Se há código de email, deve vir APÓS a persistência no banco
       const insertIdx = service.indexOf('insert');

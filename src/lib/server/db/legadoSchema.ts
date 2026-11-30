@@ -1027,7 +1027,8 @@ export const legadoParametrosPagamentosNaoComissionaveis = sqliteTable(
     createdAt: text('created_at'),
     createdBy: text('created_by'),
     updatedAt: text('updated_at'),
-    updatedBy: text('updated_by')
+    updatedBy: text('updated_by'),
+    descricao: text('descricao')
   }
 );
 

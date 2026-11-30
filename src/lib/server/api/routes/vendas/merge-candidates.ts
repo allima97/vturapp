@@ -63,7 +63,6 @@ export async function handleVendasMergeCandidatesGet(event: RequestEvent) {
       scope,
       event.url.searchParams.get('vendedor_ids') || event.url.searchParams.get('vendedor_id')
     );
-    const shouldApplySellerScope = !scope.isGestor && !scope.isMaster && !scope.isFinanceiro;
 
     const companyScopeSet = new Set(companyIds);
 

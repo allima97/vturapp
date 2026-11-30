@@ -1136,10 +1136,6 @@ const defaultFooterIcons = new Map(
   defaultFooterItems.map(({ text, icon }) => [normalizeText(text), icon])
 );
 
-function renderServiceLabel(label: string) {
-  return `<span class="orc-service-label"><span>${escHtml(label)}</span></span>`;
-}
-
 function renderQuoteCityTitle(city: string) {
   return `<div class="roteiro-card-city">${escHtml(nomeCidadeNoPdf(city))}</div>`;
 }
@@ -1497,100 +1493,6 @@ function renderFinancialSummary(
 // MODELO 2 — PROPOSTA DE VIAGEM
 // ---------------------------------------------------------------------------
 
-const propostaTypeLabels: Record<string, string> = {
-  hotel: 'Hospedagem',
-  hospedagem: 'Hospedagem',
-  servico: 'Serviço',
-  pacote: 'Pacote',
-  passagem: 'Passagem Aérea',
-  trem: 'Trem',
-  passeio: 'Passeio',
-  show: 'Show',
-  aluguel_carro: 'Locação de Veículo',
-  ingresso: 'Ingresso',
-  transfer: 'Traslado',
-  seguro: 'Seguro Viagem',
-  seguro_viagem: 'Seguro Viagem',
-  outro: 'Serviço'
-};
-
-function propostaTipoLabel(item: QuoteItemForPdf) {
-  const type = normalizeText(item.item_type);
-  if (type === 'trem') return 'Trem';
-  if (isFlightQuoteItem(item)) return 'Passagem Aérea';
-  return propostaTypeLabels[type] || textVal(item.item_type) || 'Serviço';
-}
-
-function propostaChipDuracao(item: QuoteItemForPdf) {
-  const type = normalizeText(item.item_type);
-  const dias = diasItem(type, textVal(item.start_date), textVal(item.end_date));
-  if (dias == null || dias <= 0) return '';
-  if (type === 'hotel' || type === 'hospedagem')
-    return `${dias} ${dias === 1 ? 'NOITE' : 'NOITES'}`;
-  if (type === 'aluguel_carro') return `${dias} ${dias === 1 ? 'DIÁRIA' : 'DIÁRIAS'}`;
-  return `${dias} ${dias === 1 ? 'DIA' : 'DIAS'}`;
-}
-
-function propostaCronogramaHtml(items: QuoteItemForPdf[]) {
-  type Entrada = {
-    start: string;
-    end: string;
-    city: string;
-    labels: string[];
-    chips: string[];
-    descs: string[];
-  };
-  const grupos = new Map<string, Entrada>();
-  const ordenados = [...items].sort((a, b) =>
-    String(a.start_date || '9999').localeCompare(String(b.start_date || '9999'))
-  );
-  for (const item of ordenados) {
-    const start = textVal(item.start_date);
-    const end = textVal(item.end_date);
-    const key = `${start}|${end}`;
-    let grupo = grupos.get(key);
-    if (!grupo) {
-      grupo = {
-        start,
-        end,
-        city: nomeCidadeNoPdf(textVal(item.city_name)),
-        labels: [],
-        chips: [],
-        descs: []
-      };
-      grupos.set(key, grupo);
-    }
-    const label = propostaTipoLabel(item);
-    if (!grupo.labels.includes(label)) grupo.labels.push(label);
-    const chip = propostaChipDuracao(item);
-    if (chip && !grupo.chips.includes(chip)) grupo.chips.push(chip);
-    const desc = [getServiceTitle(item), ...getServiceDetails(item).slice(0, 2)]
-      .filter(Boolean)
-      .join(' — ');
-    if (desc && !grupo.descs.includes(desc)) grupo.descs.push(desc);
-    if (!grupo.city) grupo.city = nomeCidadeNoPdf(textVal(item.city_name));
-  }
-  const entradas = Array.from(grupos.values()).sort((a, b) =>
-    (a.start || '9999').localeCompare(b.start || '9999')
-  );
-  if (!entradas.length) return '';
-  const linhas = entradas
-    .map((grupo) => {
-      const periodo = faixaDatas(grupo.start || null, grupo.end || null) || '—';
-      const titulo = [grupo.city, grupo.labels.join(' & ')].filter(Boolean).join(' • ');
-      const chips = grupo.chips.length
-        ? `<div class="pv-cron-chips">${grupo.chips.map((chip) => `<span class="pv-chip2">${escHtml(chip)}</span>`).join('')}</div>`
-        : '';
-      const desc = grupo.descs.slice(0, 4).join('<br>');
-      return `<div class="pv-cron">
-        <div class="pv-cron-period">${escHtml(periodo)}</div>
-        <div class="pv-cron-body"><b>${escHtml(titulo)}</b>${chips}${desc ? `<p>${desc}</p>` : ''}</div>
-      </div>`;
-    })
-    .join('');
-  return `<div class="pv-sec"><div class="pv-sec-title">Cronograma dos Serviços</div><div class="pv-cron-list">${linhas}</div></div>`;
-}
-
 // ---------------------------------------------------------------------------
 // MODELO MODERNO (canônico) — helpers de dados
 // ---------------------------------------------------------------------------
@@ -1623,8 +1525,14 @@ function rot3Legs(item: QuoteItemForPdf): Rot3Leg[] {
       if (nome && !/^[A-Z]{3}$/.test(nome)) return nome;
       return nomeCidadeNoPdf(cityForAirportCode(codigo || nome)) || nome || codigo;
     };
-    const cidOrig = nomeCidade(textVal(f.cidade_saida) || textVal(f.origem) || trecho.origem, codOrig);
-    const cidDest = nomeCidade(textVal(f.cidade_chegada) || textVal(f.destino) || trecho.destino, codDest);
+    const cidOrig = nomeCidade(
+      textVal(f.cidade_saida) || textVal(f.origem) || trecho.origem,
+      codOrig
+    );
+    const cidDest = nomeCidade(
+      textVal(f.cidade_chegada) || textVal(f.destino) || trecho.destino,
+      codDest
+    );
     const dataSaida = textVal(f.data_voo || f.data_inicio);
     return {
       cidOrig,
@@ -1711,7 +1619,11 @@ function rot3FraseCronograma(item: QuoteItemForPdf): string {
   const title = escHtml(getServiceTitle(item));
   const pax = passageirosSemZero(item);
   if (tipo === 'hotel') {
-    const extras = [textVal(details.categoria), textVal(details.tipo_apartamento), textVal(details.regime)]
+    const extras = [
+      textVal(details.categoria),
+      textVal(details.tipo_apartamento),
+      textVal(details.regime)
+    ]
       .filter(Boolean)
       .map(escHtml)
       .join(', ');
@@ -1721,7 +1633,10 @@ function rot3FraseCronograma(item: QuoteItemForPdf): string {
     const ret = [nomeCidadeNoPdf(textVal(item.city_name)), textVal(details.loja_retirada)]
       .filter(Boolean)
       .join(' · ');
-    const dev = [nomeCidadeNoPdf(textVal(details.cidade_devolucao)), textVal(details.loja_devolucao)]
+    const dev = [
+      nomeCidadeNoPdf(textVal(details.cidade_devolucao)),
+      textVal(details.loja_devolucao)
+    ]
       .filter(Boolean)
       .join(' · ');
     const quando = (data: string, hora: string) =>
@@ -1803,10 +1718,18 @@ function rot3CidadesCronologicas(items: QuoteItemForPdf[]): string[] {
     if (tipo === 'voo' || tipo === 'trem') {
       const legs = rot3Legs(item);
       if (tipo === 'voo' && !origem && legs[0]?.cidOrig) origem = legs[0].cidOrig;
-      for (const leg of legs) eventos.push({ data: leg.dataChegada || leg.dataSaida, cidade: leg.cidDest });
-      if (!legs.length) eventos.push({ data: textVal(item.start_date), cidade: nomeCidadeNoPdf(textVal(item.city_name)) });
+      for (const leg of legs)
+        eventos.push({ data: leg.dataChegada || leg.dataSaida, cidade: leg.cidDest });
+      if (!legs.length)
+        eventos.push({
+          data: textVal(item.start_date),
+          cidade: nomeCidadeNoPdf(textVal(item.city_name))
+        });
     } else {
-      eventos.push({ data: textVal(item.start_date), cidade: nomeCidadeNoPdf(textVal(item.city_name)) });
+      eventos.push({
+        data: textVal(item.start_date),
+        cidade: nomeCidadeNoPdf(textVal(item.city_name))
+      });
     }
   }
   eventos.sort((a, b) => (a.data || '9999').localeCompare(b.data || '9999'));
@@ -1824,7 +1747,8 @@ function rot3CidadesCronologicas(items: QuoteItemForPdf[]): string[] {
 /** Remove do resumo linhas de contagem (adultos/crianças/totais) — já mostradas como ✓. */
 function rot3ResumoLimpo(item: QuoteItemForPdf): string[] {
   return resumoDetalhes(item).filter(
-    (linha) => !/^(adultos|crian[çc]as|infants?|seniors?|total de (dias|noites))\b/i.test(linha.trim())
+    (linha) =>
+      !/^(adultos|crian[çc]as|infants?|seniors?|total de (dias|noites))\b/i.test(linha.trim())
   );
 }
 
@@ -1849,12 +1773,16 @@ function propostaModernoCronogramaHtml(items: QuoteItemForPdf[]) {
   // uma hospedagem na mesma cidade entram no card dessa hospedagem.
   const cidadeDe = (i: QuoteItemForPdf) => normalizeText(nomeCidadeNoPdf(textVal(i.city_name)));
   entradas = entradas.filter((entrada) => {
-    if (!entrada.items.every((i) => ['show', 'passeio', 'ingresso', 'transfer'].includes(rot3Tipo(i))))
+    if (
+      !entrada.items.every((i) => ['show', 'passeio', 'ingresso', 'transfer'].includes(rot3Tipo(i)))
+    )
       return true;
     const alvo = entradas.find(
       (e) =>
         e !== entrada &&
-        e.items.some((i) => rot3Tipo(i) === 'hotel' && cidadeDe(i) === cidadeDe(entrada.items[0])) &&
+        e.items.some(
+          (i) => rot3Tipo(i) === 'hotel' && cidadeDe(i) === cidadeDe(entrada.items[0])
+        ) &&
         e.start <= entrada.start &&
         (entrada.end || entrada.start) <= (e.end || e.start)
     );
@@ -1901,9 +1829,13 @@ function propostaModernoCronogramaHtml(items: QuoteItemForPdf[]) {
             const plural = legs.length > 1;
             const tipoVoo = normalizeText(legs[0]?.tipoVoo || '');
             const adj = tipoVoo.includes('internac')
-              ? plural ? ' INTERNACIONAIS' : ' INTERNACIONAL'
+              ? plural
+                ? ' INTERNACIONAIS'
+                : ' INTERNACIONAL'
               : tipoVoo.includes('nacion') || tipoVoo.includes('domest')
-                ? plural ? ' NACIONAIS' : ' NACIONAL'
+                ? plural
+                  ? ' NACIONAIS'
+                  : ' NACIONAL'
                 : '';
             chips.push(`${plural ? 'VOOS' : 'VOO'}${adj}`);
           }
@@ -1936,7 +1868,6 @@ function rot3Linha(c1: string, c2: string, c3: string) {
 
 const rot3T = (s: string) => (s ? `<div class="rot3-t">${s}</div>` : '');
 const rot3S = (s: string) => (s ? `<div class="rot3-s">${s}</div>` : '');
-const rot3A = (s: string) => (s ? `<div class="rot3-a">${s}</div>` : '');
 function rot3LinhasDetalhe(item: QuoteItemForPdf): string[] {
   const tipo = rot3Tipo(item);
   const details = lerDetalhes(item);
@@ -1954,11 +1885,25 @@ function rot3LinhasDetalhe(item: QuoteItemForPdf): string[] {
       if (tipo === 'trem') {
         const c1 =
           rot3T(escHtml([title, leg.cia].filter(Boolean).join(' • '))) +
-          rot3S(escHtml([leg.numero ? `Trem ${leg.numero}` : '', dataSaida].filter(Boolean).join(' • ')));
+          rot3S(
+            escHtml([leg.numero ? `Trem ${leg.numero}` : '', dataSaida].filter(Boolean).join(' • '))
+          );
         const c2 =
-          rot3T(escHtml(`${[leg.cidOrig, leg.horaSaida].filter(Boolean).join(' ')} → ${[leg.cidDest, leg.horaChegada].filter(Boolean).join(' ')}${rot3MaisDias(leg)}`)) +
-          rot3S(escHtml(dataCheg && dataCheg !== dataSaida ? `Chegada em ${leg.cidDest} em ${dataCheg}` : 'Trecho terrestre'));
-        const c3 = rot3ChecksHtml([leg.classe, leg.assentos || textVal(details.assentos), pax].filter(Boolean).map(escHtml));
+          rot3T(
+            escHtml(
+              `${[leg.cidOrig, leg.horaSaida].filter(Boolean).join(' ')} → ${[leg.cidDest, leg.horaChegada].filter(Boolean).join(' ')}${rot3MaisDias(leg)}`
+            )
+          ) +
+          rot3S(
+            escHtml(
+              dataCheg && dataCheg !== dataSaida
+                ? `Chegada em ${leg.cidDest} em ${dataCheg}`
+                : 'Trecho terrestre'
+            )
+          );
+        const c3 = rot3ChecksHtml(
+          [leg.classe, leg.assentos || textVal(details.assentos), pax].filter(Boolean).map(escHtml)
+        );
         return rot3Linha(c1, c2, c3);
       }
       // Linha 1: cidades | códigos e horários | ✓ classe…
@@ -1966,14 +1911,30 @@ function rot3LinhasDetalhe(item: QuoteItemForPdf): string[] {
       // Linha 3: cia • voo
       const c1 =
         rot3T(escHtml(`${leg.cidOrig || leg.codOrig} → ${leg.cidDest || leg.codDest}`)) +
-        rot3S(escHtml([leg.cidOrig ? `Saída de ${leg.cidOrig}` : 'Saída', dataSaida].filter(Boolean).join(' • '))) +
-        rot3S(escHtml([leg.cia, leg.numero ? `Voo ${leg.numero}` : ''].filter(Boolean).join(' • ')));
+        rot3S(
+          escHtml(
+            [leg.cidOrig ? `Saída de ${leg.cidOrig}` : 'Saída', dataSaida]
+              .filter(Boolean)
+              .join(' • ')
+          )
+        ) +
+        rot3S(
+          escHtml([leg.cia, leg.numero ? `Voo ${leg.numero}` : ''].filter(Boolean).join(' • '))
+        );
       const origem = [leg.codOrig || leg.cidOrig, leg.horaSaida].filter(Boolean).join(' ');
       const destino = [leg.codDest || leg.cidDest, leg.horaChegada].filter(Boolean).join(' ');
       const c2 =
         rot3T(escHtml(`${origem} → ${destino}${rot3MaisDias(leg)}`)) +
-        rot3S(escHtml([leg.cidDest ? `Chegada em ${leg.cidDest}` : 'Chegada', dataCheg].filter(Boolean).join(' • ')));
-      const c3 = rot3ChecksHtml(distinctSafe([leg.classe, leg.tarifa, leg.assentos, pax]).map(escHtml));
+        rot3S(
+          escHtml(
+            [leg.cidDest ? `Chegada em ${leg.cidDest}` : 'Chegada', dataCheg]
+              .filter(Boolean)
+              .join(' • ')
+          )
+        );
+      const c3 = rot3ChecksHtml(
+        distinctSafe([leg.classe, leg.tarifa, leg.assentos, pax]).map(escHtml)
+      );
       return rot3Linha(c1, c2, c3);
     });
   }
@@ -1988,7 +1949,9 @@ function rot3LinhasDetalhe(item: QuoteItemForPdf): string[] {
       rot3S(escHtml(textVal(details.categoria)));
     const ci = rot3DataHora(textVal(item.start_date), textVal(details.hora_checkin));
     const co = rot3DataHora(textVal(item.end_date), textVal(details.hora_checkout));
-    const c2 = rot3S(ci ? `Check-in: <b>${escHtml(ci)}</b>` : '') + rot3S(co ? `Check-out: <b>${escHtml(co)}</b>` : '');
+    const c2 =
+      rot3S(ci ? `Check-in: <b>${escHtml(ci)}</b>` : '') +
+      rot3S(co ? `Check-out: <b>${escHtml(co)}</b>` : '');
     const c3 = rot3ChecksHtml(
       [textVal(details.tipo_apartamento), textVal(details.regime), pax].filter(Boolean).map(escHtml)
     );
@@ -2005,7 +1968,8 @@ function rot3LinhasDetalhe(item: QuoteItemForPdf): string[] {
       rot3S('Aluguel de Carro') +
       rot3S(escHtml(resumoInformacoesVeiculo(details)));
     const ret = textVal(details.loja_retirada) || city;
-    const dev = textVal(details.loja_devolucao) || nomeCidadeNoPdf(textVal(details.cidade_devolucao));
+    const dev =
+      textVal(details.loja_devolucao) || nomeCidadeNoPdf(textVal(details.cidade_devolucao));
     const c2 =
       rot3T(ret ? `Retirada: ${escHtml(ret)}` : '') +
       rot3S(escHtml(rot3DataHora(textVal(item.start_date), textVal(details.hora_retirada)))) +
@@ -2017,14 +1981,27 @@ function rot3LinhasDetalhe(item: QuoteItemForPdf): string[] {
 
   const periodo = faixaDatas(item.start_date, item.end_date);
   const duracao =
-    dias != null && dias > 0 ? `Duração: ${String(dias).padStart(2, '0')} ${dias === 1 ? 'dia' : 'dias'}` : '';
-  const rotuloLocal: Record<string, string> = { show: 'Apresentação', passeio: 'Passeio', ingresso: 'Ingresso', transfer: 'Traslado' };
+    dias != null && dias > 0
+      ? `Duração: ${String(dias).padStart(2, '0')} ${dias === 1 ? 'dia' : 'dias'}`
+      : '';
+  const rotuloLocal: Record<string, string> = {
+    show: 'Apresentação',
+    passeio: 'Passeio',
+    ingresso: 'Ingresso',
+    transfer: 'Traslado'
+  };
   const resumo = rot3ResumoLimpo(item);
-  if (!resumo.length && rotuloLocal[tipo]) resumo.push(`${rotuloLocal[tipo]}${city ? ` em ${city}` : ''}`);
+  if (!resumo.length && rotuloLocal[tipo])
+    resumo.push(`${rotuloLocal[tipo]}${city ? ` em ${city}` : ''}`);
   const c1 =
     rot3T(escHtml([title, city].filter(Boolean).join(' • '))) +
     rot3S(escHtml([periodo, duracao].filter(Boolean).join(' • ')));
-  const c2 = rot3T(escHtml(resumo[0] || '')) + resumo.slice(1, 3).map((r) => rot3S(escHtml(r))).join('');
+  const c2 =
+    rot3T(escHtml(resumo[0] || '')) +
+    resumo
+      .slice(1, 3)
+      .map((r) => rot3S(escHtml(r)))
+      .join('');
   const c3 = rot3ChecksHtml([pax].filter(Boolean).map(escHtml));
   return [rot3Linha(c1, c2, c3)];
 }
@@ -2069,139 +2046,23 @@ function buildRot3DetalhamentoOrcHtml(items: QuoteItemForPdf[], _defaultCurrency
   const tiposDiversos = ordemDiversos.filter((t) => diversos.some((i) => rot3Tipo(i) === t));
 
   const html =
-    grupo(['Passagens Aéreas', rot3JuntarE(cias)].filter(Boolean).join(' • '), voos.flatMap(rot3LinhasDetalhe)) +
-    grupo(['Hospedagens', rot3JuntarE(cidadesHotel)].filter(Boolean).join(' • '), hoteis.flatMap(rot3LinhasDetalhe)) +
-    grupo(rot3JuntarE(tiposDiversos.map((t) => rot3RotuloGrupoDiversos[t])), diversos.flatMap(rot3LinhasDetalhe)) +
+    grupo(
+      ['Passagens Aéreas', rot3JuntarE(cias)].filter(Boolean).join(' • '),
+      voos.flatMap(rot3LinhasDetalhe)
+    ) +
+    grupo(
+      ['Hospedagens', rot3JuntarE(cidadesHotel)].filter(Boolean).join(' • '),
+      hoteis.flatMap(rot3LinhasDetalhe)
+    ) +
+    grupo(
+      rot3JuntarE(tiposDiversos.map((t) => rot3RotuloGrupoDiversos[t])),
+      diversos.flatMap(rot3LinhasDetalhe)
+    ) +
     grupo('Ingressos', ingressos.flatMap(rot3LinhasDetalhe));
 
   return html
     ? `<section class="rot3-secao"><h2 class="rot3-secao-titulo">Detalhamento dos Serviços Cotados</h2>${html}</section>`
     : '';
-}
-
-function propostaGrupoDe(item: QuoteItemForPdf) {
-  const type = normalizeText(item.item_type);
-  if (isFlightQuoteItem(item) && type !== 'trem') return 'Passagens Aéreas';
-  if (type === 'hotel' || type === 'hospedagem') return 'Hospedagens';
-  if (type === 'aluguel_carro') return 'Locação de Veículo';
-  if (type === 'trem') return 'Trem';
-  if (type === 'ingresso') return 'Ingressos';
-  if (type === 'passeio' || type === 'show') return 'Passeios & Entretenimento';
-  if (type === 'seguro' || type === 'seguro_viagem') return 'Seguro Viagem';
-  return 'Outros Serviços';
-}
-
-const propostaGrupoOrdem = [
-  'Passagens Aéreas',
-  'Hospedagens',
-  'Locação de Veículo',
-  'Trem',
-  'Passeios & Entretenimento',
-  'Ingressos',
-  'Seguro Viagem',
-  'Outros Serviços'
-];
-
-function propostaVoosDetalhe(item: QuoteItemForPdf) {
-  return getFlightDataList(item).map((raw) => {
-    const f = Object.fromEntries(
-      Object.entries(raw).map(([key, value]) => [key, String(value ?? '')])
-    );
-    const codigoSaida = textVal(f.aeroporto_saida);
-    const codigoDestino = textVal(f.aeroporto_chegada);
-    const origem = codigoSaida || nomeCidadeNoPdf(textVal(f.cidade_saida) || textVal(f.origem));
-    const destino =
-      codigoDestino || nomeCidadeNoPdf(textVal(f.cidade_chegada) || textVal(f.destino));
-    const cidadeDestino = nomeCidadeNoPdf(
-      textVal(f.cidade_chegada) || textVal(f.destino) || codigoDestino
-    );
-    const dataVoo = textVal(f.data_voo || f.data_inicio);
-    const dataFim = textVal(f.data_fim);
-    const maisUm = dataFim && dataFim !== dataVoo ? ' +1' : '';
-    const cia = textVal(f.cia_aerea);
-    const voo = textVal(f.numero_voo) || textVal(f.voo) || textVal(f.descricao);
-    const rota = [origem, destino].some(Boolean)
-      ? `${origem} ${textVal(f.hora_saida)} → ${destino} ${textVal(f.hora_chegada)}${maisUm}`
-          .replace(/\s+/g, ' ')
-          .trim()
-      : '';
-    return {
-      titulo: [cia, voo ? `Voo ${voo}` : '', formatDateBR(dataVoo || null)]
-        .filter(Boolean)
-        .join(' • '),
-      rota,
-      chegada: cidadeDestino
-        ? `Chegada em ${cidadeDestino}${formatDateBR(dataFim || dataVoo || null) ? ` em ${formatDateBR(dataFim || dataVoo || null)}` : ''}`
-        : ''
-    };
-  });
-}
-
-function propostaDetalheCardHtml(
-  item: QuoteItemForPdf,
-  showItemValues: boolean,
-  defaultCurrency: string
-) {
-  const type = normalizeText(item.item_type);
-  const details = lerDetalhes(item);
-  const hospedagem = type === 'hotel' || type === 'hospedagem';
-  const carro = type === 'aluguel_carro';
-  const flight = isFlightQuoteItem(item) && type !== 'trem';
-  const label = propostaTipoLabel(item);
-  const title = getServiceTitle(item);
-  const periodo = formatServicePeriod(item);
-  const fields = getServiceDetails(item);
-  const quantity = flight
-    ? formatFlightQuantity(item)
-    : (formatLodgingOrCarQuantity(item) ??
-      (item.quantity == null ? '-' : String(item.quantity)));
-  const tags = hospedagem
-    ? [textVal(details.regime), passageirosSemZero(item)]
-    : carro
-      ? etiquetasCarro(details.incluidos)
-      : [
-          ...distinctSafe(flight ? getFlightTags(item) : []),
-          passageirosSemZero(item)
-        ];
-  const amount = Number(item.total_amount ?? 0);
-  const currency = item.currency || defaultCurrency;
-  const iconType = flight ? 'passagem' : type;
-  const qtd = quantity && quantity !== '-' ? `Qtd: ${quantity}` : '';
-  const voos = flight ? propostaVoosDetalhe(item) : [];
-  const city = nomeCidadeNoPdf(textVal(item.city_name));
-
-  let corpo = '';
-  if (flight) {
-    corpo = voos
-      .map(
-        (voo) => `<div class="pv-voo">
-          <div class="pv-voo-linha"><b>${escHtml(voo.titulo)}</b></div>
-          ${voo.rota ? `<div class="pv-voo-rota">${escHtml(voo.rota)}</div>` : ''}
-          ${voo.chegada ? `<div class="pv-voo-meta">${escHtml(voo.chegada)}</div>` : ''}
-        </div>`
-      )
-      .join('');
-  } else {
-    corpo = fields.map((field) => `<div class="pv-meta-line">${escHtml(field)}</div>`).join('');
-  }
-
-  const subtitulo = [city, periodo].filter(Boolean).join(' • ');
-  const tituloVoo = flight
-    ? propostaRotaVoo(item) || title
-    : `${label}${title ? ` • ${title}` : ''}`;
-
-  return `<div class="pv-item">
-    <div class="pv-item-top">
-      <div class="pv-card-main">
-        <b>${escHtml(tituloVoo)}</b>
-        ${flight ? '' : subtitulo ? `<span class="pv-sub">${escHtml(subtitulo)}</span>` : ''}
-      </div>
-      ${showItemValues ? `<div class="pv-val">${escHtml(formatCurrency(amount, currency))}</div>` : ''}
-    </div>
-    ${qtd ? `<div class="pv-qtd">${escHtml(qtd)}</div>` : ''}
-    ${corpo}
-    ${etiquetas(tags)}
-  </div>`;
 }
 
 function distinctSafe(values: string[]) {
@@ -2214,222 +2075,7 @@ function distinctSafe(values: string[]) {
   });
 }
 
-function getFlightTags(item: QuoteItemForPdf): string[] {
-  return getFlightDataList(item).flatMap((raw) => {
-    const f = Object.fromEntries(
-      Object.entries(raw).map(([key, value]) => [key, String(value ?? '')])
-    );
-    return [textVal(f.classe_reserva), textVal(f.tarifa_nome), textVal(f.assentos)].filter(
-      Boolean
-    );
-  });
-}
-
-function propostaRotaVoo(item: QuoteItemForPdf): string {
-  const trechos = getFlightDataList(item);
-  if (!trechos.length) return '';
-  const primeiro = Object.fromEntries(
-    Object.entries(trechos[0]).map(([key, value]) => [key, String(value ?? '')])
-  );
-  const ultimo = Object.fromEntries(
-    Object.entries(trechos[trechos.length - 1]).map(([key, value]) => [key, String(value ?? '')])
-  );
-  const origem = nomeCidadeNoPdf(
-    textVal(primeiro.cidade_saida) || textVal(primeiro.aeroporto_saida) || textVal(primeiro.origem)
-  );
-  const destino = nomeCidadeNoPdf(
-    textVal(ultimo.cidade_chegada) ||
-      textVal(ultimo.aeroporto_chegada) ||
-      textVal(ultimo.destino)
-  );
-  return origem && destino ? `${origem} → ${destino}` : '';
-}
-
-function propostaDetalhamentoHtml(
-  items: QuoteItemForPdf[],
-  showItemValues: boolean,
-  defaultCurrency: string
-) {
-  if (!items.length) return '';
-  const porGrupo = new Map<string, QuoteItemForPdf[]>();
-  for (const item of items) {
-    const grupo = propostaGrupoDe(item);
-    const lista = porGrupo.get(grupo) || [];
-    lista.push(item);
-    porGrupo.set(grupo, lista);
-  }
-  const secoes = propostaGrupoOrdem
-    .filter((titulo) => porGrupo.has(titulo))
-    .map((titulo) => {
-      const lista = porGrupo.get(titulo) || [];
-      const itensHtml = lista
-        .map((item) => propostaDetalheCardHtml(item, showItemValues, defaultCurrency))
-        .join('');
-      const subtitulo =
-        titulo === 'Passagens Aéreas'
-          ? Array.from(
-              new Set(
-                lista.flatMap((item) =>
-                  getFlightDataList(item)
-                    .map((raw) => String(asRecord(raw).cia_aerea ?? ''))
-                    .filter(Boolean)
-                )
-              )
-            ).join(' & ')
-          : '';
-      const subtotal = showItemValues
-        ? (() => {
-            const totais = new Map<string, number>();
-            for (const item of lista) {
-              const code = item.currency || defaultCurrency;
-              totais.set(
-                code,
-                (totais.get(code) || 0) +
-                  Number(item.total_amount ?? 0) +
-                  Number(item.taxes_amount ?? 0)
-              );
-            }
-            const texto = Array.from(totais, ([code, total]) => formatCurrency(total, code)).join(
-              ' · '
-            );
-            return texto
-              ? `<div class="pv-subtotal"><span>Subtotal ${escHtml(titulo)}</span><b>${escHtml(texto)}</b></div>`
-              : '';
-          })()
-        : '';
-      return `<div class="pv-grupo">
-        <div class="pv-grupo-titulo">${escHtml(titulo)}${subtitulo ? `<span class="pv-grupo-sub">${escHtml(subtitulo)}</span>` : ''}</div>
-        ${itensHtml}
-        ${subtotal}
-      </div>`;
-    })
-    .join('');
-  return `<div class="pv-sec"><div class="pv-sec-title">Detalhamento dos Serviços Cotados</div>${secoes}</div>`;
-}
-
 // MODELO MODERNO — detalhamento com cards verticais rot3 (passagens + hotéis)
-function propostaInvestimentoHtml(
-  items: QuoteItemForPdf[],
-  defaultCurrency: string,
-  discount: number
-) {
-  const totais = totaisDaViagem(items, defaultCurrency, discount).filter(
-    ({ total }) => total > 0
-  );
-  if (!totais.length) return '';
-  const adultos = Math.max(0, ...items.map((item) => lerDetalhes(item).adultos || 0));
-  const criancas = Math.max(0, ...items.map((item) => lerDetalhes(item).criancas || 0));
-  const paxCount = adultos || 0;
-  const paxLabel = paxCount
-    ? `${paxCount} ${paxCount === 1 ? 'pessoa' : 'pessoas'}`
-    : '';
-  const acomodLabel = criancas
-    ? `Considerando ${paxCount} ${paxCount === 1 ? 'pessoa' : 'pessoas'} no mesmo apartamento`
-    : paxCount >= 2
-    ? `Considerando ${paxCount} pessoas no mesmo apartamento (duplo)`
-    : 'Valor total do pacote';
-  const personIcon = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="7" r="4" stroke="#1B2C80" stroke-width="2"/><path d="M4 21c0-4.418 3.582-8 8-8s8 3.582 8 8" stroke="#1B2C80" stroke-width="2" stroke-linecap="round"/></svg>`;
-  const groupIcon = `<svg width="26" height="22" viewBox="0 0 32 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="10" cy="7" r="4" stroke="#1B2C80" stroke-width="2"/><circle cx="22" cy="7" r="4" stroke="#1B2C80" stroke-width="2"/><path d="M2 21c0-4.418 3.582-8 8-8h4c4.418 0 8 3.582 8 8" stroke="#1B2C80" stroke-width="2" stroke-linecap="round"/><path d="M22 13c4.418 0 8 3.582 8 8" stroke="#1B2C80" stroke-width="2" stroke-linecap="round"/></svg>`;
-  const cardIcon = `<svg width="16" height="14" viewBox="0 0 24 20" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="3" width="22" height="14" rx="2" stroke="#6B7280" stroke-width="2"/><path d="M1 8h22" stroke="#6B7280" stroke-width="2"/><path d="M5 13h4" stroke="#6B7280" stroke-width="2" stroke-linecap="round"/></svg>`;
-  const blocos = totais
-    .map(({ code, total }) => {
-      const porPessoa = adultos > 0 ? total / adultos : null;
-      const totalLabel = paxLabel ? `VALOR TOTAL (${paxLabel.toUpperCase()})` : 'VALOR TOTAL';
-      return `<div class="pv-invest">
-        <div class="pv-invest-titulo">INVESTIMENTO</div>
-        <div class="pv-invest-cards">
-          ${porPessoa != null ? `<div class="pv-invest-card">
-            <div class="pv-invest-card-head">${personIcon}<span>POR PESSOA</span></div>
-            <div class="pv-invest-card-valor">${escHtml(formatCurrency(porPessoa, code))}</div>
-            <div class="pv-invest-card-sub">Valor individual do pacote completo</div>
-          </div>` : ''}
-          <div class="pv-invest-card">
-            <div class="pv-invest-card-head">${groupIcon}<span>${escHtml(totalLabel)}</span></div>
-            <div class="pv-invest-card-valor">${escHtml(formatCurrency(total, code))}</div>
-            <div class="pv-invest-card-sub">${escHtml(acomodLabel)}</div>
-          </div>
-        </div>
-        <div class="pv-invest-footer">${cardIcon} Formas de pagamento sob consulta</div>
-      </div>`;
-    })
-    .join('');
-  return `<div class="pv-sec pv-sec--invest">${blocos}</div>`;
-}
-
-function buildPropostaBodyHtml(params: {
-  clientName: string;
-  period: string;
-  cities: string[];
-  validity: string;
-  dateLabel: string;
-  consultor: string;
-  primeiroNome: string;
-  contatos: string;
-  viajantes: string;
-  qrUrl: string | null;
-  items: QuoteItemForPdf[];
-  currency: string;
-  discount: number;
-  showItemValues: boolean;
-  showHeader: boolean;
-  showDetalhes: boolean;
-}): string {
-  const {
-    clientName,
-    period,
-    cities,
-    validity,
-    dateLabel,
-    consultor,
-    primeiroNome,
-    contatos,
-    viajantes,
-    qrUrl,
-    items,
-    currency,
-    discount,
-    showItemValues,
-    showHeader,
-    showDetalhes
-  } = params;
-
-  const destino =
-    cities.join(' → ').toUpperCase() || textVal(clientName).toUpperCase() || 'Proposta de Viagem';
-  const rotaCidades = cities.join(' → ');
-  const metaItems = [
-    period ? `Período: ${period}` : '',
-    viajantes ? `Viajantes: ${viajantes}` : '',
-    dateLabel ? `Emissão: ${dateLabel}` : '',
-    validity ? `Validade: ${validity}` : ''
-  ].filter(Boolean);
-
-  const cidadesHtml = cities.length
-    ? `<div class="pv-cidades"><div class="pv-cidades-label">Cidades contempladas na proposta</div><div class="pv-rota-cidades">${escHtml(rotaCidades)}</div></div>`
-    : '';
-
-  const cronogramaHtml = showDetalhes ? propostaCronogramaHtml(items) : '';
-  const detalhesHtml = showDetalhes
-    ? propostaDetalhamentoHtml(items, showItemValues, currency) ||
-      `<div class="pv-sec"><div class="pv-sec-title">Detalhamento dos Serviços Cotados</div><div class="orc-empty">Sem itens neste orçamento.</div></div>`
-    : '';
-  const investimentoHtml = propostaInvestimentoHtml(items, currency, discount);
-
-  return `<div class="pv-head">
-    <div class="pv-head-main">
-      <div class="pv-kicker">Proposta de Viagem</div>
-      <h1 class="pv-title">${escHtml(destino)}</h1>
-      <div class="pv-para">Para: <b>${escHtml(clientName)}</b></div>
-      ${metaItems.length ? `<div class="pv-meta">${metaItems.map((meta) => `<span>${escHtml(meta)}</span>`).join('<span class="pv-dot">•</span>')}</div>` : ''}
-    </div>
-    ${showHeader && consultor ? `<div class="pv-cons"><b>${escHtml(consultor)}</b>${contatos ? `<span>${escHtml(contatos)}</span>` : ''}<span>Consultor de viagens</span></div>` : ''}
-  </div>
-  ${cidadesHtml}
-  <div class="pv-cta-linha">Reserve com o ${escHtml(primeiroNome || 'consultor')}${validity ? `: Tarifas válidas até ${escHtml(validity)}` : ''} • Atendimento direto via WhatsApp.${qrUrl ? ` <img class="pv-qr-mini" src="${escHtml(qrUrl)}" alt="QR Code WhatsApp" />` : ''}</div>
-  ${cronogramaHtml}
-  ${detalhesHtml}
-  ${investimentoHtml}`;
-}
-
 
 // ---------------------------------------------------------------------------
 // Investimento no layout rot3 (usado no Moderno de Orçamentos)
@@ -2450,7 +2096,9 @@ function buildRot3InvestimentoOrcamentoHtml(
   const ico = (path: string, size = 15) =>
     `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`;
   const personIco = ico('<circle cx="12" cy="7" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/>');
-  const groupIco = ico('<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>');
+  const groupIco = ico(
+    '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>'
+  );
   const clockIco = ico('<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>', 13);
   const nota = [
     dateLabel ? `Emissão em ${escHtml(dateLabel)}` : '',
@@ -2515,8 +2163,15 @@ function buildModernoPropostaBodyHtml(params: {
 }): string {
   let { cities } = params;
   const {
-    clientName, period, validity, dateLabel, consultor,
-    viajantes, items, currency, discount, showItemValues,
+    clientName,
+    period,
+    validity,
+    dateLabel,
+    consultor,
+    viajantes,
+    items,
+    currency,
+    discount,
     showDetalhes
   } = params;
 
@@ -2527,8 +2182,12 @@ function buildModernoPropostaBodyHtml(params: {
     (paises.length ? paises : cities).join(' • ').toUpperCase() || 'PROPOSTA DE VIAGEM';
   const metaIco = (path: string) =>
     `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px;position:relative;top:-1px">${path}</svg>`;
-  const calIco = metaIco('<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>');
-  const pplIco = metaIco('<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>');
+  const calIco = metaIco(
+    '<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>'
+  );
+  const pplIco = metaIco(
+    '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>'
+  );
   const metaVal = (v: string) => `<span class="rot3-meta-val">${escHtml(v)}</span>`;
   const metaItens = [
     period ? `${calIco}<b>Período:</b> ${metaVal(period)}` : '',
@@ -2568,7 +2227,11 @@ function buildModernoPropostaBodyHtml(params: {
 }
 
 /** Informações importantes no estilo Moderno (texto já em linhas). */
-function buildRot3InfosHtml(linhas: string[], complementUrl: string | null, titulo = 'Informações Importantes') {
+function buildRot3InfosHtml(
+  linhas: string[],
+  complementUrl: string | null,
+  titulo = 'Informações Importantes'
+) {
   const lista = linhas.map((l) => l.trim()).filter(Boolean);
   if (!lista.length && !complementUrl) return '';
   return `<div class="rot3-infos"><div class="rot3-infos-titulo">${escHtml(titulo)}</div>${
@@ -2701,24 +2364,6 @@ export function buildQuotePreviewHtmlSync(params: {
     complementUrl
   );
 
-  const propostaBodyHtml = buildPropostaBodyHtml({
-    clientName,
-    period,
-    cities,
-    validity,
-    dateLabel,
-    consultor,
-    primeiroNome,
-    contatos,
-    viajantes,
-    qrUrl,
-    items,
-    currency,
-    discount: safeDiscount,
-    showItemValues,
-    showHeader,
-    showDetalhes: showBudgetItems || showBudgetDetails
-  });
   const mostrarModerno = modeloInicial === 'moderno';
   const modernoBodyHtml = buildModernoPropostaBodyHtml({
     clientName,

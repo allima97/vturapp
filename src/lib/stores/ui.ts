@@ -9,7 +9,7 @@ interface SidebarState {
 }
 
 function createSidebarStore() {
-  const { subscribe, set, update } = writable<SidebarState>({
+  const { subscribe, update } = writable<SidebarState>({
     isOpen: false,
     isMobile: false
   });

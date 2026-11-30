@@ -352,7 +352,6 @@ export async function handleFinanceiroAjustesVendasPost(event: RequestEvent) {
     const ajusteIdRaw = String(ajuste_id || '').trim();
     const vendedorDestinoId = String(vendedor_destino_id || '').trim();
     const isConciliacao = ajusteIdRaw.startsWith('cr:');
-    const isVendaRecibo = ajusteIdRaw.startsWith('vr:');
     const rawId = ajusteIdRaw.replace(/^vr:/, '').replace(/^cr:/, '').trim();
 
     if (!isUuid(rawId))

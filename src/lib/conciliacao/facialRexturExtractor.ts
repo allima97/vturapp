@@ -44,19 +44,6 @@ function parseCurrencyBR(value: string | null | undefined): number | null {
   return isFinite(n) ? n : null;
 }
 
-function parseDateBR(value: string | null | undefined): string | null {
-  if (!value) return null;
-  const m = value.match(/(\d{2})\/(\d{2})\/(\d{4})/);
-  if (m) return `${m[3]}-${m[2]}-${m[1]}`;
-  // formato "DD/MM/YYYY - HH:MM"
-  const m2 = value.match(/(\d{2})\/(\d{2})\/(\d{4})\s*[-–]\s*\d{2}:\d{2}/);
-  if (m2) return `${m2[3]}-${m2[2]}-${m2[1]}`;
-  // formato "YYYY-MM-DD"
-  const m3 = value.match(/(\d{4})-(\d{2})-(\d{2})/);
-  if (m3) return `${m3[1]}-${m3[2]}-${m3[3]}`;
-  return null;
-}
-
 function parseSegmentDate(value: string | null | undefined): string | null {
   if (!value) return null;
   // "12/05/2026 - 20:30"
@@ -181,10 +168,8 @@ export function extractRexturFromText(text: string): {
   // Destinos: pegar cidades únicas dos segmentos
   // Formato típico: "São Paulo - Guarulhos   Nova Iorque - John F Kennedy"
   const destinoMatch = text.match(/HK\s+([\w\sÀ-ú/-]+?)\s+([\w\sÀ-ú/-]+?)\s+\d{3}/);
-  let origem = null as string | null;
   let destino = null as string | null;
   if (destinoMatch) {
-    origem = destinoMatch[1].trim();
     destino = destinoMatch[2].trim();
   }
 
@@ -203,7 +188,6 @@ export function extractRexturFromText(text: string): {
   while ((pm = passRegex.exec(passSection)) !== null) {
     const sobrenome = pm[1].trim();
     const nome = pm[2].trim();
-    const genero = pm[3];
 
     // Tentar extrair CPF/nascimento das informações especiais SSR DOCS
     // Ex: /BR/42572960893/BR/02MAY1995/M/31DEC9999/MATIAS DA SILVA CORREA/VINICIUS

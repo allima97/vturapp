@@ -120,11 +120,6 @@ function diffNights(start: Date | null, end: Date | null) {
   return Math.max(0, Math.round((end.getTime() - start.getTime()) / 86400000));
 }
 
-function isRecommendedLine(line: string) {
-  const normalized = normalizeText(line);
-  return normalized === 'recomendado';
-}
-
 function isIgnorableLine(line: string) {
   const normalized = normalizeText(line);
   if (!normalized) return true;

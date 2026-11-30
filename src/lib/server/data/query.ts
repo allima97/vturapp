@@ -25,6 +25,15 @@ type Fk = {
 };
 
 const tables: Record<string, TableMeta> = { ...meta.tables };
+// Descrição dos termos não comissionáveis (migration 0041), que a tela de
+// Parâmetros de importação já pedia mas não era gravada.
+tables.parametros_pagamentos_nao_comissionaveis = {
+  ...tables.parametros_pagamentos_nao_comissionaveis,
+  columns: {
+    ...tables.parametros_pagamentos_nao_comissionaveis.columns,
+    descricao: { kind: 'text', nullable: true }
+  }
+};
 // Assinaturas de notificação push (migration 0040). A tabela é nova, não vem do
 // catálogo legado gerado; por isso é registrada aqui, como as colunas extras abaixo.
 tables.push_subscriptions = {

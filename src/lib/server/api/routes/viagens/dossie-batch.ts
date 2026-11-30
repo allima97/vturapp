@@ -22,10 +22,6 @@ type ViagemDossieBatchBody = {
   data?: Record<string, unknown> | null;
 };
 
-type ViagemVendedorRelation = {
-  vendedor_id: string | null;
-};
-
 type ViagemVendaDossieRelation = {
   vendedor_id: string | null;
   cliente_id?: string | null;
