@@ -65,7 +65,7 @@ export async function handleAdminCrmGet(event: RequestEvent) {
     const { data: temas } = await client
       .from('user_message_template_themes')
       .select(
-        'id, nome, categoria_id, asset_url, storage_path, scope, greeting_text, mensagem_max_linhas, mensagem_max_palavras, assinatura_max_linhas, assinatura_max_palavras, ativo'
+        'id, nome, categoria_id, asset_url, storage_path, scope, greeting_text, mensagem_max_linhas, mensagem_max_palavras, assinatura_max_linhas, assinatura_max_palavras, ativo, width_px, height_px'
       )
       .order('nome')
       .limit(200);

@@ -959,7 +959,7 @@
         "$lib/utils/validation"
       ],
       "mutates": true,
-      "lines": 305
+      "lines": 301
     },
     {
       "route": "/api/v1/admin/empresas/[id]",
@@ -1006,7 +1006,7 @@
         "$lib/utils/validation"
       ],
       "mutates": true,
-      "lines": 219
+      "lines": 215
     },
     {
       "route": "/api/v1/admin/fix-recibos",
@@ -1212,7 +1212,7 @@
         "$lib/server/v1"
       ],
       "mutates": true,
-      "lines": 178
+      "lines": 177
     },
     {
       "route": "/api/v1/admin/permissoes",
@@ -1260,7 +1260,7 @@
         "$lib/utils/array"
       ],
       "mutates": false,
-      "lines": 240
+      "lines": 239
     },
     {
       "route": "/api/v1/admin/permissoes/[id]",
@@ -1464,7 +1464,7 @@
         "$lib/utils/array"
       ],
       "mutates": true,
-      "lines": 201
+      "lines": 199
     },
     {
       "route": "/api/v1/admin/tipos-usuario/[id]",
@@ -2535,7 +2535,7 @@
         "$lib/utils/array"
       ],
       "mutates": false,
-      "lines": 400
+      "lines": 399
     },
     {
       "route": "/api/v1/clientes/list",
@@ -2723,7 +2723,7 @@
         "$lib/utils/html"
       ],
       "mutates": false,
-      "lines": 495
+      "lines": 525
     },
     {
       "route": "/api/v1/conciliacao",
@@ -2763,7 +2763,7 @@
         "$lib/utils/array"
       ],
       "mutates": false,
-      "lines": 261
+      "lines": 260
     },
     {
       "route": "/api/v1/conciliacao/assign",
@@ -3094,7 +3094,7 @@
         "$lib/utils/errors"
       ],
       "mutates": true,
-      "lines": 978
+      "lines": 976
     },
     {
       "route": "/api/v1/conciliacao/list",
@@ -3317,7 +3317,7 @@
         "$lib/utils/array"
       ],
       "mutates": true,
-      "lines": 231
+      "lines": 219
     },
     {
       "route": "/api/v1/conciliacao/run",
@@ -3746,8 +3746,7 @@
         "$lib/server/api/sveltekit",
         "$lib/server/data",
         "$lib/server/httpCache",
-        "$lib/server/v1",
-        "$lib/utils/errors"
+        "$lib/server/v1"
       ],
       "mutates": false,
       "lines": 382
@@ -3859,7 +3858,7 @@
         "$lib/server/webPush"
       ],
       "mutates": true,
-      "lines": 153
+      "lines": 175
     },
     {
       "route": "/api/v1/dashboard/aniversariantes",
@@ -4115,7 +4114,7 @@
         "$lib/utils/values"
       ],
       "mutates": false,
-      "lines": 326
+      "lines": 325
     },
     {
       "route": "/api/v1/dashboard/follow-ups",
@@ -4807,7 +4806,7 @@
         "$lib/utils/array"
       ],
       "mutates": true,
-      "lines": 560
+      "lines": 559
     },
     {
       "route": "/api/v1/financeiro/ajustes-vendas/list",
@@ -4852,7 +4851,7 @@
         "$lib/utils/array"
       ],
       "mutates": false,
-      "lines": 491
+      "lines": 490
     },
     {
       "route": "/api/v1/financeiro/ajustes-vendas/save",
@@ -6473,7 +6472,7 @@
         "$lib/utils/array"
       ],
       "mutates": true,
-      "lines": 397
+      "lines": 396
     },
     {
       "route": "/api/v1/orcamentos/status",
@@ -6722,7 +6721,7 @@
         "$lib/server/v1"
       ],
       "mutates": false,
-      "lines": 110
+      "lines": 109
     },
     {
       "route": "/api/v1/parametros/cambios",
@@ -7072,7 +7071,7 @@
         "$lib/server/v1"
       ],
       "mutates": true,
-      "lines": 159
+      "lines": 160
     },
     {
       "route": "/api/v1/parametros/orcamentos-pdf",
@@ -7806,7 +7805,7 @@
         "$lib/server/v1"
       ],
       "mutates": true,
-      "lines": 98
+      "lines": 97
     },
     {
       "route": "/api/v1/profile/signature",
@@ -8334,7 +8333,7 @@
         "$lib/utils/array"
       ],
       "mutates": false,
-      "lines": 858
+      "lines": 853
     },
     {
       "route": "/api/v1/relatorios/vendas-por-cliente",
@@ -8429,9 +8428,6 @@
         "resolveUserScope": true,
         "roles": [
           "isAdmin",
-          "isFinanceiro",
-          "isGestor",
-          "isMaster",
           "isVendedor"
         ],
         "rejectCrossOrigin": false,
@@ -8443,9 +8439,6 @@
       },
       "tables": {
         "cidades": [
-          "select"
-        ],
-        "parametros_comissao": [
           "select"
         ],
         "users": [
@@ -8482,7 +8475,7 @@
         "$lib/vendas/rateio"
       ],
       "mutates": false,
-      "lines": 1708
+      "lines": 1505
     },
     {
       "route": "/api/v1/roteiros",
@@ -9076,7 +9069,7 @@
         "$lib/server/v1"
       ],
       "mutates": false,
-      "lines": 153
+      "lines": 152
     },
     {
       "route": "/api/v1/tarefas",
@@ -9481,7 +9474,7 @@
         "$lib/utils/array"
       ],
       "mutates": false,
-      "lines": 120
+      "lines": 114
     },
     {
       "route": "/api/v1/user/profile",
@@ -9813,7 +9806,7 @@
         "$lib/utils/errors"
       ],
       "mutates": true,
-      "lines": 339
+      "lines": 338
     },
     {
       "route": "/api/v1/vendas/cancel",
@@ -10167,8 +10160,6 @@
         "resolveUserScope": true,
         "roles": [
           "isAdmin",
-          "isFinanceiro",
-          "isGestor",
           "isMaster"
         ],
         "rejectCrossOrigin": false,
@@ -10196,7 +10187,7 @@
         "$lib/utils/array"
       ],
       "mutates": false,
-      "lines": 187
+      "lines": 186
     },
     {
       "route": "/api/v1/vendas/merge",
@@ -10941,7 +10932,7 @@
         "$lib/server/viagensStatus"
       ],
       "mutates": true,
-      "lines": 403
+      "lines": 399
     },
     {
       "route": "/api/v1/viagens/dossie",

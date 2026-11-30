@@ -441,7 +441,7 @@ Legenda: **Auth** = requireAuthenticatedUser · **Escopo** = resolveUserScope ·
 | `/v1/relatorios/vendas-por-cliente` <sub>hono</sub> | GET |  |  |  |  |  | — | — | — |
 | `/v1/relatorios/vendas-por-destino` <sub>hono</sub> | GET |  |  |  |  |  | — | — | — |
 | `/v1/relatorios/vendas-por-produto` <sub>hono</sub> | GET |  |  |  |  |  | — | — | — |
-| `/v1/relatorios/vendas` <sub>hono</sub> | GET | ✔ | ✔ | Admin Financeiro Gestor Master Vendedor |  |  | cidades(R), parametros_comissao(R), users(R), vendas(R), vendas_pagamentos(R), vendas_recibos_rateio(R) | — | — |
+| `/v1/relatorios/vendas` <sub>hono</sub> | GET | ✔ | ✔ | Admin Vendedor |  |  | cidades(R), users(R), vendas(R), vendas_pagamentos(R), vendas_recibos_rateio(R) | — | — |
 
 ### roteiros (13)
 
@@ -527,7 +527,7 @@ Legenda: **Auth** = requireAuthenticatedUser · **Escopo** = resolveUserScope ·
 | `/v1/vendas/gestor-equipe` <sub>hono</sub> | GET | ✔ | ✔ | Admin Gestor |  |  | users(R) | — | — |
 | `/v1/vendas/kpis` <sub>hono</sub> | GET | ✔ | ✔ | Admin Master |  |  | — | — | — |
 | `/v1/vendas/list` <sub>hono</sub> | GET | ✔ | ✔ | Admin Master |  |  | cidades(R), clientes(R), produtos(R), users(R), vendas(R), vendas_recibos(R) | — | — |
-| `/v1/vendas/merge-candidates` <sub>hono</sub> | GET | ✔ | ✔ | Admin Financeiro Gestor Master |  |  | vendas(R), vendas_recibos(R) | — | — |
+| `/v1/vendas/merge-candidates` <sub>hono</sub> | GET | ✔ | ✔ | Admin Master |  |  | vendas(R), vendas_recibos(R) | — | — |
 | `/v1/vendas/merge` <sub>hono</sub> | POST | ✔ | ✔ | Admin Master | ✔ | ✔ | vendas(R/U), vendas_pagamentos(D), vendas_recibos(R), vendas_recibos_notas(U), viagens(U) | — | invalidateSalesReadModels |
 | `/v1/vendas/recibo-complementar-link` <sub>hono</sub> | POST | ✔ | ✔ | Admin Master | ✔ | ✔ | vendas(R), vendas_recibos_complementares(D/UP) | — | invalidateSalesReadModels |
 | `/v1/vendas/recibo-complementar-remove` <sub>hono</sub> | POST | ✔ | ✔ | Admin Master | ✔ | ✔ | vendas_recibos_complementares(D/R) | — | invalidateSalesReadModels |

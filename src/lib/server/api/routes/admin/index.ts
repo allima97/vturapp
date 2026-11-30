@@ -7,6 +7,7 @@ import { handleAdminAuthSetPasswordPost } from './auth-set-password';
 import { handleAdminAvisosGet, handleAdminAvisosPost } from './avisos';
 import { handleAdminAvisosSendPost } from './avisos-send';
 import { handleAdminCrmGet, handleAdminCrmPost } from './crm';
+import { handleAdminCrmTemaArtePost } from './crm-tema-arte';
 import { handleAdminEmailGet, handleAdminEmailPost } from './email';
 import { handleAdminEmailTestPost } from './email-test';
 import { handleAdminEmpresasGet, handleAdminEmpresasPost } from './empresas';
@@ -42,6 +43,7 @@ export const adminRoutes = new Hono<ApiEnv>()
   .post('/avisos', (c) => handleAdminAvisosPost(c.env.event))
   .get('/crm', (c) => handleAdminCrmGet(c.env.event))
   .post('/crm', (c) => handleAdminCrmPost(c.env.event))
+  .post('/crm/tema-arte', (c) => handleAdminCrmTemaArtePost(c.env.event))
   .get('/email', (c) => handleAdminEmailGet(c.env.event))
   .post('/email', (c) => handleAdminEmailPost(c.env.event))
   .get('/empresas', (c) => handleAdminEmpresasGet(c.env.event))

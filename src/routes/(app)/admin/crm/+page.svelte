@@ -12,11 +12,13 @@
   import FieldTextarea from '$lib/components/ui/form/FieldTextarea.svelte';
   import FieldCheckbox from '$lib/components/ui/form/FieldCheckbox.svelte';
   import { toast } from '$lib/stores/ui';
-  import { Plus, Pencil, Trash2, RefreshCw, Image, MessageSquare, Tag } from '$lib/icons';
+  import { Plus, Pencil, Trash2, RefreshCw, Image, MessageSquare, Tag, BookOpen } from '$lib/icons';
+  import EspecificacaoArtesCartao from '$lib/components/admin/EspecificacaoArtesCartao.svelte';
   import { toUserMessage } from '$lib/utils/errors';
 
   import { confirmAction } from '$lib/stores/confirm';
-  import { apiGet, apiPost, isCanceledApiError } from '$lib/services/api';
+  import { apiFetch, apiGet, apiPost, isCanceledApiError } from '$lib/services/api';
+  import FileDropzone from '$lib/components/ui/FileDropzone.svelte';
   import { createLoadGuard } from '$lib/utils/loadGuard';
   type Categoria = { id: string; nome: string; icone: string; sort_order: number; ativo: boolean };
   type Tema = {
@@ -26,6 +28,9 @@
     asset_url: string;
     scope: string;
     ativo: boolean;
+    storage_path?: string | null;
+    width_px?: number | null;
+    height_px?: number | null;
   };
   type Template = {
     id: string;
@@ -49,7 +54,7 @@
   let temas: Tema[] = [];
   let templates: Template[] = [];
   let loading = true;
-  let activeTab: 'categorias' | 'temas' | 'templates' = 'templates';
+  let activeTab: 'categorias' | 'temas' | 'templates' | 'especificacoes' = 'templates';
   let modalOpen = false;
   let saving = false;
   let deletingId = '';
@@ -57,7 +62,68 @@
   let editingEntity: 'categoria' | 'tema' | 'template' = 'template';
 
   let formCategoria = { nome: '', icone: 'pi pi-tag', sort_order: 0, ativo: true };
-  let formTema = { nome: '', categoria_id: '', asset_url: '', scope: 'system', ativo: true };
+  let formTema: {
+    nome: string;
+    categoria_id: string;
+    asset_url: string;
+    scope: string;
+    ativo: boolean;
+    storage_path: string | null;
+    width_px: number | null;
+    height_px: number | null;
+  } = {
+    nome: '',
+    categoria_id: '',
+    asset_url: '',
+    scope: 'system',
+    ativo: true,
+    storage_path: null,
+    width_px: null,
+    height_px: null
+  };
+
+  // Envio da imagem da arte (Admin): grava no armazenamento e preenche a URL do tema.
+  let arteArquivos: FileList | undefined = undefined;
+  let enviandoArte = false;
+  $: avisoMedidaArte =
+    formTema.width_px &&
+    formTema.height_px &&
+    (formTema.width_px !== 1080 || formTema.height_px !== 1080)
+      ? `A imagem tem ${formTema.width_px} × ${formTema.height_px} px. O padrão é 1080 × 1080 (quadrada); outras medidas são esticadas no cartão.`
+      : '';
+
+  async function enviarArte() {
+    const arquivo = arteArquivos?.[0];
+    if (!arquivo) return;
+    if (arquivo.size > 5 * 1024 * 1024) {
+      toast.error('A imagem passa de 5 MB.');
+      return;
+    }
+    enviandoArte = true;
+    try {
+      const corpo = new FormData();
+      corpo.set('arquivo', arquivo);
+      const r = await apiFetch<{
+        storage_path: string;
+        asset_url: string;
+        width_px: number;
+        height_px: number;
+      }>('/api/v1/admin/crm/tema-arte', { method: 'POST', body: corpo });
+      formTema = {
+        ...formTema,
+        asset_url: r.asset_url,
+        storage_path: r.storage_path,
+        width_px: r.width_px,
+        height_px: r.height_px
+      };
+      toast.success('Imagem enviada. Salve o tema para usar a arte.');
+    } catch (err) {
+      toast.error(toUserMessage(err, 'Não foi possível enviar a imagem.'));
+    } finally {
+      enviandoArte = false;
+      arteArquivos = undefined;
+    }
+  }
   let formTemplate = { nome: '', categoria: '', titulo: '', corpo: '', scope: 'user', ativo: true };
   const loadGuard = createLoadGuard();
 
@@ -128,7 +194,16 @@
     if (entity === 'categoria')
       formCategoria = { nome: '', icone: 'pi pi-tag', sort_order: categorias.length, ativo: true };
     else if (entity === 'tema')
-      formTema = { nome: '', categoria_id: '', asset_url: '', scope: 'system', ativo: true };
+      formTema = {
+        nome: '',
+        categoria_id: '',
+        asset_url: '',
+        scope: 'system',
+        ativo: true,
+        storage_path: null,
+        width_px: null,
+        height_px: null
+      };
     else
       formTemplate = { nome: '', categoria: '', titulo: '', corpo: '', scope: 'user', ativo: true };
     modalOpen = true;
@@ -152,7 +227,10 @@
         categoria_id: tema.categoria_id || '',
         asset_url: tema.asset_url || '',
         scope: tema.scope || 'system',
-        ativo: tema.ativo
+        ativo: tema.ativo,
+        storage_path: tema.storage_path || null,
+        width_px: tema.width_px ?? null,
+        height_px: tema.height_px ?? null
       };
     } else {
       const template = item as Template;
@@ -237,7 +315,8 @@
   items={[
     { key: 'templates', label: 'Templates', icon: MessageSquare },
     { key: 'temas', label: 'Temas de Arte', icon: Image },
-    { key: 'categorias', label: 'Categorias', icon: Tag }
+    { key: 'categorias', label: 'Categorias', icon: Tag },
+    { key: 'especificacoes', label: 'Especificações', icon: BookOpen }
   ]}
 />
 
@@ -307,7 +386,7 @@
       </Button>
     </svelte:fragment>
   </DataTable>
-{:else}
+{:else if activeTab === 'categorias'}
   <div class="mb-4 flex justify-end">
     <Button variant="primary" color="financeiro" on:click={() => openNew('categoria')}>
       <Plus size={16} class="mr-2" />
@@ -358,6 +437,8 @@
       />
     {/if}
   </div>
+{:else}
+  <EspecificacaoArtesCartao />
 {/if}
 
 <Dialog
@@ -396,11 +477,50 @@
   {:else if editingEntity === 'tema'}
     <div class="space-y-4">
       <FieldInput id="crm-tema-nome" label="Nome" bind:value={formTema.nome} required />
+      <div class="space-y-2">
+        <FileDropzone
+          id="crm-tema-arquivo"
+          label="Imagem da arte"
+          title={enviandoArte ? 'Enviando…' : 'Clique ou arraste a imagem'}
+          description="PNG, JPG ou WebP · 1080 × 1080 px · até 5 MB"
+          accept="image/png,image/jpeg,image/webp"
+          maxSizeMB={5}
+          disabled={enviandoArte}
+          bind:files={arteArquivos}
+          on:change={enviarArte}
+        />
+        {#if formTema.asset_url}
+          <img
+            src={formTema.asset_url}
+            alt="Arte do tema"
+            class="h-40 w-40 rounded-lg border border-slate-200 object-cover"
+          />
+        {/if}
+        {#if avisoMedidaArte}
+          <p class="text-xs text-amber-700">{avisoMedidaArte}</p>
+        {/if}
+        <p class="text-xs text-slate-500">
+          Para criar uma arte nova sem o texto encavalar na decoração, veja
+          <button
+            type="button"
+            class="font-medium text-blue-700 underline hover:text-blue-800"
+            on:click={() => {
+              modalOpen = false;
+              activeTab = 'especificacoes';
+            }}>as especificações de artes</button
+          >.
+        </p>
+      </div>
       <FieldInput
         id="crm-tema-url"
-        label="URL da Arte"
+        label="Ou informe a URL da arte"
         bind:value={formTema.asset_url}
         placeholder="https://..."
+        on:input={() => {
+          formTema.storage_path = null;
+          formTema.width_px = null;
+          formTema.height_px = null;
+        }}
       />
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <FieldSelect

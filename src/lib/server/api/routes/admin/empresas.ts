@@ -2,10 +2,7 @@
 // (só nome/assinatura do handler e caminhos de import mudaram). Ver src/lib/server/api/app.ts.
 import { json } from '@sveltejs/kit';
 import type { RequestEvent } from '@sveltejs/kit';
-import {
-  ensureCanManageCompanies,
-  getAccessibleCompanyIds
-} from '$lib/server/admin';
+import { ensureCanManageCompanies, getAccessibleCompanyIds } from '$lib/server/admin';
 import {
   getAdminClient,
   requireAuthenticatedUser,

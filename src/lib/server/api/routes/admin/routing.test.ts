@@ -38,6 +38,9 @@ vi.mock('./crm', () => ({
   handleAdminCrmGet: spy('handleAdminCrmGet'),
   handleAdminCrmPost: spy('handleAdminCrmPost')
 }));
+vi.mock('./crm-tema-arte', () => ({
+  handleAdminCrmTemaArtePost: spy('handleAdminCrmTemaArtePost')
+}));
 vi.mock('./email', () => ({
   handleAdminEmailGet: spy('handleAdminEmailGet'),
   handleAdminEmailPost: spy('handleAdminEmailPost')
@@ -126,6 +129,7 @@ const CASES: Array<[string, string, string, Record<string, string>]> = [
   ['POST', '/api/v1/admin/avisos/send', 'handleAdminAvisosSendPost', {}],
   ['GET', '/api/v1/admin/crm', 'handleAdminCrmGet', {}],
   ['POST', '/api/v1/admin/crm', 'handleAdminCrmPost', {}],
+  ['POST', '/api/v1/admin/crm/tema-arte', 'handleAdminCrmTemaArtePost', {}],
   ['GET', '/api/v1/admin/email', 'handleAdminEmailGet', {}],
   ['POST', '/api/v1/admin/email', 'handleAdminEmailPost', {}],
   ['POST', '/api/v1/admin/email/test', 'handleAdminEmailTestPost', {}],
