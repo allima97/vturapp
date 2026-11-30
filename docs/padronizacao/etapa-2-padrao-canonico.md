@@ -165,6 +165,13 @@ Anatomia implementada:
 4. `inputmode` correto em todos os campos mascarados (§4.2).
 5. Filtros em `BottomSheet` no mobile (§5).
 
+### 9.1 Botões no celular (decisão de 30/11/2026)
+
+- **Padrão:** até 640px, todo botão ocupa a largura toda e os botões de um grupo empilham. Isso vem de uma regra geral do `src/app.css` e foi mantido de propósito: é o visual aprovado nos formulários.
+- **Botões lado a lado** (ícones de mover/remover, setas, grupos pequenos): envolva o grupo em um contêiner com a classe `vtur-actions-inline`. Os botões dentro dele ficam com largura própria (mínimo 2,5rem) e na mesma linha.
+- **Não criar exceções novas no `app.css`** para uma tela só. Se `vtur-actions-inline` não atender, ajuste essa classe para todos.
+- Exceções antigas que continuam valendo: paginação (`vtur-inline-pagination`, `vtur-table-pagination__navigation`), itens do orçamento (`quote-item-head`), cabeçalho e rodapé dos modais (`vtur-dialog__frame-header/footer`).
+
 ---
 
 ## Rastreabilidade

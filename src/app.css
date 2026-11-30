@@ -3185,7 +3185,10 @@ summary.quote-item-head > .quote-item-actions {
     touch-action: manipulation;
   }
 
-  /* Ações ocupam toda a largura disponível e quebram para a próxima linha. */
+  /* Ações ocupam toda a largura disponível e quebram para a próxima linha.
+     Padrão mantido de propósito (decisão de 30/11/2026). Para botões lado a lado,
+     use a classe .vtur-actions-inline no contêiner, em vez de criar outra exceção.
+     Ver docs/padronizacao/etapa-2-padrao-canonico.md §9.1. */
   :where(
     :not(.vtur-topbar, .vtur-topbar *, .vtur-mobile-nav, .vtur-mobile-nav *):has(
       > button,
