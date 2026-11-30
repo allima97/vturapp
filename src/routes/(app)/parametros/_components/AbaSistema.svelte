@@ -207,11 +207,12 @@
   <Card color="financeiro" title="Conciliação e comissionamento">
     <div class="space-y-6">
       <div class="grid gap-4 xl:grid-cols-2">
+        <!-- Regra fixa desde 30/11/2026: a conciliação sempre prevalece (não é mais configurável). -->
         <FieldCheckbox
           label="Conciliação como fonte principal"
-          helper="Faz a movimentação conciliada prevalecer sobre a venda lançada manualmente."
-          bind:checked={sysForm.conciliacao_sobrepoe_vendas}
-          disabled={bloqueado}
+          helper="Sempre ativo: a movimentação conciliada prevalece sobre a venda lançada manualmente."
+          checked={true}
+          disabled={true}
           color="financeiro"
           class_name="rounded-xl border border-slate-200 bg-white px-4 py-4"
         />

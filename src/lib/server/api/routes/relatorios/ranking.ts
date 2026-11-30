@@ -72,7 +72,6 @@ type RankingTeamUserRow = {
 
 type ParametrosComissaoRow = {
   company_id?: string | null;
-  conciliacao_sobrepoe_vendas?: boolean | null;
   usar_taxas_na_meta?: boolean | null;
   foco_valor?: string | null;
 };
@@ -383,7 +382,6 @@ export async function handleRelatoriosRankingGet(event: RequestEvent) {
       );
     }
 
-    let conciliacaoSobrepoeVendas = false;
     let usarTaxasNaMeta = true;
     let focoValor: 'bruto' | 'liquido' = 'bruto';
     if (companyIds.length > 0) {
@@ -403,7 +401,7 @@ export async function handleRelatoriosRankingGet(event: RequestEvent) {
             chunkArray(companyIds).map(async (companyBatch) => {
               const { data, error: parametrosError } = await client
                 .from('parametros_comissao')
-                .select('company_id, conciliacao_sobrepoe_vendas, usar_taxas_na_meta, foco_valor')
+                .select('company_id, usar_taxas_na_meta, foco_valor')
                 .in('company_id', companyBatch)
                 .limit(1000);
 
@@ -415,9 +413,6 @@ export async function handleRelatoriosRankingGet(event: RequestEvent) {
         }
       });
 
-      conciliacaoSobrepoeVendas = (parametrosRows || []).some((row) =>
-        Boolean(row?.conciliacao_sobrepoe_vendas)
-      );
       usarTaxasNaMeta = (parametrosRows || []).some((row) => Boolean(row?.usar_taxas_na_meta));
       const temFocoLiquido = (parametrosRows || []).some(
         (row) => String(row?.foco_valor || '').toLowerCase() === 'liquido'

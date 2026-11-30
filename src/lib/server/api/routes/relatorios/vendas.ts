@@ -107,11 +107,6 @@ type ReportSalesRowLike = {
   vendas_recibos?: ReportReceiptRow[] | null;
 };
 
-type ParametrosComissaoRow = {
-  company_id?: string | null;
-  conciliacao_sobrepoe_vendas?: boolean | null;
-};
-
 type ReportReceiptItem = NonNullable<ReportReceiptRow> & {
   numero_recibo_normalizado?: string | null;
 };
@@ -760,25 +755,6 @@ export async function handleRelatoriosVendasGet(event: RequestEvent) {
         ? await resolveAccessibleClientIds(client, { companyIds, vendedorIds })
         : [];
 
-    let conciliacaoSobrepoeVendas = false;
-    if (companyIds.length > 0) {
-      const parametrosBatchRows = await Promise.all(
-        chunkArray(companyIds).map(async (companyBatch) => {
-          const { data, error: parametrosError } = await client
-            .from('parametros_comissao')
-            .select('company_id, conciliacao_sobrepoe_vendas')
-            .in('company_id', companyBatch)
-            .limit(1000);
-          if (parametrosError) return [] as ParametrosComissaoRow[];
-          return (data || []) as ParametrosComissaoRow[];
-        })
-      );
-      const parametrosRows = parametrosBatchRows.flat();
-      conciliacaoSobrepoeVendas = parametrosRows.some((row) =>
-        Boolean(row?.conciliacao_sobrepoe_vendas)
-      );
-    }
-
     const mergeRowsById = <T extends { id?: string | null }>(baseRows: T[], extraRows: T[]) => {
       const map = new Map<string, T>();
       for (const row of [...baseRows, ...extraRows]) {
@@ -991,17 +967,16 @@ export async function handleRelatoriosVendasGet(event: RequestEvent) {
       const baseRows: ReportSalesViewRow[] = rows
         .map((row) => {
           const recibos = Array.isArray(row?.vendas_recibos) ? row.vendas_recibos : [];
-          const withoutOverridden = conciliacaoSobrepoeVendas
-            ? recibos.filter((recibo) => {
-                const reciboId = String(recibo?.id || '').trim();
-                const reciboNumero = normalizeReceiptNumber(recibo?.numero_recibo);
-                return (
-                  !overriddenReceiptIds.has(reciboId) &&
-                  !suppressedReceiptIds.has(reciboId) &&
-                  !(reciboNumero && suppressedReceiptNumbers.has(reciboNumero))
-                );
-              })
-            : recibos;
+          // A conciliação sempre sobrepõe a venda (regra fixa desde 30/11/2026).
+          const withoutOverridden = recibos.filter((recibo) => {
+            const reciboId = String(recibo?.id || '').trim();
+            const reciboNumero = normalizeReceiptNumber(recibo?.numero_recibo);
+            return (
+              !overriddenReceiptIds.has(reciboId) &&
+              !suppressedReceiptIds.has(reciboId) &&
+              !(reciboNumero && suppressedReceiptNumbers.has(reciboNumero))
+            );
+          });
           const withVendedorEfetivo = withoutOverridden
             .map((recibo) => {
               const vendedorId = vendedorByConcReceiptId.get(String(recibo?.id || '').trim());
@@ -1240,8 +1215,7 @@ export async function handleRelatoriosVendasGet(event: RequestEvent) {
         dataInicio,
         dataFim,
         companyIds,
-        vendedorIds,
-        conciliacaoSobrepoeVendas
+        vendedorIds
       }),
       tags: [
         READ_MODEL_TAGS.sales,

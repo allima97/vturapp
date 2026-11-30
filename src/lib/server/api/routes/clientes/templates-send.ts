@@ -60,6 +60,7 @@ type ThemeSelectionRow = {
   nome: string | null;
   asset_url?: string | null;
   storage_path?: string | null;
+  signature_style?: unknown;
 };
 
 type ScopeValue = 'system' | 'master' | 'gestor' | 'user';
@@ -137,6 +138,59 @@ function extractSignatureTextConfig(signatureStyle?: unknown) {
     hasFooterLead,
     hasConsultantRole
   };
+}
+
+/**
+ * Parâmetros do link do cartão (render.png/svg) enviado no e-mail.
+ * Quem abre o e-mail não está logado, então o gerador não consegue ler o modelo no
+ * banco: o estilo da assinatura vai explícito no link. A prioridade é a mesma do
+ * gerador: o que o modelo define, senão o que o tema define, senão o padrão do gerador.
+ */
+export function montarParametrosCartao(params: {
+  nomeDestinatario: string;
+  titulo: string;
+  corpo: string;
+  assinatura: string;
+  templateSignatureStyle?: unknown;
+  theme?:
+    | (NonNullable<Parameters<typeof resolveThemeAssetMeta>[0]> & {
+        nome?: string | null;
+        signature_style?: unknown;
+      })
+    | null;
+  textOffsetX?: number;
+  textOffsetY?: number;
+  versao: string;
+}) {
+  const cardParams = new URLSearchParams({
+    theme_name: '',
+    nome: params.nomeDestinatario,
+    titulo: params.titulo,
+    corpo: params.corpo,
+    assinatura: params.assinatura,
+    style_overrides: '{}',
+    v: params.versao
+  });
+  if (params.theme) {
+    const themeAsset = resolveThemeAssetMeta(params.theme);
+    cardParams.set('theme_name', String(params.theme.nome || ''));
+    if (themeAsset.asset_url) cardParams.set('theme_asset_url', themeAsset.asset_url);
+  }
+
+  const doModelo = extractSignatureTextConfig(params.templateSignatureStyle);
+  const doTema = extractSignatureTextConfig(params.theme?.signature_style);
+  if (doModelo.hasFooterLead || doTema.hasFooterLead) {
+    cardParams.set('footer_lead', doModelo.hasFooterLead ? doModelo.footerLead : doTema.footerLead);
+  }
+  if (doModelo.hasConsultantRole || doTema.hasConsultantRole) {
+    cardParams.set(
+      'cargo_consultor',
+      doModelo.hasConsultantRole ? doModelo.consultantRole : doTema.consultantRole
+    );
+  }
+  if (params.textOffsetX) cardParams.set('body_offset_x', String(params.textOffsetX));
+  if (params.textOffsetY) cardParams.set('body_offset_y', String(params.textOffsetY));
+  return cardParams;
 }
 
 async function enviarEmailResend(params: {
@@ -354,7 +408,7 @@ export const handleClientesTemplatesSendPost = async (event: RequestEvent) => {
     if (selectedThemeId) {
       const themeResp = await client
         .from('user_message_template_themes')
-        .select('id, user_id, company_id, scope, nome, asset_url, storage_path')
+        .select('id, user_id, company_id, scope, nome, asset_url, storage_path, signature_style')
         .eq('id', selectedThemeId)
         .maybeSingle();
       const { data: themeRow, error: themeError } = themeResp;
@@ -373,24 +427,17 @@ export const handleClientesTemplatesSendPost = async (event: RequestEvent) => {
         selectedTheme = themeRow as ThemeSelectionRow;
       }
     }
-    const textOffsetX = parseBodyOffset(body.textOffsetX);
-    const textOffsetY = parseBodyOffset(body.textOffsetY);
-    const signatureTextConfig = extractSignatureTextConfig(tpl.signature_style);
-
-    const cardParams = new URLSearchParams({
-      theme_name: '',
-      nome: nomeDestinatario,
+    const cardParams = montarParametrosCartao({
+      nomeDestinatario,
       titulo: String(tpl.titulo || ''),
       corpo: String(body.mensagem || tpl.corpo || tpl.titulo || tpl.nome || ''),
       assinatura,
-      style_overrides: '{}',
-      v: String(Date.now())
+      templateSignatureStyle: tpl.signature_style,
+      theme: selectedTheme,
+      textOffsetX: parseBodyOffset(body.textOffsetX),
+      textOffsetY: parseBodyOffset(body.textOffsetY),
+      versao: String(Date.now())
     });
-    if (selectedTheme) {
-      const themeAsset = resolveThemeAssetMeta(selectedTheme);
-      cardParams.set('theme_name', String(selectedTheme.nome || ''));
-      if (themeAsset.asset_url) cardParams.set('theme_asset_url', themeAsset.asset_url);
-    }
 
     const cardUrlPng = `${origin}/api/v1/cards/render.png?${cardParams.toString()}`;
     const cardUrlSvg = `${origin}/api/v1/cards/render.svg?${cardParams.toString()}`;

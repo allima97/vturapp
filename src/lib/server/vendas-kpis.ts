@@ -91,10 +91,6 @@ type IdOnlyRow = {
   id?: string | null;
 };
 
-type CompanyIdOnlyRow = {
-  company_id?: string | null;
-};
-
 type VendaRowWithReceiptAliases = ReportVendaRow & {
   recibos?: ReportReceiptRow[] | null;
   vendas_recibos?: ReportReceiptRow[] | null;
@@ -426,36 +422,6 @@ async function fetchBaixaRacVendedorIds(client: DataClient, companyIds: string[]
   return uniqueCleanStrings(batchRows.flat().map((row) => row?.id));
 }
 
-async function fetchConciliacaoCompanyIds(client: DataClient, companyIds: string[]) {
-  if (companyIds.length === 0) return [] as string[];
-
-  const batchRows = await Promise.all(
-    chunkArray(companyIds).map(async (companyBatch) => {
-      let query = client
-        .from('parametros_comissao')
-        .select('company_id')
-        .eq('conciliacao_sobrepoe_vendas', true);
-
-      query =
-        companyBatch.length === 1
-          ? query.eq('company_id', companyBatch[0])
-          : query.in('company_id', companyBatch);
-
-      const { data, error } = await query;
-      if (error) throw error;
-      return (data || []) as CompanyIdOnlyRow[];
-    })
-  );
-
-  const companyIdSet = new Set<string>();
-  for (const row of batchRows.flat()) {
-    const companyId = toStr(row?.company_id);
-    if (companyId) companyIdSet.add(companyId);
-  }
-
-  return Array.from(companyIdSet);
-}
-
 async function carregarTermosNaoComissionaveis(client: DataClient): Promise<string[]> {
   return getCachedReadModel({
     key: buildReadModelCacheKey('vendas-kpis:termos-nao-comissionaveis', {}),
@@ -545,10 +511,9 @@ async function fetchResolvedRowsUncached(
   const initialVendedorIds = params.deferVendedorScopeFilter ? [] : params.vendedorIds;
 
   // --- Fase 1: buscar dados independentes em paralelo ---
-  // baixaRac e conciliacaoCompanyIds são independentes entre si e das vendas.
-  const [baixaRacIds, conciliacaoCompanyIds, rawRows] = await Promise.all([
+  // baixaRac é independente das vendas.
+  const [baixaRacIds, rawRows] = await Promise.all([
     fetchBaixaRacVendedorIds(client, normalizedCompanyIds).catch(() => [] as string[]),
-    fetchConciliacaoCompanyIds(client, normalizedCompanyIds).catch(() => [] as string[]),
     fetchSalesReportRows(client, {
       companyIds: normalizedCompanyIds,
       vendedorIds: initialVendedorIds,
@@ -721,11 +686,9 @@ async function fetchResolvedRowsUncached(
       .map((item) => normalizeReceiptNumber(item.documento))
       .filter(Boolean)
   );
-  const overrideCompanySet = new Set(conciliacaoCompanyIds);
 
   const baseRows = rows.map((row) => {
     const recibos = normalizeReceiptRows(row?.vendas_recibos);
-    const shouldOverrideCompany = overrideCompanySet.has(toStr(row?.company_id));
     const withoutSuppressed = recibos.filter((recibo) => {
       const reciboId = toStr(recibo?.id);
       const reciboNumero = normalizeReceiptNumber(recibo?.numero_recibo);
@@ -734,9 +697,11 @@ async function fetchResolvedRowsUncached(
         !(reciboNumero && suppressedReceiptNumbers.has(reciboNumero))
       );
     });
-    const withoutOverridden = shouldOverrideCompany
-      ? withoutSuppressed.filter((recibo) => !overriddenReceiptIds.has(toStr(recibo?.id)))
-      : withoutSuppressed;
+    // A conciliação sempre sobrepõe a venda: o recibo conciliado substitui o lançado
+    // (regra fixa desde 30/11/2026; o parâmetro "conciliação sobrepõe vendas" não é mais consultado).
+    const withoutOverridden = withoutSuppressed.filter(
+      (recibo) => !overriddenReceiptIds.has(toStr(recibo?.id))
+    );
 
     return {
       ...row,
