@@ -148,7 +148,25 @@
     }
   }
 
+  function faltaObrigatorio(): string {
+    if (editingEntity === 'categoria') return formCategoria.nome.trim() ? '' : 'Informe o nome.';
+    if (editingEntity === 'tema') {
+      if (!formTema.nome.trim()) return 'Informe o nome do tema.';
+      if (!formTema.asset_url.trim()) return 'Envie a imagem da arte ou informe a URL.';
+      return '';
+    }
+    if (!formTemplate.nome.trim()) return 'Informe o nome do template.';
+    if (!formTemplate.titulo.trim()) return 'Informe o título do template.';
+    if (!formTemplate.corpo.trim()) return 'Informe a mensagem do template.';
+    return '';
+  }
+
   async function saveEntity() {
+    const falta = faltaObrigatorio();
+    if (falta) {
+      toast.error(falta);
+      return;
+    }
     saving = true;
     try {
       const data =

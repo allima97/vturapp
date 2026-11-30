@@ -3,7 +3,7 @@ import { applyD1Migrations, env } from 'cloudflare:test';
 import { expect, it } from 'vitest';
 import { createDataClient } from '$lib/server/data/query';
 
-import { prepararTema, respostaRecusaBanco } from './crm';
+import { prepararTema, prepararTemplate, respostaRecusaBanco } from './crm';
 
 async function preparar() {
   await applyD1Migrations(env.DB, env.TEST_MIGRATIONS);
@@ -130,4 +130,27 @@ it('recusas reais do banco viram mensagens claras (400/409) em vez de 500', asyn
   expect(r2.status).toBe(409);
 
   expect(respostaRecusaBanco({ message: 'network down' }, 'salvar')).toBeNull();
+});
+
+it('template novo do Admin é criado com dono, estilos e layout padrão', async () => {
+  const { client, userId } = await preparar();
+  // Mesmo formato que a tela Admin → CRM → Templates envia.
+  const form = {
+    nome: 'Feliz aniversário',
+    categoria: 'Aniversário',
+    titulo: 'Feliz Aniversário!',
+    corpo: 'Que seu novo ano seja cheio de viagens.',
+    scope: 'user',
+    ativo: true
+  };
+  const { error: cru } = await client.from('user_message_templates').insert(form);
+  expect(cru).not.toBeNull();
+
+  const { data, error } = await client
+    .from('user_message_templates')
+    .insert(prepararTemplate(form, 'insert', userId))
+    .select('id, user_id, layout_key')
+    .single();
+  expect(error, JSON.stringify(error)).toBeNull();
+  expect(data).toMatchObject({ user_id: userId, layout_key: 'master-card-v1' });
 });

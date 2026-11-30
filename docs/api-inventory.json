@@ -829,6 +829,7 @@
       "rpcs": [],
       "invalidations": [],
       "imports": [
+        "$lib/cards/officialLibrary",
         "$lib/cards/themeAssetMeta",
         "$lib/server/api/sveltekit",
         "$lib/server/httpCache",
@@ -836,7 +837,7 @@
         "$lib/server/v1"
       ],
       "mutates": false,
-      "lines": 270
+      "lines": 290
     },
     {
       "route": "/api/v1/admin/email",

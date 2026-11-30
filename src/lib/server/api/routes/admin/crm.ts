@@ -13,6 +13,7 @@ import {
 import { DYNAMIC_READ_HEADERS, NO_STORE_HEADERS } from '$lib/server/httpCache';
 import { readJsonBodyLimited, rejectCrossOriginRequest } from '$lib/server/requestGuards';
 import { resolveThemeAssetMeta } from '$lib/cards/themeAssetMeta';
+import { MASTER_LAYOUT_KEY } from '$lib/cards/officialLibrary';
 
 const MAX_ADMIN_CRM_BODY_BYTES = 256 * 1024;
 
@@ -120,6 +121,23 @@ export async function prepararTema(
     if (!out[estilo] || typeof out[estilo] !== 'object') out[estilo] = {};
   }
   if (!String(out.scope || '').trim()) out.scope = 'system';
+  return out;
+}
+
+// Template novo: user_id, estilos e layout_key são NOT NULL e o formulário do Admin não os envia.
+export function prepararTemplate(
+  dados: Record<string, unknown>,
+  modo: 'insert' | 'update',
+  userId: string
+): Record<string, unknown> {
+  const out: Record<string, unknown> = { ...dados };
+  if (modo === 'update') return out;
+  if (!out.user_id) out.user_id = userId;
+  for (const estilo of ['title_style', 'body_style', 'signature_style'] as const) {
+    if (!out[estilo] || typeof out[estilo] !== 'object') out[estilo] = {};
+  }
+  if (!String(out.layout_key || '').trim()) out.layout_key = MASTER_LAYOUT_KEY;
+  if (!String(out.scope || '').trim()) out.scope = 'user';
   return out;
 }
 
@@ -232,7 +250,9 @@ export async function handleAdminCrmPost(event: RequestEvent) {
       const dados =
         entity === 'tema'
           ? await prepararTema(client, payloadObject, atualizar ? 'update' : 'insert', user.id)
-          : payloadObject;
+          : entity === 'template'
+            ? prepararTemplate(payloadObject, atualizar ? 'update' : 'insert', user.id)
+            : payloadObject;
       if (atualizar) {
         const { error: updateError } = await client.from(table).update(dados).eq('id', id);
         if (updateError) {

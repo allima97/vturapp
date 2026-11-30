@@ -26,7 +26,7 @@ export type CardLibraryTemplateRow = {
   signature_style: Record<string, unknown>;
 };
 
-const MASTER_LAYOUT_KEY = 'master-card-v1';
+export const MASTER_LAYOUT_KEY = 'master-card-v1';
 
 const LEGACY_THEME_NAMES = [
   'aniversario_base_clean',
