@@ -95,6 +95,9 @@
     settings?: CrmSettings | null;
   };
 
+  // Texto (mensagem do CRM) que pode acompanhar um tema: oficial, do Admin ou do próprio usuário.
+  type AvisoTexto = { id: string; nome: string; assunto: string; conteudo: string };
+
   type AvisoTemplate = {
     id: string;
     nome: string;
@@ -105,6 +108,7 @@
     mensagem_id: string | null;
     theme_id: string;
     theme_asset_url: string;
+    textos: AvisoTexto[];
   };
 
   export let open: boolean = false;
@@ -120,6 +124,7 @@
   let canalAtivo: CanalAviso = 'whatsapp';
   let temaSelecionado = 'all';
   let templateSelecionado = '';
+  let textoSelecionado = '';
   let mensagemPersonalizada = '';
   let previewCardUrl = '';
   let previewTextColor = '';
@@ -136,6 +141,7 @@
   let historicoIndisponivel = false;
   let lastTemaSelecionado = 'all';
   let lastTemplateSelecionado = '';
+  let lastTextoSelecionado = '';
   const templatesGuard = createLoadGuard();
   const historicoGuard = createLoadGuard();
 
@@ -301,9 +307,11 @@
 
   $: isAniversariante = clienteNascimento ? isBirthdayToday(clienteNascimento) : false;
   $: templateAtual = templates.find((t) => t.id === templateSelecionado);
-  $: assuntoAtual = templateAtual?.assunto
-    ? aplicarVariaveis(templateAtual.assunto)
-    : `Aviso para ${clienteNome.split(' ')[0] || clienteNome}`;
+  $: textoAtual = templateAtual?.textos?.find((t) => t.id === textoSelecionado) || null;
+  $: assuntoAtual =
+    textoAtual?.assunto || templateAtual?.assunto
+      ? aplicarVariaveis(String(textoAtual?.assunto || templateAtual?.assunto))
+      : `Aviso para ${clienteNome.split(' ')[0] || clienteNome}`;
 
   $: if (open && !modalReady) {
     modalReady = true;
@@ -322,6 +330,7 @@
     canalAtivo = clienteTelefone ? 'whatsapp' : 'email';
     temaSelecionado = initialTema || 'all';
     templateSelecionado = '';
+    textoSelecionado = '';
     mensagemPersonalizada = '';
     await Promise.all([carregarTemplates(), carregarHistorico()]);
 
@@ -423,6 +432,27 @@
           const assunto = String(selectedMessage?.titulo || '').trim() || greetingByTheme;
           const conteudo = stripLegacyGreeting(String(selectedMessage?.corpo || ''));
 
+          // Textos oferecidos no campo "Texto": os da mesma ocasião do tema e os da mesma
+          // categoria (ou gerais). O pré-selecionado continua sendo o escolhido acima.
+          const candidatos = [
+            ...(selectedMessage ? [selectedMessage] : []),
+            ...bucketMatchedMessages,
+            ...ranked.filter((item) => item.categoryRank >= 3).map((item) => item.message)
+          ];
+          const vistos = new Set<string>();
+          const textos: AvisoTexto[] = [];
+          for (const message of candidatos) {
+            const id = String(message?.id || '').trim();
+            if (!id || vistos.has(id)) continue;
+            vistos.add(id);
+            textos.push({
+              id,
+              nome: String(message?.nome || message?.titulo || 'Texto'),
+              assunto: String(message?.titulo || '').trim() || greetingByTheme,
+              conteudo: stripLegacyGreeting(String(message?.corpo || ''))
+            });
+          }
+
           return {
             id: String(theme?.id || ''),
             nome: String(theme?.nome || 'Template CRM'),
@@ -431,7 +461,8 @@
             conteudo,
             mensagem_id: selectedMessage?.id ? String(selectedMessage.id) : null,
             theme_id: String(theme?.id || ''),
-            theme_asset_url: String(theme?.asset_url || '')
+            theme_asset_url: String(theme?.asset_url || ''),
+            textos
           };
         })
         .filter((item) => item.id)
@@ -456,7 +487,10 @@
               theme_id: String(message?.theme_id || ''),
               theme_asset_url: String(
                 crmThemesById[String(message?.theme_id || '')]?.asset_url || ''
-              )
+              ),
+              textos: message?.id
+                ? [{ id: String(message.id), nome: nome || 'Texto', assunto, conteudo }]
+                : []
             };
           })
           .filter((item) => item.id)
@@ -510,8 +544,21 @@
   function aplicarTemplate() {
     const template = templates.find((t) => t.id === templateSelecionado);
     if (template) {
-      mensagemPersonalizada = aplicarVariaveis(template.conteudo || template.mensagem || '');
+      const preferido =
+        template.textos.find((t) => t.id === template.mensagem_id) || template.textos[0] || null;
+      textoSelecionado = preferido?.id || '';
+      lastTextoSelecionado = textoSelecionado;
+      mensagemPersonalizada = aplicarVariaveis(
+        preferido?.conteudo || template.conteudo || template.mensagem || ''
+      );
     }
+  }
+
+  function aplicarTexto() {
+    const texto = templates
+      .find((t) => t.id === templateSelecionado)
+      ?.textos.find((t) => t.id === textoSelecionado);
+    if (texto) mensagemPersonalizada = aplicarVariaveis(texto.conteudo);
   }
 
   function focarEdicaoMensagem() {
@@ -642,6 +689,16 @@
       ? templates
       : templates.filter((item) => String(item?.tipo || 'geral') === temaSelecionado);
 
+  $: textoOptions = (templateAtual?.textos || []).map((texto) => ({
+    label: texto.nome,
+    value: texto.id
+  }));
+
+  $: if (textoSelecionado !== lastTextoSelecionado) {
+    lastTextoSelecionado = textoSelecionado;
+    if (textoSelecionado) aplicarTexto();
+  }
+
   $: templateOptions = [
     {
       label: templatesFiltrados.length ? 'Selecione o template' : 'Nenhum template disponível',
@@ -658,6 +715,7 @@
     !templatesFiltrados.some((item) => item.id === templateSelecionado)
   ) {
     templateSelecionado = '';
+    textoSelecionado = '';
     mensagemPersonalizada = '';
   }
 
@@ -800,6 +858,19 @@
             placeholder={null}
             class_name="w-full"
           />
+
+          {#if textoOptions.length > 1}
+            <div class="sm:col-span-2">
+              <FieldSelect
+                id="aviso-texto"
+                label="Texto"
+                bind:value={textoSelecionado}
+                options={textoOptions}
+                placeholder={null}
+                class_name="w-full"
+              />
+            </div>
+          {/if}
         </div>
       {/if}
     </div>
