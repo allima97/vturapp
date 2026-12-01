@@ -55,4 +55,17 @@ describe('buildVoucherPreviewDocument — escape de HTML (XSS)', () => {
       expect(html).not.toMatch(/onerror="alert/);
     }
   );
+
+  // A pré-visualização roda num iframe com sandbox sem 'allow-scripts': o documento
+  // não pode depender de script (nem trazer nenhum).
+  it.each(['special_tours', 'europamundo', 'sato_tours'] as const)(
+    'gera documento sem script (%s)',
+    (provider) => {
+      const html = buildVoucherPreviewDocument(voucherMalicioso(provider));
+      expect(html).not.toMatch(/<script\b/i);
+      // atributo de evento dentro de uma tag (o texto escapado, como onerror=&quot;, não conta)
+      expect(html).not.toMatch(/<[^>]*\son[a-z]+\s*=[^>]*>/i);
+      expect(html).not.toMatch(/(href|src)\s*=\s*["']?\s*javascript:/i);
+    }
+  );
 });
