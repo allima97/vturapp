@@ -34,8 +34,8 @@ essas áreas lisas e claras e pôr toda a decoração nas bordas e cantos livres
 | Zona            | Horizontal (px) | Vertical (px) | O que vai ali                                                    |
 | --------------- | --------------- | ------------- | ---------------------------------------------------------------- |
 | Título          | 120 → 960       | 150 → 310     | "Feliz Aniversário!", centralizado, até 2 linhas, serifada 65 px |
-| Nome do cliente | 215 → 855       | 330 → 400     | "Maria,", à esquerda, 48 px                                      |
-| Mensagem        | 215 → 1060      | 430 → 845     | texto corrido à esquerda, 42 px, 6–8 linhas                      |
+| Nome do cliente | 165 → 805       | 330 → 400     | "Maria,", à esquerda, 48 px                                      |
+| Mensagem        | 165 → 1010      | 430 → 845     | texto corrido à esquerda, 42 px, 6–8 linhas                      |
 | Assinatura      | 390 → 890       | 850 → 960     | frase do rodapé, nome e cargo do consultor                       |
 | Logo VTUR       | 848 → 968       | 848 → 968     | quadrado de 120 px, colocado pelo sistema                        |
 

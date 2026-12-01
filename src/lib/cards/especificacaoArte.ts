@@ -38,13 +38,13 @@ export const ZONAS_RESERVADAS: ZonaReservada[] = [
   },
   {
     zona: 'Nome do cliente',
-    x: [215, 855],
+    x: [165, 805],
     y: [330, 400],
     conteudo: '"Maria,", alinhado à esquerda, 48 px'
   },
   {
     zona: 'Mensagem',
-    x: [215, 1060],
+    x: [165, 1010],
     y: [430, 845],
     conteudo: 'Texto corrido à esquerda, 42 px, até 6–8 linhas'
   },

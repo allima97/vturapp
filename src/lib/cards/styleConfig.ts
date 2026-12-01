@@ -74,7 +74,7 @@ const MASTER_SECTION_STYLES: CardStyleMap = {
     lineHeight: 1.02
   },
   clientName: {
-    x: 215,
+    x: 165,
     y: 380,
     maxWidth: 640,
     fontSize: 48,
@@ -85,7 +85,7 @@ const MASTER_SECTION_STYLES: CardStyleMap = {
     lineHeight: 1.04
   },
   body: {
-    x: 215,
+    x: 165,
     y: 480,
     maxWidth: 840,
     fontSize: 42,
