@@ -13,6 +13,33 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#1E1B4B" />
     <meta name="description" content="VTUR - Sistema de Gestão de Viagens" />
+    <script nonce="%sveltekit.nonce%">
+      // Logo após um deploy, a página pode citar arquivos JS que ainda não chegaram
+      // ao servidor (ou que já saíram). Recarrega uma vez, no máximo a cada 30 s.
+      (function () {
+        var CHAVE = 'vtur:recarga-versao';
+        var FALHA = /Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module|Unable to preload CSS/i;
+        function recarregar() {
+          try {
+            var ultimo = Number(sessionStorage.getItem(CHAVE) || 0);
+            if (Date.now() - ultimo < 30000) return false;
+            sessionStorage.setItem(CHAVE, String(Date.now()));
+          } catch (e) {
+            return false;
+          }
+          location.reload();
+          return true;
+        }
+        window.addEventListener('vite:preloadError', function (event) {
+          if (recarregar()) event.preventDefault();
+        });
+        window.addEventListener('unhandledrejection', function (event) {
+          var motivo = event.reason;
+          var msg = String((motivo && motivo.message) || motivo || '');
+          if (FALHA.test(msg) && recarregar()) event.preventDefault();
+        });
+      })();
+    </script>
     %sveltekit.head%
   </head>
   <body data-sveltekit-preload-data="hover">

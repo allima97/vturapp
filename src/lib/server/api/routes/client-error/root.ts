@@ -85,5 +85,6 @@ export const handleClientErrorPost = async ({
     logServerError('CLIENT_ERROR_PARSE', err);
   }
 
-  return json(null, { status: 204, headers: NO_STORE_HEADERS });
+  // 204 não pode ter corpo: json(null) envia "null" e o runtime responde 500.
+  return new Response(null, { status: 204, headers: NO_STORE_HEADERS });
 };
