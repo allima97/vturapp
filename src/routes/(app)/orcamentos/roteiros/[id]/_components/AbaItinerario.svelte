@@ -29,6 +29,26 @@
     abrirGeracaoIA?: () => void;
   } = $props();
 
+  let menuAdicionarAberto = $state(false);
+  let menuAdicionarEl: HTMLDivElement | undefined = $state();
+
+  function adicionarDia(posicao: 'inicio' | 'fim') {
+    dias = posicao === 'inicio' ? addItem(dias, newDia, -1) : addItem(dias, newDia);
+    menuAdicionarAberto = false;
+  }
+
+  function clicarAdicionarDia() {
+    // Sem dias ainda, não há início/fim para escolher.
+    if (dias.length === 0) adicionarDia('fim');
+    else menuAdicionarAberto = !menuAdicionarAberto;
+  }
+
+  function fecharMenuAoClicarFora(event: MouseEvent) {
+    if (menuAdicionarAberto && !menuAdicionarEl?.contains(event.target as Node)) {
+      menuAdicionarAberto = false;
+    }
+  }
+
   function tituloDia(dia: RotDia, index: number) {
     const percurso = String(dia.percurso ?? '').trim() || `Dia ${index + 1}`;
     const data = String(dia.data ?? '').trim();
@@ -37,6 +57,13 @@
     return `${percurso} - ${formatada === '-' ? data : formatada.replaceAll('/', '-')}`;
   }
 </script>
+
+<svelte:window
+  onclick={fecharMenuAoClicarFora}
+  onkeydown={(event) => {
+    if (event.key === 'Escape') menuAdicionarAberto = false;
+  }}
+/>
 
 <Card title="Itinerário dia a dia" color="clientes">
   <div class="mb-3 flex flex-wrap gap-2">
@@ -70,17 +97,47 @@
     >
       Buscar dias no banco
     </Button>
-    <Button
-      type="button"
-      variant="secondary"
-      size="sm"
-      on:click={() => {
-        dias = addItem(dias, newDia);
-      }}
-    >
-      <Plus size={13} class="mr-1" />
-      Adicionar dia
-    </Button>
+    <div class="relative" bind:this={menuAdicionarEl}>
+      <Button
+        type="button"
+        variant="secondary"
+        size="sm"
+        ariaHaspopup={dias.length > 0 ? 'menu' : null}
+        ariaExpanded={dias.length > 0 ? menuAdicionarAberto : null}
+        ariaControls={dias.length > 0 ? 'menu-adicionar-dia' : null}
+        on:click={clicarAdicionarDia}
+      >
+        <Plus size={13} class="mr-1" />
+        Adicionar dia
+        {#if dias.length > 0}
+          <ChevronDown size={13} class="ml-1" />
+        {/if}
+      </Button>
+      {#if menuAdicionarAberto}
+        <div
+          id="menu-adicionar-dia"
+          role="menu"
+          class="absolute left-0 z-20 mt-1 w-56 overflow-hidden rounded-lg border border-slate-200 bg-white py-1 shadow-lg"
+        >
+          <button
+            type="button"
+            role="menuitem"
+            class="block w-full px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50"
+            onclick={() => adicionarDia('inicio')}
+          >
+            No início do roteiro
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            class="block w-full px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50"
+            onclick={() => adicionarDia('fim')}
+          >
+            No final do roteiro
+          </button>
+        </div>
+      {/if}
+    </div>
   </div>
 
   {#if dias.length === 0}

@@ -142,6 +142,29 @@ describe('roteiro: datas dos hotéis', () => {
 });
 
 describe('roteiro: aba Itinerário', () => {
+  it('adiciona dia no início ou no final do roteiro', () => {
+    const t = montar(ItinerarioHarness);
+    t.botao('Adicionar dia').click();
+    flushSync();
+    expect(t.get().dias).toHaveLength(1);
+    t.get().dias[0].percurso = 'Primeiro';
+
+    t.botao('Adicionar dia').click();
+    flushSync();
+    t.botao('No início do roteiro').click();
+    flushSync();
+    expect(t.get().dias.map((d: AnyRecord) => d.percurso)).toEqual(['', 'Primeiro']);
+    expect(t.get().dias.map((d: AnyRecord) => d.ordem)).toEqual([0, 1]);
+    expect(t.target.querySelector('[role="menu"]')).toBeNull();
+
+    t.botao('Adicionar dia').click();
+    flushSync();
+    t.botao('No final do roteiro').click();
+    flushSync();
+    expect(t.get().dias.map((d: AnyRecord) => d.percurso)).toEqual(['', 'Primeiro', '']);
+    t.fim();
+  });
+
   it('mantém os dias recolhidos e permite abrir, editar e fechar sem perder os dados', () => {
     const t = montar(ItinerarioHarness);
     t.botao('Importar dia a dia').click();
@@ -157,7 +180,10 @@ describe('roteiro: aba Itinerário', () => {
     expect(t.get().showDiasBusca).toBe(true);
 
     t.botao('Adicionar dia').click();
+    flushSync();
     t.botao('Adicionar dia').click();
+    flushSync();
+    t.botao('No final do roteiro').click();
     flushSync();
     expect(t.get().dias).toHaveLength(2);
 
