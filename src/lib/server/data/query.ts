@@ -510,6 +510,11 @@ export function prepareWrite(
   if (columns.updated_at && mode === 'update') {
     out.updated_at = new Date().toISOString();
   }
+  // No Postgres, created_at tinha DEFAULT now(); no D1 a coluna não tem default,
+  // então quem não informa a data gravava NULL (ex.: logs sem data).
+  if (columns.created_at && mode === 'insert' && out.created_at == null) {
+    out.created_at = new Date().toISOString();
+  }
   for (const key of Object.keys(out)) {
     if (!columns[key]) delete out[key];
   }
