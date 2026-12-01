@@ -34,13 +34,13 @@ essas áreas lisas e claras e pôr toda a decoração nas bordas e cantos livres
 | Zona            | Horizontal (px) | Vertical (px) | O que vai ali                                                    |
 | --------------- | --------------- | ------------- | ---------------------------------------------------------------- |
 | Título          | 120 → 960       | 150 → 310     | "Feliz Aniversário!", centralizado, até 2 linhas, serifada 65 px |
-| Nome do cliente | 165 → 805       | 330 → 400     | "Maria,", à esquerda, 48 px                                      |
-| Mensagem        | 165 → 1010      | 430 → 845     | texto corrido à esquerda, 42 px, 6–8 linhas                      |
+| Nome do cliente | 290 → 930       | 330 → 400     | "Maria,", à esquerda, 48 px                                      |
+| Mensagem        | 290 → 1010      | 430 → 845     | texto corrido à esquerda, 42 px, 6–8 linhas                      |
 | Assinatura      | 390 → 890       | 850 → 960     | frase do rodapé, nome e cargo do consultor                       |
 | Logo VTUR       | 848 → 968       | 848 → 968     | quadrado de 120 px, colocado pelo sistema                        |
 
 Livre para decoração: faixa de cima (0–140 px), faixa de baixo (970–1080 px), faixa da esquerda
-(0–110 px), canto superior direito (970–1080 × 0–330 px), canto inferior esquerdo (0–380 × 850–1080 px).
+(0–270 px), canto superior direito (970–1080 × 0–330 px), canto inferior esquerdo (0–380 × 850–1080 px).
 
 A lateral direita não é livre na altura da mensagem (430–845 px): as linhas longas chegam a 1060 px.
 
@@ -66,7 +66,7 @@ Formato: imagem quadrada 1080 x 1080 px, sem nenhum texto, letra, número ou log
 A imagem anexa é um guia de layout. As caixas coloridas são onde o sistema vai escrever o texto: essas áreas devem ficar com fundo liso e claro (creme ou branco), sem nenhum objeto, flor, linha ou confete por cima. As áreas verdes são as únicas onde pode haver decoração.
 
 Composição:
-- Trate a arte como uma moldura: ramos, folhas e detalhes contornando as bordas (faixa de 140 px no topo, 110 px na esquerda, 110 px embaixo).
+- Trate a arte como uma moldura: ramos, folhas e detalhes contornando as bordas (faixa de 140 px no topo, 270 px na esquerda, 110 px embaixo).
 - Elemento temático principal ([balões e uma mala de viagem]) apenas no canto inferior esquerdo, dentro de 380 x 230 px.
 - Detalhe secundário opcional ([um pequeno avião]) apenas no canto superior direito, dentro de 110 x 330 px.
 - O centro do cartão, de 120 a 1060 px na horizontal e de 150 a 960 px na vertical, fica limpo e claro.
@@ -84,7 +84,7 @@ Format: square image, 1080 x 1080 px, with no text, letters, numbers or logos an
 The attached image is a layout guide. The colored boxes are where the system will write text: keep those areas plain and light (cream or white), with no objects, flowers, lines or confetti over them. Only the green areas may contain decoration.
 
 Composition:
-- Treat the artwork as a frame: branches, leaves and small details around the edges (140 px band at the top, 110 px on the left, 110 px at the bottom).
+- Treat the artwork as a frame: branches, leaves and small details around the edges (140 px band at the top, 270 px on the left, 110 px at the bottom).
 - Main themed element ([balloons and a suitcase]) only in the bottom-left corner, within 380 x 230 px.
 - Optional secondary detail ([a small airplane]) only in the top-right corner, within 110 x 330 px.
 - The center of the card, from 120 to 1060 px horizontally and 150 to 960 px vertically, stays clean and light.

@@ -87,7 +87,7 @@ it('CRM Admin: aba Especificações mostra layout, prompt e imagem-guia', async 
     const painel = target.querySelector('[data-testid="crm-especificacao-artes"]')!;
     expect(painel).toBeTruthy();
     expect(painel.textContent).toContain('1080 × 1080 px');
-    expect(painel.textContent).toContain('165 → 1010');
+    expect(painel.textContent).toContain('290 → 1010');
     const guia = painel.querySelector('img')!;
     expect(guia.getAttribute('src')).toBe(
       '/assets/cards/especificacao/guia-layout-cartao-vturapp.png'
