@@ -1,6 +1,6 @@
 <script lang="ts">
   import { fade } from 'svelte/transition';
-  import { Copy, FileDown, Pencil, Printer, Trash2 } from '$lib/icons';
+  import { Copy, FileDown, Pencil, Printer, Trash2, X } from '$lib/icons';
   import Button from '../ui/Button.svelte';
   import LoadingState from '../ui/LoadingState.svelte';
   import { buildVoucherPreviewDocument } from '../../vouchers/preview';
@@ -154,29 +154,67 @@
         </p>
       </div>
 
-      <div class="voucher-preview__actions shrink-0">
+      <div class="voucher-preview__actions vtur-actions-inline shrink-0">
         <!-- Botões com ícones apenas no mobile, texto no desktop -->
-        <Button variant="primary" on:click={handleEdit} class_name="px-2! md:px-4!">
+        <Button
+          variant="primary"
+          on:click={handleEdit}
+          ariaLabel="Editar"
+          title="Editar"
+          class_name="px-2! md:px-4!"
+        >
           <Pencil size={18} />
           <span class="ml-2 hidden md:inline">Editar</span>
         </Button>
-        <Button variant="secondary" on:click={handlePrint} class_name="px-2! md:px-4!">
+        <Button
+          variant="secondary"
+          on:click={handlePrint}
+          ariaLabel="Imprimir"
+          title="Imprimir"
+          class_name="px-2! md:px-4!"
+        >
           <Printer size={18} />
           <span class="ml-2 hidden md:inline">Imprimir</span>
         </Button>
-        <Button variant="primary" on:click={handleSavePdf} class_name="px-2! md:px-4!">
+        <Button
+          variant="primary"
+          on:click={handleSavePdf}
+          ariaLabel="Salvar PDF"
+          title="Salvar PDF"
+          class_name="px-2! md:px-4!"
+        >
           <FileDown size={18} />
           <span class="ml-2 hidden md:inline">Salvar PDF</span>
         </Button>
-        <Button variant="secondary" on:click={handleDuplicate} class_name="px-2! md:px-4!">
+        <Button
+          variant="secondary"
+          on:click={handleDuplicate}
+          ariaLabel="Duplicar"
+          title="Duplicar"
+          class_name="px-2! md:px-4!"
+        >
           <Copy size={18} />
           <span class="ml-2 hidden md:inline">Duplicar</span>
         </Button>
-        <Button variant="danger" on:click={handleDelete} class_name="px-2! md:px-4!">
+        <Button
+          variant="danger"
+          on:click={handleDelete}
+          ariaLabel="Excluir voucher"
+          title="Excluir voucher"
+          class_name="px-2! md:px-4!"
+        >
           <Trash2 size={18} />
           <span class="ml-2 hidden md:inline">Excluir voucher</span>
         </Button>
-        <Button variant="secondary" on:click={close}>Fechar</Button>
+        <Button
+          variant="secondary"
+          on:click={close}
+          ariaLabel="Fechar"
+          title="Fechar"
+          class_name="px-2! md:px-3!"
+        >
+          <X size={18} />
+        </Button>
       </div>
     </header>
 
@@ -265,11 +303,18 @@
       gap: 0.75rem;
     }
 
+    /* Celular: todos os botões numa linha só, dividindo a largura por igual
+       (vencem a regra geral de botão com largura total e o vtur-actions-inline). */
     .voucher-preview__actions {
       width: 100%;
-      justify-content: flex-end;
-      flex-wrap: wrap;
-      gap: 0.5rem;
+      flex-wrap: nowrap !important;
+      gap: 0.375rem;
+    }
+
+    .voucher-preview__actions.vtur-actions-inline :global(button.vtur-button.vtur-button) {
+      flex: 1 1 0 !important;
+      min-width: 0 !important;
+      padding-inline: 0.25rem !important;
     }
   }
 </style>
