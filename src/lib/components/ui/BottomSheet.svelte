@@ -7,7 +7,8 @@
   export let snapPoints: number[] = [0.5, 0.85];
   export let startingSnapPoint = 1;
   export let position: 'bottom' | 'top' | 'left' | 'right' = 'bottom';
-  export let showHandle = true;
+  /** Modal centralizado: sem a barrinha de arrastar. */
+  export let showHandle = false;
   /** O X no cabeçalho saiu do padrão; o rodapé tem "Cancelar". Mantido para casos especiais. */
   export let showClose = false;
   /** Rodapé padrão: "Cancelar" (secundário) e a ação principal, como nos modais. */

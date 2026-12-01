@@ -28,7 +28,7 @@
     snapPoints = [0.5, 0.85],
     startingSnapPoint = 1,
     position = 'bottom',
-    showHandle = true,
+    showHandle = false,
     showClose = false,
     showCancel = true,
     cancelText = 'Cancelar',
@@ -114,14 +114,20 @@
 
   :global(.vtur-bottom-sheet__sheet) {
     z-index: 3001 !important;
-    /* A biblioteca fixa height: 100% (limitado pelo max-height inline): o painel
-       ficava alto e os botões longe dos campos. Aqui ele tem a altura do conteúdo,
-       sem passar do max-height (que continua sendo o da biblioteca, inclusive ao arrastar). */
-    height: auto !important;
+    /* Modal centralizado (não preso ao rodapé). Centraliza com inset + margin:auto,
+       sem transform, porque a animação de entrada da biblioteca usa transform. */
+    top: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    margin: auto !important;
+    width: min(calc(100vw - 2rem), 30rem) !important;
+    /* A biblioteca fixa height: 100%: o painel ficava alto e os botões longe dos
+       campos. Aqui ele tem a altura do conteúdo, até o max-height da biblioteca. */
+    height: fit-content !important;
     background-color: #ffffff;
-    border-top-left-radius: 1.25rem;
-    border-top-right-radius: 1.25rem;
-    box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.12);
+    border-radius: 1.25rem !important;
+    box-shadow: 0 12px 40px rgba(15, 23, 42, 0.25);
     display: flex;
     flex-direction: column;
     max-height: 85vh;
@@ -147,7 +153,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
-    padding: 0.5rem 1rem 0.25rem;
+    padding: 1rem 1rem 0.25rem;
     flex-shrink: 0;
   }
 
@@ -191,7 +197,7 @@
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
-    padding: 0.75rem 1rem max(1rem, env(safe-area-inset-bottom));
+    padding: 0.75rem 1rem 1rem;
     border-top: 1px solid #e2e8f0;
     background: #ffffff;
     flex-shrink: 0;
