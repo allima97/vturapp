@@ -152,15 +152,15 @@
   <Card color="clientes" title="IA de Roteiros">
     <div class="space-y-4">
       <p class="text-sm text-slate-500">
-        Libera o botao "Gerar com IA" na tela de Roteiro Personalizado para este usuario e
-        limita quantos roteiros por IA ele pode gerar. Deixe os limites em branco para usar o
-        padrao de seguranca do sistema (hoje, 30 por dia).
+        Libera o botao "Gerar com IA" na tela de Roteiro Personalizado para este usuario e limita
+        quantos roteiros por IA ele pode gerar. Deixe os limites em branco para usar o padrao de
+        seguranca do sistema (hoje, 30 por dia).
       </p>
-      <label class="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 w-fit">
+      <label class="flex w-fit items-center gap-2 rounded-xl border border-slate-200 px-3 py-2">
         <Checkbox bind:checked={roteiroIaLiberado} ariaLabel="Liberar Gerar com IA" />
         <span class="text-sm text-slate-700">Liberado para este usuario</span>
       </label>
-      <div class="grid gap-3 sm:grid-cols-2 sm:max-w-md">
+      <div class="grid gap-3 sm:max-w-md sm:grid-cols-2">
         <FieldInput
           id="roteiro-ia-limite-dia"
           label="Limite por dia"
@@ -226,4 +226,12 @@
   {/each}
 
   <div class="flex flex-wrap gap-3">
-    <Button variant="secondary" href="/admin/permissoes"><ArrowLeft size={16} class="mr-2" /> Voltar</Button>
+    <Button variant="secondary" href="/admin/permissoes"
+      ><ArrowLeft size={16} class="mr-2" /> Voltar</Button
+    >
+    <Button variant="primary" color="financeiro" on:click={savePermissions} loading={saving}>
+      <Save size={16} class="mr-2" />
+      Salvar permissoes
+    </Button>
+  </div>
+</div>

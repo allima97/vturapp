@@ -270,7 +270,6 @@
     return totais;
   }
 
-
   function rotuloDataInicio(tipo: string) {
     if (tipo === 'Trem') return 'Data de saída';
     if (tipo === 'Aluguel de Carro') return 'Data retirada';
@@ -1007,3 +1006,19 @@
         <Button type="button" variant="secondary" size="sm" on:click={handleImportPasseioText}
           ><Upload size={14} class="mr-1" /> Importar</Button
         >
+        {#if passeioImportMsg}<span class="text-xs text-green-600">{passeioImportMsg}</span>{/if}
+        {#if passeioImportError}<span class="text-xs text-red-600">{passeioImportError}</span>{/if}
+      </div>
+    </div>
+  {/if}
+</Card>
+
+<style>
+  details > summary .indicador-menos,
+  details[open] > summary .indicador-mais {
+    display: none;
+  }
+  details[open] > summary .indicador-menos {
+    display: inline;
+  }
+</style>

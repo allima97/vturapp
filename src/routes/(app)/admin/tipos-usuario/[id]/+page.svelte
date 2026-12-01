@@ -273,4 +273,16 @@
   {/if}
 
   <div class="flex flex-wrap gap-3">
-    <Button variant="secondary" href="/admin/tipos-usuario"><ArrowLeft size={16} class="mr-2" /> Voltar</Button>
+    <Button variant="secondary" href="/admin/tipos-usuario"
+      ><ArrowLeft size={16} class="mr-2" /> Voltar</Button
+    >
+    {#if !isCreateMode}
+      <Button variant="danger" on:click={deleteType} loading={deleting}
+        ><Trash2 size={16} class="mr-2" /> Excluir tipo</Button
+      >
+    {/if}
+    <Button variant="primary" color="financeiro" on:click={saveType} loading={saving}
+      ><Save size={16} class="mr-2" /> Salvar tipo</Button
+    >
+  </div>
+</div>

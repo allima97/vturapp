@@ -62,7 +62,7 @@
   import { toUserMessage } from '$lib/utils/errors';
   import { apiGet, apiPost, isCanceledApiError } from '$lib/services/api';
   import type { ConciliacaoLinhaInput } from '../../../api/v1/conciliacao/_types';
-  import { Database, Download, RefreshCcw, ShieldAlert, Upload } from '$lib/icons';
+  import { Database, Download, RefreshCcw, RefreshCw, ShieldAlert, Upload } from '$lib/icons';
 
   let activeTab = 'visao_geral';
   let activeKpiView:
@@ -2010,7 +2010,7 @@
       disabled={loading}
       {loading}
     >
-      <RefreshCcw size={14} class="mr-1.5" />
+      <RefreshCw size={14} class="mr-1.5" />
       Atualizar
     </Button>
   </div>

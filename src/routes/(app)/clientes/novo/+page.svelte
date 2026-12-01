@@ -10,18 +10,7 @@
     FieldTextarea,
     PageHeader
   } from '$lib/components/ui';
-  import {
-    ArrowLeft,
-    Calendar,
-    FileText,
-    Mail,
-    MapPin,
-    Phone,
-    Whatsapp,
-    Save,
-    Tag,
-    User
-  } from '$lib/icons';
+  import { Calendar, Mail, MapPin, Phone, Save, Tag, User, Whatsapp } from '$lib/icons';
   import { toast } from '$lib/stores/ui';
   import { ApiError, apiGet, apiPost, isCanceledApiError } from '$lib/services/api';
   import { toUserMessage } from '$lib/utils/errors';
@@ -379,7 +368,6 @@
 
   <div class="flex items-center justify-end gap-3">
     <Button type="button" variant="secondary" on:click={() => goto('/clientes')} disabled={loading}>
-      <ArrowLeft size={16} class="mr-2" />
       Cancelar
     </Button>
     <Button type="submit" variant="primary" color="clientes" {loading}>

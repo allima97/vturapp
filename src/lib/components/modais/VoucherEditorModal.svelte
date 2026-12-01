@@ -1200,7 +1200,9 @@
                           class="ml-auto text-slate-400"
                         />
                       </Button>
-                      <div class="vtur-actions-inline vtur-modal-accordion-actions flex items-center gap-2 px-4">
+                      <div
+                        class="vtur-actions-inline vtur-modal-accordion-actions flex items-center gap-2 px-4"
+                      >
                         <Button
                           type="button"
                           variant="ghost"
@@ -1330,7 +1332,9 @@
                           class="ml-auto text-slate-400"
                         />
                       </Button>
-                      <div class="vtur-actions-inline vtur-modal-accordion-actions flex items-center gap-2 px-4">
+                      <div
+                        class="vtur-actions-inline vtur-modal-accordion-actions flex items-center gap-2 px-4"
+                      >
                         <Button
                           type="button"
                           variant="ghost"

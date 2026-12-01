@@ -225,3 +225,5 @@
       <Save size={16} class="mr-2" />
       Salvar configuracoes
     </Button>
+  </div>
+</div>

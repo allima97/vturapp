@@ -24,11 +24,11 @@
     Mail,
     MapPin,
     Phone,
-    Whatsapp,
     Save,
     Tag,
     User,
-    Users
+    Users,
+    Whatsapp
   } from '$lib/icons';
   import { toast } from '$lib/stores/ui';
   import { ApiError, apiGet, apiPatch, isCanceledApiError } from '$lib/services/api';
@@ -488,7 +488,6 @@
           on:click={() => goto(`/clientes/${clienteId}`)}
           disabled={saving}
         >
-          <ArrowLeft size={16} class="mr-2" />
           Cancelar
         </Button>
         <Button type="submit" variant="primary" color="clientes" loading={saving}>

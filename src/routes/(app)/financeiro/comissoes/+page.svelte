@@ -316,7 +316,8 @@
     ).sort((a, b) => a - b);
 
     if (unique.length === 0) return label;
-    if (unique.length <= 2) return `${label} (${unique.map((v) => formatPercent(v, 2)).join(' / ')})`;
+    if (unique.length <= 2)
+      return `${label} (${unique.map((v) => formatPercent(v, 2)).join(' / ')})`;
     return `${label} (${unique.length} faixas)`;
   }
 
@@ -1256,3 +1257,48 @@
               <Save size={16} class="mr-2" />
               Salvar ajustes
             </Button>
+            <Button variant="danger" on:click={handleCancelarComissao} disabled={salvandoDetalhes}>
+              Cancelar comissão
+            </Button>
+          </div>
+        </div>
+      {:else if comissaoSelecionada.status === 'pago'}
+        <div class="border-t pt-4">
+          <p class="text-sm text-slate-500">
+            Esta comissão já foi paga. Seu perfil possui acesso somente para consulta.
+          </p>
+          {#if comissaoSelecionada.data_pagamento}
+            <p class="mt-2 text-sm text-slate-600">
+              Data do pagamento: <strong>{formatDate(comissaoSelecionada.data_pagamento)}</strong>
+            </p>
+          {/if}
+          {#if comissaoSelecionada.observacoes_pagamento}
+            <p class="mt-2 rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-600">
+              {comissaoSelecionada.observacoes_pagamento}
+            </p>
+          {/if}
+        </div>
+      {:else if comissaoSelecionada.status === 'pendente'}
+        <div class="border-t pt-4">
+          <p class="text-sm text-slate-500">
+            Esta comissão ainda está pendente de pagamento.
+            {#if canManagePagamentos}
+              Use a ação <strong>Pagar</strong> na listagem para registrar a baixa.
+            {:else}
+              Seu perfil possui acesso somente para consulta.
+            {/if}
+          </p>
+        </div>
+      {:else if comissaoSelecionada.status === 'cancelada'}
+        <div class="border-t pt-4">
+          <p class="text-sm text-slate-500">Esta comissão foi cancelada.</p>
+          {#if comissaoSelecionada.observacoes_pagamento}
+            <p class="mt-2 rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-600">
+              {comissaoSelecionada.observacoes_pagamento}
+            </p>
+          {/if}
+        </div>
+      {/if}
+    </div>
+  {/if}
+</Dialog>

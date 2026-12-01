@@ -604,7 +604,7 @@ it('abre passagem salva bloqueada e desbloqueia somente até salvar', async () =
     expect(target.querySelector(selector)?.matches(':disabled')).toBe(true);
   }
   expect(target.textContent).not.toContain('Adicionar passageiro');
-  expect(target.textContent).not.toContain('Remover trecho');
+  expect(target.querySelector('button[aria-label="Remover trecho"]')).toBeNull();
   click(target, 'Editar');
   expect(target.querySelector('.importacao-editavel')).toBeNull();
   expect(localizador.matches(':disabled')).toBe(false);
@@ -780,9 +780,7 @@ it('permite abrir e fechar passageiros preservando seus dados', async () => {
   detalhes[1].open = true;
   expect(target.querySelector<HTMLInputElement>('#assento-1-0')?.value).toBe('17A');
   detalhes[0].open = true;
-  [...detalhes[0].querySelectorAll('button')]
-    .find((button) => button.textContent?.trim() === 'Remover passageiro')!
-    .click();
+  detalhes[0].querySelector<HTMLButtonElement>('button[aria-label="Remover passageiro"]')!.click();
   flushSync();
   expect(target.querySelectorAll('.passageiro-editavel')).toHaveLength(1);
   expect(target.querySelector<HTMLInputElement>('#passageiro-0')?.value).toBe('PESSOA EXEMPLO');
@@ -948,8 +946,8 @@ it('recolhe trechos novos e preserva os demais ao remover um trecho', async () =
   origem.dispatchEvent(new Event('input', { bubbles: true }));
   flushSync();
   detalhes[0].open = true;
-  const remover = [...detalhes[0].querySelectorAll('button')].find(
-    (button) => button.textContent?.trim() === 'Remover trecho'
+  const remover = detalhes[0].querySelector<HTMLButtonElement>(
+    'button[aria-label="Remover trecho"]'
   )!;
   remover.click();
   flushSync();

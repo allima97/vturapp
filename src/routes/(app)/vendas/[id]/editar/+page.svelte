@@ -1123,3 +1123,8 @@
           <Button type="submit" variant="primary" color="vendas" loading={saving}
             ><Save size={16} class="mr-2" /> Salvar alterações</Button
           >
+        {/if}
+      </div>
+    </div>
+  </form>
+{/if}

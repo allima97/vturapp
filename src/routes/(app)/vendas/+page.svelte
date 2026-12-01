@@ -135,16 +135,14 @@
       label: 'Valor Total',
       sortable: true,
       align: 'right' as const,
-      formatter: (value: number | null | undefined) =>
-        formatCurrency(Number(value) || 0)
+      formatter: (value: number | null | undefined) => formatCurrency(Number(value) || 0)
     },
     {
       key: 'valor_taxas',
       label: 'Taxas',
       sortable: true,
       align: 'right' as const,
-      formatter: (value: number | null | undefined) =>
-        formatCurrency(Number(value) || 0)
+      formatter: (value: number | null | undefined) => formatCurrency(Number(value) || 0)
     },
     {
       key: 'status',
@@ -377,7 +375,6 @@
   function handleExport() {
     toast.info('A exportação sera ligada na proxima etapa. Os dados reais ja estao conectados.');
   }
-
 </script>
 
 <svelte:head>
@@ -484,7 +481,6 @@
         on:change={handlePeriodoChange}
       />
     {/if}
-
   </div>
 </BottomSheet>
 

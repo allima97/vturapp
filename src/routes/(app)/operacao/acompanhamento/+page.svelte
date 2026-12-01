@@ -545,4 +545,8 @@
   {/if}
 
   <svelte:fragment slot="actions">
-    <Button variant="primary" loading={saving} on:click={saveFollowUp}><Save size={16} class="mr-2" /> Salvar follow-up</Button>
+    <Button variant="primary" loading={saving} on:click={saveFollowUp}
+      ><Save size={16} class="mr-2" /> Salvar follow-up</Button
+    >
+  </svelte:fragment>
+</Dialog>

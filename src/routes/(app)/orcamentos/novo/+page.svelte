@@ -20,7 +20,7 @@
   import Card from '$lib/components/ui/Card.svelte';
   import Button from '$lib/components/ui/Button.svelte';
   import { FieldInput, FieldSelect, FieldTextarea } from '$lib/components/ui';
-  import { ArrowLeft, Save, Send, Plus, X, FileText, Search, User, Whatsapp } from '$lib/icons';
+  import { Plus, Save, Search, Send, User, Whatsapp, X } from '$lib/icons';
   import { toast } from '$lib/stores/ui';
   import { addDaysISODate, todayISODateLocal } from '$lib/date';
   import { toUserMessage } from '$lib/utils/errors';
@@ -34,7 +34,6 @@
     telefone?: string | null;
     cpf?: string | null;
   }
-
 
   // ─── Estado do formulário ────────────────────────────────────────────────────
   let formData = {
@@ -343,7 +342,13 @@
               <p class="truncate font-medium text-slate-900">{formData.cliente_nome}</p>
               <p class="text-sm text-slate-500">Cliente cadastrado selecionado</p>
             </div>
-            <Button ariaLabel="Remover" variant="ghost" size="sm" type="button" on:click={limparCliente}>
+            <Button
+              ariaLabel="Remover"
+              variant="ghost"
+              size="sm"
+              type="button"
+              on:click={limparCliente}
+            >
               <X size={16} />
             </Button>
           </div>
@@ -532,7 +537,6 @@
       on:click={() => goto('/orcamentos')}
       disabled={saving}
     >
-      <ArrowLeft size={16} class="mr-2" />
       Cancelar
     </Button>
 

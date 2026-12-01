@@ -39,4 +39,9 @@
       <Button variant="primary" color="orange" size="lg" on:click={() => goto('/dashboard')}>
         Ir para o início
       </Button>
-      <Button variant="outline" size="lg" on:click={() => history.back()}><ArrowLeft size={16} class="mr-2" /> Voltar</Button>
+      <Button variant="outline" size="lg" on:click={() => history.back()}
+        ><ArrowLeft size={16} class="mr-2" /> Voltar</Button
+      >
+    </div>
+  </div>
+</div>

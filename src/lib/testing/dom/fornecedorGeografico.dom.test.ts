@@ -171,7 +171,7 @@ it('cria fornecedor apenas após selecionar destino geográfico', async () => {
   document.body.appendChild(target);
   const app = mount(FornecedorForm, { target });
   await vi.waitFor(() => expect(target.querySelector('#forn-cidade')).toBeTruthy());
-  click(target, 'Exterior Permite cadastro internacional sem exigir documento fiscal brasileiro.');
+  click(target, 'Exterior');
   const preencher = (id: string, value: string) => {
     const input = target.querySelector<HTMLInputElement>(`#${id}`)!;
     expect(input, id).toBeTruthy();

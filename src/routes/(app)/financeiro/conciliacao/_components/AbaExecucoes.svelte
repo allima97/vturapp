@@ -2,7 +2,7 @@
   import Button from '$lib/components/ui/Button.svelte';
   import Card from '$lib/components/ui/Card.svelte';
   import LoadingState from '$lib/components/ui/LoadingState.svelte';
-  import { RefreshCcw } from '$lib/icons';
+  import { RefreshCw } from '$lib/icons';
   import { formatDateTime } from './formatters';
   import type { ConciliacaoExecution } from './types';
 
@@ -14,7 +14,7 @@
 <Card title="Execuções" color="financeiro" class="mb-6">
   <div class="mb-3 flex flex-wrap gap-2">
     <Button variant="secondary" on:click={loadExecutions}>
-      <RefreshCcw size={16} class="mr-2" />
+      <RefreshCw size={16} class="mr-2" />
       Atualizar execuções
     </Button>
   </div>

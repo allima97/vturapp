@@ -182,5 +182,15 @@
                   <Button
                     type="button"
                     variant="danger"
-                    on:click={() => removeParcela(index, parcelaIndex)}><Trash2 size={16} class="mr-2" /> Remover</Button
+                    on:click={() => removeParcela(index, parcelaIndex)}
+                    ><Trash2 size={16} class="mr-2" /> Remover</Button
                   >
+                </div>
+              {/each}
+            </div>
+          {/if}
+        </div>
+      </div>
+    {/each}
+  </div>
+</FormPanel>

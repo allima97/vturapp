@@ -9,25 +9,21 @@
   import Button from '$lib/components/ui/Button.svelte';
   import LoadingState from '$lib/components/ui/LoadingState.svelte';
   import {
-    ArrowLeft,
-    Edit,
-    Trash2,
-    Ticket,
-    Download,
-    Printer,
-    CheckCircle,
-    MapPin,
-    Calendar,
-    Hotel,
-    Users,
-    Info,
-    Plane,
-    Phone,
-    Smartphone,
     AlertCircle,
+    ArrowLeft,
+    Calendar,
+    Copy,
     FileText,
-    ChevronRight,
-    Copy
+    Hotel,
+    Info,
+    MapPin,
+    Pencil,
+    Phone,
+    Plane,
+    Smartphone,
+    Ticket,
+    Trash2,
+    Users
   } from '$lib/icons';
   import { toast } from '$lib/stores/ui';
   import Dialog from '$lib/components/ui/Dialog.svelte';
@@ -383,7 +379,7 @@
             Visualizar
           </Button>
           <Button variant="primary" on:click={openEditor} loading={loadingEditorModal}>
-            <Edit size={18} class="mr-2" />
+            <Pencil size={18} class="mr-2" />
             Editar
           </Button>
           <Button variant="danger" on:click={() => (showDeleteDialog = true)}>

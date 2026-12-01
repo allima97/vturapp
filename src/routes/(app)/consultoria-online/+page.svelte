@@ -22,7 +22,15 @@
   import { safeOpenNewTab } from '$lib/security/url';
   import { createLoadGuard } from '$lib/utils/loadGuard';
   import CidadeDestinoAutocomplete from '$lib/components/CidadeDestinoAutocomplete.svelte';
-  import { Calendar, Download, Pencil, Plus, RefreshCw, SlidersHorizontal, Video } from '$lib/icons';
+  import {
+    Calendar,
+    Download,
+    Pencil,
+    Plus,
+    RefreshCw,
+    SlidersHorizontal,
+    Video
+  } from '$lib/icons';
 
   type Consultoria = {
     id: string;
@@ -342,4 +350,109 @@
               {/if}
             </div>
             <div class="flex shrink-0 items-center gap-2">
-              <Button size="sm" variant="primary" on:click={() => openEdit(c)}><Pencil size={14} class="mr-1" /> Editar</Button>
+              <Button size="sm" variant="primary" on:click={() => openEdit(c)}
+                ><Pencil size={14} class="mr-1" /> Editar</Button
+              >
+              <Button
+                size="sm"
+                variant="secondary"
+                color={c.fechada ? 'green' : 'orange'}
+                on:click={() => toggleFechada(c)}
+              >
+                {c.fechada ? 'Reabrir' : 'Fechar'}
+              </Button>
+            </div>
+          </div>
+        </Card>
+      {/each}
+    </div>
+  {/if}
+</div>
+
+<!-- Modal Nova/Editar Consultoria -->
+<Dialog
+  bind:open={showModal}
+  title={editingId ? 'Editar Consultoria' : 'Nova Consultoria'}
+  size="lg"
+  color="operacao"
+  showCancel={false}
+  onCancel={closeModal}
+>
+  <form on:submit|preventDefault={saveConsultoria} class="space-y-4">
+    <FieldInput
+      id="cliente_nome"
+      label="Nome do Cliente"
+      bind:value={form.cliente_nome}
+      placeholder="Nome do cliente"
+      required
+    />
+
+    <FieldInput
+      id="data_hora"
+      label="Data e Hora"
+      type="datetime-local"
+      bind:value={form.data_hora}
+      required
+    />
+
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <FieldSelect
+        id="lembrete"
+        label="Lembrete"
+        bind:value={form.lembrete}
+        options={lembreteOptions}
+        placeholder={null}
+      />
+      <FieldInput
+        id="qtd_pessoas"
+        label="Qtd. Pessoas"
+        type="number"
+        bind:value={form.quantidade_pessoas}
+        min="1"
+      />
+    </div>
+
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <DestinoOperacional
+        fieldId="destino"
+        label="Destino"
+        bind:value={form.destino}
+        bind:destinoId={form.destino_geografico_id}
+      >
+        <CidadeDestinoAutocomplete
+          id="destino"
+          label="Destino"
+          bind:value={form.destino}
+          placeholder="Ex: Paris, Miami..."
+          endpoint="/api/v1/orcamentos/cidades-busca"
+        />
+      </DestinoOperacional>
+      <FieldInput
+        money
+        id="taxa"
+        label="Taxa de Consultoria (R$)"
+        type="number"
+        bind:value={form.taxa_consultoria}
+        min="0"
+        step="0.01"
+      />
+    </div>
+
+    <FieldTextarea
+      id="notas"
+      label="Notas"
+      bind:value={form.notas}
+      rows={3}
+      placeholder="Observações sobre a consultoria..."
+    />
+
+    <div class="vtur-modal-footer border-t !px-0 pt-3 !pb-0">
+      <Button type="button" variant="secondary" on:click={closeModal} disabled={saving}>
+        Cancelar
+      </Button>
+      <Button type="submit" variant="primary" color="operacao" loading={saving}>
+        {editingId ? 'Salvar Alterações' : 'Criar Consultoria'}
+      </Button>
+    </div>
+  </form>
+</Dialog>

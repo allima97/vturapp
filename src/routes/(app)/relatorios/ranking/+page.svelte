@@ -82,7 +82,6 @@
     return formatYearMonthLabel(getMonthRange(monthValue).month);
   }
 
-
   const defaultRange = getMonthRange('');
 
   let vendedores: VendedorRanking[] = [];

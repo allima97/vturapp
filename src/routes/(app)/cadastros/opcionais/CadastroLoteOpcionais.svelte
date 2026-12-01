@@ -137,3 +137,19 @@
             <Trash2 size={14} class="mr-1" />
             Remover passeio {index + 1}
           </Button>
+        {/if}
+      </fieldset>
+    {/each}
+    <Button
+      type="button"
+      variant="secondary"
+      disabled={salvando || passeios.length >= MAX_OPCIONAIS_IMPORTACAO}
+      on:click={adicionarPasseio}
+    >
+      <Plus size={16} class="mr-2" />Adicionar outro passeio
+    </Button>
+    <p class="text-sm text-slate-500">
+      Até {MAX_OPCIONAIS_IMPORTACAO} passeios por vez. Nomes já cadastrados na mesma cidade serão ignorados.
+    </p>
+  </div>
+</Dialog>

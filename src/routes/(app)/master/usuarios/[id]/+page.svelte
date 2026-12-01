@@ -13,7 +13,16 @@
   import { toast } from '$lib/stores/ui';
   import { toUserMessage } from '$lib/utils/errors';
   import { createLoadGuard } from '$lib/utils/loadGuard';
-  import { ArrowLeft, KeyRound, Mail, RefreshCw, Save, ShieldAlert, ShieldCheck, Users } from '$lib/icons';
+  import {
+    ArrowLeft,
+    KeyRound,
+    Mail,
+    RefreshCw,
+    Save,
+    ShieldAlert,
+    ShieldCheck,
+    Users
+  } from '$lib/icons';
 
   type Option = {
     id: string;
@@ -593,4 +602,160 @@
     {/if}
 
     <div class="mt-6 flex flex-wrap gap-3">
-      <Button variant="secondary" href="/master/usuarios"><ArrowLeft size={16} class="mr-2" /> Voltar</Button>
+      <Button variant="secondary" href="/master/usuarios"
+        ><ArrowLeft size={16} class="mr-2" /> Voltar</Button
+      >
+      <Button variant="primary" color="financeiro" on:click={saveUser} loading={saving}>
+        <Save size={16} class="mr-2" />
+        Salvar usuario
+      </Button>
+    </div>
+  </Card>
+
+  {#if !isCreateMode}
+    <div class="grid gap-6 xl:grid-cols-2">
+      <Card color="financeiro" title="Permissoes aplicadas">
+        <div class="space-y-3">
+          {#each activePermissionsSummary.slice(0, 8) as item}
+            <div class="flex items-center justify-between rounded-xl border border-slate-200 p-3">
+              <div>
+                <p class="font-medium text-slate-900">{item.label}</p>
+                <p class="text-xs text-slate-500">{item.modulo}</p>
+              </div>
+              <Badge color="blue">{item.permissao}</Badge>
+            </div>
+          {/each}
+
+          {#if activePermissionsSummary.length === 0}
+            <p class="text-sm text-slate-500">Nenhuma permissao ativa encontrada.</p>
+          {/if}
+
+          <Button variant="secondary" href={`/master/permissoes/${currentId}`}
+            >Abrir editor completo</Button
+          >
+        </div>
+      </Card>
+
+      <Card color="financeiro" title="Ações administrativas">
+        <div class="space-y-3">
+          <Button
+            variant="outline"
+            color="financeiro"
+            class_name="w-full justify-between! rounded-xl! border-slate-200! p-4! text-left! hover:border-orange-300! hover:bg-orange-50/40!"
+            on:click={() => (showAvisoDialog = true)}
+          >
+            <div class="flex items-center gap-3">
+              <Mail size={18} class="text-orange-600" />
+              <div>
+                <p class="font-medium text-slate-900">Enviar aviso administrativo</p>
+                <p class="text-sm text-slate-500">Usa templates ativos do modulo de avisos.</p>
+              </div>
+            </div>
+          </Button>
+
+          <Button
+            variant="outline"
+            color="financeiro"
+            class_name="w-full justify-between! rounded-xl! border-slate-200! p-4! text-left! hover:border-orange-300! hover:bg-orange-50/40!"
+            on:click={() => (showSenhaDialog = true)}
+          >
+            <div class="flex items-center gap-3">
+              <KeyRound size={18} class="text-orange-600" />
+              <div>
+                <p class="font-medium text-slate-900">Redefinir senha</p>
+                <p class="text-sm text-slate-500">Atualiza a senha diretamente no Auth.</p>
+              </div>
+            </div>
+          </Button>
+
+          <Button
+            variant="outline"
+            color="financeiro"
+            class_name="w-full justify-between! rounded-xl! border-slate-200! p-4! text-left! hover:border-orange-300! hover:bg-orange-50/40!"
+            on:click={() => (showMfaDialog = true)}
+          >
+            <div class="flex items-center gap-3">
+              <ShieldAlert size={18} class="text-orange-600" />
+              <div>
+                <p class="font-medium text-slate-900">Resetar 2FA</p>
+                <p class="text-sm text-slate-500">
+                  Remove fatores ativos e obriga nova configuracao.
+                </p>
+              </div>
+            </div>
+            {#if mfaStatus?.enabled}
+              <Badge color="green">Ativo</Badge>
+            {:else}
+              <Badge color="gray">Nao configurado</Badge>
+            {/if}
+          </Button>
+        </div>
+      </Card>
+    </div>
+  {/if}
+</div>
+
+<Dialog
+  bind:open={showAvisoDialog}
+  title="Enviar aviso administrativo"
+  size="md"
+  showConfirm={true}
+  confirmText="Enviar aviso"
+  onConfirm={sendAviso}
+>
+  <div class="space-y-4">
+    <FieldSelect
+      id="aviso-template"
+      label="Template"
+      bind:value={avisoTemplateId}
+      options={avisoTemplates.map((t) => ({ value: t.id, label: t.nome || '' }))}
+      placeholder="Selecione uma opção"
+      class_name="w-full"
+    />
+    <p class="text-sm text-slate-500">
+      O envio usa as configuracoes globais de e-mail do sistema e aplica as variaveis do usuario
+      atual.
+    </p>
+  </div>
+</Dialog>
+
+<Dialog
+  bind:open={showSenhaDialog}
+  title="Redefinir senha"
+  size="md"
+  showConfirm={true}
+  confirmText="Salvar senha"
+  onConfirm={redefineSenha}
+>
+  <div class="space-y-4">
+    <FieldInput
+      id="nova-senha"
+      label="Nova senha"
+      type="password"
+      bind:value={novaSenha}
+      class_name="w-full"
+    />
+    <FieldInput
+      id="confirmar-senha"
+      label="Confirmacao"
+      type="password"
+      bind:value={confirmarSenha}
+      class_name="w-full"
+    />
+  </div>
+</Dialog>
+
+<Dialog
+  bind:open={showMfaDialog}
+  title="Resetar 2FA"
+  size="sm"
+  showConfirm={true}
+  confirmText="Resetar 2FA"
+  confirmVariant="danger"
+  onConfirm={resetarMfa}
+>
+  <p class="text-sm text-slate-600">
+    Esta acao remove todos os fatores MFA do usuario e exige configuracao novamente no proximo
+    acesso.
+  </p>
+</Dialog>

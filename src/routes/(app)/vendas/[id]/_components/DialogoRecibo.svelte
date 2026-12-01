@@ -138,3 +138,12 @@
           <Save size={16} class="mr-2" />
           Salvar
         </Button>
+      {:else}
+        <Button variant="primary" color="vendas" on:click={() => (isEditingReciboDetails = true)}>
+          <Pencil size={16} class="mr-2" />
+          Editar
+        </Button>
+      {/if}
+    {/if}
+  </svelte:fragment>
+</Dialog>

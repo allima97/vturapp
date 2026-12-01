@@ -407,4 +407,73 @@
       options={vendedorOptions}
       placeholder={null}
     />
-    <Button variant="secondary" on:click={handleExport}><Download size={16} class="mr-2" /> Exportar CSV</Button>
+    <Button variant="secondary" on:click={handleExport}
+      ><Download size={16} class="mr-2" /> Exportar CSV</Button
+    >
+  </div>
+</Card>
+
+<BottomSheet
+  applyText="Aplicar filtros"
+  bind:open={showFilterSheet}
+  title="Filtrar Fechamento de Comissões"
+>
+  <div class="space-y-4">
+    <FieldSelect
+      id="fech-mes-mobile"
+      label="Mês"
+      bind:value={filtroMesValue}
+      options={buildMonthOptions()}
+      placeholder={null}
+      class_name="w-full"
+    />
+    <FieldInput
+      id="fech-ano-mobile"
+      label="Ano"
+      type="number"
+      bind:value={filtroAno}
+      min="2020"
+      max="2100"
+      class_name="w-full"
+    />
+    {#if canSelectEmpresa}
+      <FieldSelect
+        id="fech-empresa-mobile"
+        label="Empresa"
+        bind:value={empresaId}
+        options={empresaOptions}
+        placeholder={null}
+        class_name="w-full"
+      />
+    {/if}
+    <FieldSelect
+      id="fech-status-mobile"
+      label="Status"
+      bind:value={filtroStatus}
+      options={statusOptions}
+      placeholder={null}
+      class_name="w-full"
+    />
+    <FieldSelect
+      id="fech-vendedor-mobile"
+      label="Vendedor"
+      bind:value={filtroVendedor}
+      options={vendedorOptions}
+      placeholder={null}
+      class_name="w-full"
+    />
+  </div>
+</BottomSheet>
+
+<!-- Tabela -->
+<DataTable
+  {columns}
+  data={comissoes}
+  color="financeiro"
+  {loading}
+  title={`Fechamento ${filtroMes}/${filtroAno} — ${comissoes.length} registros`}
+  searchable={true}
+  exportable={true}
+  onExport={handleExport}
+  emptyMessage="Nenhuma comissão encontrada para o período"
+/>

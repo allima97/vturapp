@@ -194,3 +194,10 @@
         <Button variant="danger" on:click={deleteTemplate} loading={deleting}
           ><Trash2 size={16} class="mr-2" /> Excluir template</Button
         >
+      {/if}
+      <Button variant="primary" color="financeiro" on:click={saveTemplate} loading={saving}
+        ><Save size={16} class="mr-2" /> Salvar template</Button
+      >
+    </div>
+  </Card>
+</div>

@@ -525,4 +525,421 @@
   {:else if erroAbertura}
     <Card title="Passagem" color="operacao">
       <p role="alert" class="mb-4 text-sm text-red-700">{erroAbertura}</p>
-      <Button variant="secondary" href="/operacao/passagens"><ArrowLeft size={16} class="mr-2" /> Voltar</Button>
+      <Button variant="secondary" href="/operacao/passagens"
+        ><ArrowLeft size={16} class="mr-2" /> Voltar</Button
+      >
+    </Card>
+  {:else if !editando}
+    <Card title="Passagem" color="operacao">
+      <p role="status" class="text-sm text-slate-500">Carregando passagem...</p>
+      <Button variant="secondary" href="/operacao/passagens"
+        ><ArrowLeft size={16} class="mr-2" /> Voltar</Button
+      >
+    </Card>
+  {:else}
+    <Card
+      title={id ? (modoEdicao ? 'Editar passagem' : 'Dados da passagem') : 'Nova passagem'}
+      color="operacao"
+    >
+      <svelte:fragment slot="actions">
+        <Button
+          variant="secondary"
+          href={$page.url.searchParams.get('origem') === 'comprovante' && id
+            ? `/operacao/passagens/comprovante?id=${encodeURIComponent(id)}`
+            : '/operacao/passagens'}
+          disabled={saving || processandoArquivo}
+          ><ArrowLeft size={16} class="mr-2" /> Voltar</Button
+        >
+      </svelte:fragment>
+      <div class="space-y-6">
+        {#if !id}
+          <details class="importacao-editavel rounded-lg border border-slate-200 p-4">
+            <summary class="flex cursor-pointer items-center justify-between gap-2 font-medium">
+              <span>Importar reserva por texto, PDF ou imagem</span>
+              <span class="trecho-toggle" aria-hidden="true"></span>
+            </summary>
+            <div class="mt-3 space-y-3">
+              <div class="space-y-2">
+                <label for="arquivo-reserva" class="block text-sm font-medium text-slate-700">
+                  PDF ou imagem da reserva
+                </label>
+                <input
+                  id="arquivo-reserva"
+                  type="file"
+                  accept="application/pdf,image/png,image/jpeg,image/webp"
+                  disabled={processandoArquivo}
+                  on:change={(event) => {
+                    arquivo = event.currentTarget.files?.[0] ?? null;
+                    erroArquivo = '';
+                    progressoArquivo = '';
+                  }}
+                />
+                <p class="text-sm text-slate-600">
+                  Até 10 MB e 10 páginas. O arquivo é processado no navegador.
+                </p>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  on:click={lerArquivo}
+                  disabled={saving || processandoArquivo}>Extrair texto do arquivo</Button
+                >
+                {#if progressoArquivo}<p role="status" class="text-sm text-slate-600">
+                    {progressoArquivo}
+                  </p>{/if}
+                {#if erroArquivo}<p role="alert" class="text-sm text-red-700">{erroArquivo}</p>{/if}
+              </div>
+              <FieldTextarea
+                id="texto-reserva"
+                label="Texto da reserva"
+                bind:value={texto}
+                rows={6}
+                helper="Cole o texto copiado da reserva. O reconhecimento é inicial e pode variar conforme o sistema; revise todos os dados."
+              />
+              <Button
+                type="button"
+                variant="secondary"
+                on:click={analisar}
+                disabled={saving || processandoArquivo}>Analisar texto</Button
+              >
+            </div>
+          </details>
+        {/if}
+        {#if avisos.length}
+          <div
+            role="status"
+            class="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"
+          >
+            {#each avisos as aviso}<p>{aviso}</p>{/each}
+          </div>
+        {/if}
+        {#if revisaoArquivoPendente}
+          <label
+            class="flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900"
+          >
+            <input type="checkbox" bind:checked={revisaoConfirmada} />
+            <span
+              >Revisei e confirmei os dados importados, incluindo voos, datas, passageiros e
+              assentos.</span
+            >
+          </label>
+        {/if}
+        <fieldset disabled={!modoEdicao || saving} class="grid grid-cols-2 gap-3">
+          <FieldInput
+            id="passagem-localizador"
+            label="Localizador (PNR)"
+            bind:value={form.localizador}
+            required
+          />
+          <FieldInput
+            id="passagem-emissao"
+            label="Data de emissão"
+            type="date"
+            bind:value={form.emissao}
+          />
+        </fieldset>
+        <section class="space-y-3">
+          {#if cidadesIndisponiveis}
+            <p role="status" class="text-sm text-amber-700">
+              Não foi possível consultar as cidades dos aeroportos. Informe-as manualmente nos
+              trechos.
+            </p>
+          {/if}
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h3 class="font-semibold text-slate-900">Trechos de voo</h3>
+            {#if modoEdicao}<Button
+                variant="secondary"
+                size="sm"
+                disabled={saving}
+                on:click={adicionarTrecho}><Plus size={16} class="mr-2" />Adicionar trecho</Button
+              >{/if}
+          </div>
+          {#each form.trechos as trecho, i (trecho)}
+            <details class="trecho-editavel rounded-lg border border-slate-200 p-4">
+              <summary class="flex cursor-pointer items-center justify-between gap-2 font-medium">
+                <span
+                  >Trecho {i + 1}{#if trecho.origem && trecho.destino}
+                    — {trecho.origem} → {trecho.destino}{/if}</span
+                >
+                <span class="trecho-toggle" aria-hidden="true"></span>
+              </summary>
+              <div class="mt-3 space-y-3">
+                {#if modoEdicao}<div class="vtur-actions-inline flex justify-end gap-1">
+                    <Button
+                      variant="ghost"
+                      size="xs"
+                      class_name="text-slate-500 hover:text-slate-700"
+                      disabled={saving || i === 0}
+                      ariaLabel={`Mover trecho ${i + 1} para cima`}
+                      title={`Mover trecho ${i + 1} para cima`}
+                      on:click={() => moverTrecho(i, -1)}
+                    >
+                      <ChevronUp size={16} />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="xs"
+                      class_name="text-slate-500 hover:text-slate-700"
+                      disabled={saving || i === form.trechos.length - 1}
+                      ariaLabel={`Mover trecho ${i + 1} para baixo`}
+                      title={`Mover trecho ${i + 1} para baixo`}
+                      on:click={() => moverTrecho(i, 1)}
+                    >
+                      <ChevronDown size={16} />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="xs"
+                      class_name="text-slate-500 hover:text-red-600"
+                      disabled={saving}
+                      ariaLabel="Remover trecho"
+                      title="Remover trecho"
+                      on:click={() => removerTrecho(i)}
+                    >
+                      <Trash2 size={16} />
+                    </Button>
+                  </div>{/if}
+                <fieldset
+                  disabled={!modoEdicao || saving}
+                  class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
+                >
+                  <FieldInput
+                    id={`companhia-${i}`}
+                    label="Companhia aérea"
+                    bind:value={trecho.companhia}
+                    required
+                  />
+                  <FieldInput id={`voo-${i}`} label="Voo" bind:value={trecho.voo} required />
+                  <FieldDatalistInput
+                    id={`classe-${i}`}
+                    label="Classe"
+                    bind:value={trecho.classe}
+                    options={classes}
+                    placeholder="Selecione ou digite"
+                  />
+                  <FieldDatalistInput
+                    id={`tarifa-${i}`}
+                    label="Tarifa"
+                    bind:value={trecho.tarifa}
+                    options={tarifas}
+                    placeholder="Selecione ou digite"
+                  />
+                  <FieldInput
+                    id={`origem-${i}`}
+                    label="Aeroporto de origem"
+                    bind:value={trecho.origem}
+                    required
+                    on:input={(event) => formatarAeroporto(event, trecho, 'origem')}
+                  />
+                  <FieldInput
+                    id={`cidade-origem-${i}`}
+                    label="Cidade de origem"
+                    bind:value={trecho.cidadeOrigem}
+                    placeholder={cidadeSugerida(trecho.origem) || 'Informe a cidade'}
+                    helper="Deixe vazio para usar a cidade sugerida pelo código do aeroporto."
+                  />
+                  <FieldInput
+                    id={`destino-${i}`}
+                    label="Aeroporto de destino"
+                    bind:value={trecho.destino}
+                    required
+                    on:input={(event) => formatarAeroporto(event, trecho, 'destino')}
+                  />
+                  <FieldInput
+                    id={`cidade-destino-${i}`}
+                    label="Cidade de destino"
+                    bind:value={trecho.cidadeDestino}
+                    placeholder={cidadeSugerida(trecho.destino) || 'Informe a cidade'}
+                    helper="Deixe vazio para usar a cidade sugerida pelo código do aeroporto."
+                  />
+                  <FieldInput
+                    id={`duracao-${i}`}
+                    label="Duração"
+                    bind:value={trecho.duracao}
+                    placeholder="Ex.: 10:19"
+                    maxlength={5}
+                    helper="Horas e minutos, por exemplo 10:19."
+                    on:input={(event) => formatarDuracao(event, trecho)}
+                  />
+                  <FieldInput
+                    id={`saida-${i}`}
+                    label="Saída (horário local)"
+                    type="datetime-local"
+                    bind:value={trecho.saida}
+                    required
+                  />
+                  <FieldInput
+                    id={`chegada-${i}`}
+                    label="Chegada (horário local)"
+                    type="datetime-local"
+                    bind:value={trecho.chegada}
+                    required
+                  />
+                  <FieldInput
+                    id={`status-voo-${i}`}
+                    label="Status do voo"
+                    bind:value={trecho.status}
+                  />
+                </fieldset>
+                {#if id && modoEdicao}
+                  <p class="text-right text-sm text-slate-500">
+                    O comprovante usa a última versão salva.
+                  </p>
+                {/if}
+              </div>
+            </details>
+          {/each}
+        </section>
+        <section class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h3 class="font-semibold text-slate-900">Passageiros e bilhetes</h3>
+            {#if modoEdicao}<Button
+                variant="secondary"
+                size="sm"
+                disabled={saving}
+                on:click={() => (form.passageiros = [...form.passageiros, passageiroVazio()])}
+                ><Plus size={16} class="mr-2" />Adicionar passageiro</Button
+              >{/if}
+          </div>
+
+          {#each form.passageiros as passageiro, i (passageiro)}
+            <details class="passageiro-editavel rounded-lg border border-slate-200 p-4">
+              <summary class="flex cursor-pointer items-center justify-between gap-2 font-medium">
+                <span
+                  >Passageiro {i + 1}{#if passageiro.nome}
+                    — {passageiro.nome}{/if}</span
+                >
+                <span class="trecho-toggle" aria-hidden="true"></span>
+              </summary>
+              <div class="mt-3 space-y-3">
+                {#if modoEdicao}<div class="vtur-actions-inline flex justify-end gap-1">
+                    <Button
+                      variant="ghost"
+                      size="xs"
+                      class_name="text-slate-500 hover:text-slate-700"
+                      disabled={saving || i === 0}
+                      ariaLabel={`Mover passageiro ${i + 1} para cima`}
+                      title={`Mover passageiro ${i + 1} para cima`}
+                      on:click={() => moverPassageiro(i, -1)}
+                    >
+                      <ChevronUp size={16} />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="xs"
+                      class_name="text-slate-500 hover:text-slate-700"
+                      disabled={saving || i === form.passageiros.length - 1}
+                      ariaLabel={`Mover passageiro ${i + 1} para baixo`}
+                      title={`Mover passageiro ${i + 1} para baixo`}
+                      on:click={() => moverPassageiro(i, 1)}
+                    >
+                      <ChevronDown size={16} />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="xs"
+                      class_name="text-slate-500 hover:text-red-600"
+                      disabled={saving}
+                      ariaLabel="Remover passageiro"
+                      title="Remover passageiro"
+                      on:click={() =>
+                        (form.passageiros = form.passageiros.filter((_, n) => n !== i))}
+                    >
+                      <Trash2 size={16} />
+                    </Button>
+                  </div>{/if}
+                <fieldset
+                  disabled={!modoEdicao || saving}
+                  class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
+                >
+                  <FieldInput
+                    id={`passageiro-${i}`}
+                    label="Nome"
+                    bind:value={passageiro.nome}
+                    on:input={(event) => formatarNomePassageiro(event, passageiro)}
+                    required
+                  />
+                  <FieldSelect
+                    id={`tipo-passageiro-${i}`}
+                    label="Tipo de passageiro"
+                    bind:value={passageiro.tipo}
+                    placeholder={null}
+                    options={[
+                      { value: '', label: 'Não informado' },
+                      { value: 'ADT', label: 'Adulto' },
+                      { value: 'CHD', label: 'Criança' },
+                      { value: 'INF', label: 'Infant' }
+                    ]}
+                  />
+                  <FieldInput
+                    id={`bilhete-${i}`}
+                    label="Número do bilhete"
+                    bind:value={passageiro.bilhete}
+                  />
+                  <FieldInput
+                    id={`status-bilhete-${i}`}
+                    label="Status do bilhete"
+                    bind:value={passageiro.status}
+                  />
+                  {#each form.trechos as trecho, j}
+                    <FieldInput
+                      id={`assento-${i}-${j}`}
+                      label={`Assento — trecho ${j + 1}${trecho.voo ? ` (${trecho.voo})` : ''}`}
+                      bind:value={passageiro.assentos[j]}
+                    />
+                  {/each}
+                </fieldset>
+              </div>
+            </details>
+          {/each}
+        </section>
+        <div class="flex flex-wrap justify-end gap-3">
+          <Button
+            variant="secondary"
+            href="/operacao/passagens"
+            disabled={saving || processandoArquivo}>Fechar</Button
+          >
+          {#if modoEdicao}<Button
+              color="operacao"
+              on:click={salvar}
+              loading={saving}
+              disabled={processandoArquivo}><Save size={16} class="mr-2" /> Salvar passagem</Button
+            >{:else}<Button color="operacao" on:click={() => (modoEdicao = true)}
+              ><Pencil size={16} class="mr-2" /> Editar</Button
+            >{/if}
+          {#if id}<Button
+              variant="secondary"
+              href={`/operacao/passagens/comprovante?id=${encodeURIComponent(id)}&origem=edicao`}
+              >Gerar comprovante</Button
+            ><Button
+              variant="danger"
+              disabled={saving || processandoArquivo || excluindo}
+              on:click={() => excluir(id)}
+              ><Trash2 size={16} class="mr-2" /> Excluir passagem</Button
+            >{/if}
+        </div>
+
+        <style>
+          .trecho-editavel summary,
+          .passageiro-editavel summary,
+          .importacao-editavel summary {
+            list-style: none;
+          }
+          .trecho-editavel summary::-webkit-details-marker,
+          .passageiro-editavel summary::-webkit-details-marker,
+          .importacao-editavel summary::-webkit-details-marker {
+            display: none;
+          }
+          .trecho-toggle::before {
+            content: '+';
+            font-size: 1.25rem;
+          }
+          .trecho-editavel[open] .trecho-toggle::before,
+          .passageiro-editavel[open] .trecho-toggle::before,
+          .importacao-editavel[open] .trecho-toggle::before {
+            content: '−';
+          }
+        </style>
+      </div>
+    </Card>
+  {/if}
+</div>

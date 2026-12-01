@@ -290,3 +290,18 @@
       <Button type="button" variant="secondary" size="sm" on:click={handleImportHotelText}
         ><Upload size={14} class="mr-1" /> Importar</Button
       >
+      {#if hotelImportMsg}<span class="text-xs text-green-600">{hotelImportMsg}</span>{/if}
+      {#if hotelImportError}<span class="text-xs text-red-600">{hotelImportError}</span>{/if}
+    </div>
+  </div>
+</Card>
+
+<style>
+  details > summary .indicador-menos,
+  details[open] > summary .indicador-mais {
+    display: none;
+  }
+  details[open] > summary .indicador-menos {
+    display: inline;
+  }
+</style>

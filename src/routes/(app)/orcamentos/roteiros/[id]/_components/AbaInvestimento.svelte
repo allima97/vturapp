@@ -153,9 +153,8 @@
     <div
       class="mt-4 rounded-lg bg-slate-100 px-4 py-2 text-right text-sm font-medium text-slate-700"
     >
-      {investimentos[0]?.tipo === 'Por apto' ? 'Total por apto' : 'Total por pessoa'}: <span class="text-clientes-700 font-bold"
-        >R$ {formatBRL(totalInvestimento)}</span
-      >
+      {investimentos[0]?.tipo === 'Por apto' ? 'Total por apto' : 'Total por pessoa'}:
+      <span class="text-clientes-700 font-bold">R$ {formatBRL(totalInvestimento)}</span>
     </div>
   {/if}
 </Card>

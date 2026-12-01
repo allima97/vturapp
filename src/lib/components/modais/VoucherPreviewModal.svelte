@@ -1,6 +1,6 @@
 <script lang="ts">
   import { fade } from 'svelte/transition';
-  import { Edit, FileDown, Printer, Trash2, Copy } from '$lib/icons';
+  import { Copy, FileDown, Pencil, Printer, Trash2 } from '$lib/icons';
   import Button from '../ui/Button.svelte';
   import LoadingState from '../ui/LoadingState.svelte';
   import { buildVoucherPreviewDocument } from '../../vouchers/preview';
@@ -157,7 +157,7 @@
       <div class="voucher-preview__actions shrink-0">
         <!-- Botões com ícones apenas no mobile, texto no desktop -->
         <Button variant="primary" on:click={handleEdit} class_name="px-2! md:px-4!">
-          <Edit size={18} />
+          <Pencil size={18} />
           <span class="ml-2 hidden md:inline">Editar</span>
         </Button>
         <Button variant="secondary" on:click={handlePrint} class_name="px-2! md:px-4!">

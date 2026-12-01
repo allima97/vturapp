@@ -9,16 +9,17 @@ divergências existentes são débito a remover.
 ## 1. Tipografia
 
 ### 1.1 UI (app)
+
 - Família base: **Source Sans 3** (já definida em `src/app.css`), fallback system sans.
 - Escala canônica (tokens `--vtur-*` em `app.css`):
 
-| Token | Uso | Valor |
-|---|---|---|
-| `--vtur-copy-xs` | metadados, hints | 0.75rem |
-| `--vtur-copy-sm` | texto secundário, tabelas | 0.82rem |
-| corpo | texto padrão, inputs | 0.92rem |
-| títulos de página | via `PageHeader` | 1.25rem / 600 |
-| títulos de card/seção | via `Card` | 1rem / 600 |
+| Token                 | Uso                       | Valor         |
+| --------------------- | ------------------------- | ------------- |
+| `--vtur-copy-xs`      | metadados, hints          | 0.75rem       |
+| `--vtur-copy-sm`      | texto secundário, tabelas | 0.82rem       |
+| corpo                 | texto padrão, inputs      | 0.92rem       |
+| títulos de página     | via `PageHeader`          | 1.25rem / 600 |
+| títulos de card/seção | via `Card`                | 1rem / 600    |
 
 - `line-height`: 1.5 corpo; 1.22 labels; 1.4 inputs.
 - Pesos: 400 (corpo), 600 (ênfase/títulos), 700 (apenas destaques fortes). Não usar 800/900.
@@ -26,6 +27,7 @@ divergências existentes são débito a remover.
 - **Proibido** `!important` tipográfico novo. Os blocos atuais com `!important` em `.vtur-layout` (`app.css`) serão eliminados na Etapa 3 resolvendo a cascata na origem.
 
 ### 1.2 PDFs
+
 - **Decisão (2026-11-23):** todos os geradores de PDF são **HTML→impressão** (`window.print()`); não há jsPDF/embarcamento de fonte. A família canônica é **`Arial, Helvetica, sans-serif`** para todo o corpo — já é o padrão de fato em `exportQuotePdfClient.ts`, `roteiroPdfTheme.ts` e `vendas/pdf.ts`.
 - Tema único de tamanhos/pesos/cores em `src/lib/quote/roteiroPdfTheme.ts` (estender para valores/tabelas) consumido por ambos os fluxos. `Georgia/serif` de `printLayout.ts` é fallback legado — remover quando o caminho antigo morrer.
 - **Divergência registrada (débito Etapa 4):** `lib/server/vendas/pdf.ts` usa paleta própria antiga (`#003366`, 11pt) — convergir para o tema na seção Vendas.
@@ -37,19 +39,28 @@ divergências existentes são débito a remover.
 
 Componente único: `src/lib/components/ui/Button.svelte`. Import sempre via barrel: `import { Button } from '$lib/components/ui'`.
 
-| Ação | Variante | Cor | Ícone (semântica fixa) |
-|---|---|---|---|
-| Ação principal do formulário/tela | `primary` | cor da seção | — |
-| Ação secundária | `outline` | cor da seção | — |
-| Cancelar / voltar | `ghost` | — | — |
-| Excluir / ação destrutiva | `danger` | red | `Trash2` |
-| Editar | `outline` ou ghost-icon | — | `Pencil` |
-| Adicionar / novo | `primary` | cor da seção | `Plus` |
-| Visualizar | ghost-icon | — | `Eye` |
-| Baixar / exportar | `outline` | — | `Download` |
-| Filtrar | `outline` | — | `Filter` |
+| Ação                               | Variante                | Cor          | Ícone (semântica fixa) |
+| ---------------------------------- | ----------------------- | ------------ | ---------------------- |
+| Ação principal do formulário/tela  | `primary`               | cor da seção | —                      |
+| Ação secundária                    | `outline`               | cor da seção | —                      |
+| Cancelar / voltar                  | `ghost`                 | —            | —                      |
+| Excluir / ação destrutiva          | `danger`                | red          | `Trash2`               |
+| Editar                             | `outline` ou ghost-icon | —            | `Pencil`               |
+| Adicionar / novo                   | `primary`               | cor da seção | `Plus`                 |
+| Visualizar                         | ghost-icon              | —            | `Eye`                  |
+| Baixar / exportar                  | `outline`               | —            | `Download`             |
+| Filtrar (abre o painel de filtros) | `secondary`             | —            | `SlidersHorizontal`    |
+| Salvar                             | `primary`               | cor da seção | `Save`                 |
+| Voltar                             | `secondary`             | —            | `ArrowLeft`            |
+| Atualizar                          | `secondary`             | —            | `RefreshCw`            |
+| Importar                           | `secondary`             | —            | `Upload`               |
+| Buscar                             | `secondary`/`primary`   | —            | `Search`               |
+| Fechar / Limpar                    | `secondary`/`ghost`     | —            | — (sem ícone)          |
 
 Regras:
+
+- Ícone no botão com texto: tamanho 16 e `class="mr-2"`; em botões `size="sm"`/`"xs"`, tamanho 14 e `mr-1`. Cancelar, Fechar e Limpar **não** levam ícone (decisão de 01/12/2026).
+- Exceções aceitas: "Salvar PDF" (`FileDown`), "Salvar e enviar" (`Send`), "Novo usuário" (`UserPlus`).
 - Botão com ícone e sem texto: **obrigatório** `ariaLabel` (ex.: `ariaLabel="Excluir"`).
 - Estado de submissão: sempre `loading` (nunca desabilitar sem spinner quando houver await).
 - Tamanhos: `md` padrão em formulários/barras; `sm` em células de tabela; `xs` apenas em chips/ações densas.
@@ -73,18 +84,19 @@ Regras:
 
 ### 4.1 Contrato D1/Hono (dado bruto)
 
-| Tipo | No D1 / API | Na UI |
-|---|---|---|
-| Moeda | `REAL`/decimal com 2 casas (string `"1234.56"` na API) | `1.234,56` com máscara ao digitar (`FieldInput money`) |
-| CPF | `TEXT` 11 dígitos puros | `000.000.000-00` |
-| CNPJ | `TEXT` 14 dígitos puros | `00.000.000/0000-00` |
-| Telefone/WhatsApp | `TEXT` 10–13 dígitos puros (com DDI quando houver) | `(00) 00000-0000` |
-| CEP | `TEXT` 8 dígitos puros | `00000-000` |
-| Datas | `TEXT` ISO `YYYY-MM-DD` | `DD/MM/AAAA` |
+| Tipo              | No D1 / API                                            | Na UI                                                  |
+| ----------------- | ------------------------------------------------------ | ------------------------------------------------------ |
+| Moeda             | `REAL`/decimal com 2 casas (string `"1234.56"` na API) | `1.234,56` com máscara ao digitar (`FieldInput money`) |
+| CPF               | `TEXT` 11 dígitos puros                                | `000.000.000-00`                                       |
+| CNPJ              | `TEXT` 14 dígitos puros                                | `00.000.000/0000-00`                                   |
+| Telefone/WhatsApp | `TEXT` 10–13 dígitos puros (com DDI quando houver)     | `(00) 00000-0000`                                      |
+| CEP               | `TEXT` 8 dígitos puros                                 | `00000-000`                                            |
+| Datas             | `TEXT` ISO `YYYY-MM-DD`                                | `DD/MM/AAAA`                                           |
 
 Regra de ouro: **a API nunca recebe nem devolve string mascarada.** A máscara vive só na camada de UI.
 
 ### 4.2 Implementação canônica (revisada após verificação de código)
+
 - **Entrada de moeda já existe e está adotada: `FieldInput money`** (`ui/form/FieldInput.svelte` + `src/lib/utils/moneyInput.ts`) — 22 arquivos, 107 usos. Digitação mascarada pt-BR, emite **string decimal** (`"1234.56"`) via evento `moneyInput`, `inputmode="decimal"`, suporte a negativo e min/max. **Não criar `FieldCurrency`** — o trabalho da Etapa 4 é migrar entradas de moeda avulsas para `FieldInput money`.
 - Fonte única de máscaras: `src/lib/actions/inputMask.ts` (`cpf, cnpj, phone, cep, date, rg, time`).
   - **WhatsApp usa `mask="phone"`** — a máscara já preserva formato internacional (`+DDI...`). Não criar tipo separado.
@@ -112,6 +124,7 @@ Componente: `ui/FilterPanel.svelte` (promovido a oficial).
 Componente único: **`ui/FileDropzone.svelte`** (evoluído na Etapa 3 — decisão revista: em vez de criar um terceiro componente `FileUpload`, o `FileDropzone` existente foi estendido; `FileInput.svelte` fica **deprecado**, migrar o uso restante em `financeiro/conciliacao`).
 
 Anatomia implementada:
+
 - Desktop: drag-and-drop (highlight ao arrastar) + clique abre seletor (label + input escondido acessível).
 - Mobile: mesma área com toque ≥44px (`min-h-[44px]`).
 - Após seleção: lista com nome, tamanho (`formatFileSize` em `formatters.ts`), thumbnail de imagem (`showPreview`) e botão remover (`clearable`).
@@ -124,9 +137,11 @@ Anatomia implementada:
 ## 7. Lista final de componentes (manter / unificar / depreciar)
 
 ### Manter como canônicos
+
 `Button`, `PageHeader`, `Card`, `Badge`, `DataTable` (tabela + paginação + empty), `LoadingState`, `EmptyState`, `AlertMessage`, `Dialog`, `ConfirmDialog` (promovido — ver §8), `BottomSheet`, `Tabs`, `Tooltip`, `ToastContainer`, `FilterPanel`, `ui/form/*` (FieldInput, FieldSelect, FieldTextarea, FieldCheckbox, FieldRadioGroup, FieldToggle, FieldDatalistInput, FormPanel, FormActions), `SanitizedHtml`, `MobileCardField`.
 
 ### Unificar (Etapa 3)
+
 - ~~`FileDropzone` + `FileInput` → `FileUpload`~~ → **`FileDropzone` evoluído** (§6); `FileInput` **removido** (era import morto na conciliação).
 - `Dialog` (padrão para diálogos com título/ações) × `OverlayModal` (**manter** como primitiva sancionada para overlays não-padrão: janela arrastável da `CalculatorModal`, wizard full-screen do `VoucherEditorModal` — migrar quebraria comportamento) × `AccessibleDialog` (só em `reescrita/*` legado — remover com a seção).
 - Paginação: **`DataTable` é o componente canônico** (paginação nativa, client-side e `serverSide`, seletor de pageSize) — **decisão (2026-11-23)**. `PaginationControls` fica **deprecado**: único uso real é `dashboard/logs` (que também usa `SimpleTable` — migrar os dois para `DataTable`). `CursorPagination` fica **deprecado**: só existe em `reescrita/clientes` (seção legada — morre com ela).
@@ -135,6 +150,7 @@ Anatomia implementada:
 - 20 `<table>` cruas → `DataTable` (ou `SimpleTable` interno onde for markup estático de apresentação).
 
 ### Depreciar / remover
+
 - ~~`GlobalConfirmDialog`~~ → **manter**: é o mecanismo canônico de confirmação (§8).
 - `ui/FileInput.svelte` (usar `FileDropzone` — §6).
 - `utils/inputFormatting.ts` (uso externo; permanece interno do `inputMask` — §4.2).
@@ -142,6 +158,7 @@ Anatomia implementada:
 - Dependências `flowbite-svelte-icons` e `lucide-svelte` ao final da migração.
 
 ### Criar (Etapa 3)
+
 - Mapa de ícones de ação (§3) como export nomeado de `$lib/icons`.
 - ~~`FieldCurrency`~~ — **cancelado**: `FieldInput money` já cobre (ver §4.2).
 - ~~`FileUpload`~~ — **cancelado**: `FileDropzone` evoluído cobre (ver §6).
@@ -170,6 +187,9 @@ Anatomia implementada:
 - **Padrão:** até 640px, todo botão ocupa a largura toda e os botões de um grupo empilham. Isso vem de uma regra geral do `src/app.css` e foi mantido de propósito: é o visual aprovado nos formulários.
 - **Botões lado a lado** (ícones de mover/remover, setas, grupos pequenos): envolva o grupo em um contêiner com a classe `vtur-actions-inline`. Os botões dentro dele ficam com largura própria (mínimo 2,5rem) e na mesma linha.
 - **Não criar exceções novas no `app.css`** para uma tela só. Se `vtur-actions-inline` não atender, ajuste essa classe para todos.
+- **Painel de filtros no celular (`BottomSheet`):** não tem X. O rodapé é padrão do componente: "Cancelar" + ação principal via `applyText` (ex.: `applyText="Aplicar filtros"`), na mesma ordem do rodapé dos modais. Não colocar botão "Aplicar filtros" dentro do conteúdo. Campos ocupam a largura toda (decisão de 01/12/2026).
+- **Navegação de mês (‹ mês ›) e mover para cima/baixo:** sempre com `vtur-actions-inline`, nunca em linhas separadas.
+- **Botões de escolha (ex.: Brasil / Exterior, períodos):** só o rótulo; explicação vai no `title`, não dentro do botão.
 - Exceções antigas que continuam valendo: paginação (`vtur-inline-pagination`, `vtur-table-pagination__navigation`), itens do orçamento (`quote-item-head`), cabeçalho e rodapé dos modais (`vtur-dialog__frame-header/footer`).
 
 ---

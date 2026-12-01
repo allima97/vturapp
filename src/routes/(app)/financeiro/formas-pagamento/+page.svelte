@@ -400,7 +400,11 @@
   </div>
 </Card>
 
-<BottomSheet applyText="Aplicar filtros" bind:open={showFilterSheet} title="Filtrar Formas de Pagamento">
+<BottomSheet
+  applyText="Aplicar filtros"
+  bind:open={showFilterSheet}
+  title="Filtrar Formas de Pagamento"
+>
   <div class="space-y-4">
     {#if temVariasEmpresas}
       <FieldSelect

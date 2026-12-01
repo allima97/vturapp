@@ -22,7 +22,12 @@
   } from '$lib/icons';
   import { toast } from '$lib/stores/ui';
   import { currentMonthRangeISODate, parseISODateParts, todayISODateLocal } from '$lib/date';
-  import { formatCurrency, formatCurrencyInt, formatDate, formatPercent } from '$lib/utils/formatters';
+  import {
+    formatCurrency,
+    formatCurrencyInt,
+    formatDate,
+    formatPercent
+  } from '$lib/utils/formatters';
   import { apiGet, apiPost, isCanceledApiError } from '$lib/services/api';
   import { toUserMessage } from '$lib/utils/errors';
   import { createDebouncedReloader } from '$lib/utils/autoReload';
@@ -320,7 +325,7 @@
     }
   }
 
-    function buildKpiLabel(label: string, values: number[]) {
+  function buildKpiLabel(label: string, values: number[]) {
     const unique = Array.from(
       new Set(
         values
@@ -330,7 +335,8 @@
       )
     ).sort((a, b) => a - b);
     if (unique.length === 0) return label;
-    if (unique.length <= 2) return `${label} (${unique.map((v) => formatPercent(v, 2)).join(' / ')})`;
+    if (unique.length <= 2)
+      return `${label} (${unique.map((v) => formatPercent(v, 2)).join(' / ')})`;
     return `${label} (${unique.length} faixas)`;
   }
 
@@ -613,7 +619,6 @@
       class_name="w-full"
     />
 
-
     <Button
       variant="primary"
       color="financeiro"
@@ -640,7 +645,9 @@
     </div>
     <div>
       <p class="text-sm font-medium text-slate-500">{labelComissao}</p>
-      <p class="text-2xl font-bold text-slate-900">{formatCurrencyInt(totalComissaoGeralPeriodo)}</p>
+      <p class="text-2xl font-bold text-slate-900">
+        {formatCurrencyInt(totalComissaoGeralPeriodo)}
+      </p>
     </div>
   </div>
 

@@ -169,4 +169,12 @@
   {/each}
 
   <div class="flex flex-wrap gap-3">
-    <Button variant="secondary" href="/master/permissoes"><ArrowLeft size={16} class="mr-2" /> Voltar</Button>
+    <Button variant="secondary" href="/master/permissoes"
+      ><ArrowLeft size={16} class="mr-2" /> Voltar</Button
+    >
+    <Button variant="primary" color="financeiro" on:click={savePermissions} loading={saving}>
+      <Save size={16} class="mr-2" />
+      Salvar permissoes
+    </Button>
+  </div>
+</div>

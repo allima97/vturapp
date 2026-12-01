@@ -764,4 +764,10 @@
         {/if}
       </Button>
       {#if selectedEventId}
-        <Button variant="danger" on:click={deleteEvent}><Trash2 size={16} class="mr-2" /> Excluir</Button>
+        <Button variant="danger" on:click={deleteEvent}
+          ><Trash2 size={16} class="mr-2" /> Excluir</Button
+        >
+      {/if}
+    {/if}
+  </svelte:fragment>
+</Dialog>

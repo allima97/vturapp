@@ -199,7 +199,11 @@
   </div>
 </Card>
 
-<BottomSheet applyText="Aplicar filtros" bind:open={showFilterSheet} title="Filtrar Aniversariantes">
+<BottomSheet
+  applyText="Aplicar filtros"
+  bind:open={showFilterSheet}
+  title="Filtrar Aniversariantes"
+>
   <div class="space-y-4">
     <FieldSelect
       id="dias-afrente-mobile"

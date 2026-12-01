@@ -142,7 +142,6 @@
     return `<span class="inline-flex px-2 py-1 text-xs font-medium rounded-full bg-slate-200 text-slate-600">Inativo</span>`;
   }
 
-
   async function confirmDelete() {
     if (!circuitoToDelete) return;
 

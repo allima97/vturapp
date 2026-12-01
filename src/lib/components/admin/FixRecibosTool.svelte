@@ -350,53 +350,56 @@
   <div class="space-y-3">
     <h3 class="text-base font-semibold tracking-tight text-slate-900">Registros encontrados</h3>
     <div class="vtur-table-shell overflow-hidden">
-    <table class="table-mobile-cards w-full text-sm">
-    <thead>
-      <tr>
-        <th>Documento</th>
-        <th>Data</th>
-        <th class="text-right">Valor lanc.</th>
-        <th class="text-right">Valor real</th>
-        <th>Vendedor atual</th>
-        <th>Vínculo</th>
-        <th>Candidatos</th>
-        <th>Empresa</th>
-        <th>ID</th>
-        <th class="text-right">Acao</th>
-      </tr>
-    </thead>
-    <tbody>
-      {#each rows as row}
-        <tr class={fixId === row.id ? 'bg-amber-50' : ''} use:mobileCardActions={true}>
-          <td data-label="Documento" class="font-mono font-semibold">{row.documento}</td>
-          <td data-label="Data">{row.movimento_data?.slice(0, 10)}</td>
-          <td
-            data-label="Valor lanc."
-            class="text-right font-mono {Number(row.valor_lancamentos) < 1000
-              ? 'font-semibold text-red-600'
-              : ''}"
-          >
-            {formatMoney(row.valor_lancamentos)}
-          </td>
-          <td data-label="Valor real" class="text-right font-mono"
-            >{formatMoney(row.valor_venda_real)}</td
-          >
-          <td data-label="Vendedor atual">{row.ranking_vendedor_nome || '-'}</td>
-          <td data-label="Vínculo" class="font-mono text-xs text-slate-500">
-            {row.venda_recibo_id ? row.venda_recibo_id.slice(0, 8) + '...' : '-'}
-          </td>
-          <td data-label="Candidatos">{row.candidatos?.length || 0}</td>
-          <td data-label="Empresa" class="font-mono text-xs text-slate-400"
-            >{row.company_id?.slice(0, 8)}...</td
-          >
-          <td data-label="ID" class="font-mono text-xs text-slate-400">{row.id?.slice(0, 8)}...</td>
-          <td class="vtur-table-row-actions text-right">
-            <Button variant="ghost" size="xs" on:click={() => selectRow(row)}>Selecionar</Button>
-          </td>
-        </tr>
-      {/each}
-    </tbody>
-    </table>
+      <table class="table-mobile-cards w-full text-sm">
+        <thead>
+          <tr>
+            <th>Documento</th>
+            <th>Data</th>
+            <th class="text-right">Valor lanc.</th>
+            <th class="text-right">Valor real</th>
+            <th>Vendedor atual</th>
+            <th>Vínculo</th>
+            <th>Candidatos</th>
+            <th>Empresa</th>
+            <th>ID</th>
+            <th class="text-right">Acao</th>
+          </tr>
+        </thead>
+        <tbody>
+          {#each rows as row}
+            <tr class={fixId === row.id ? 'bg-amber-50' : ''} use:mobileCardActions={true}>
+              <td data-label="Documento" class="font-mono font-semibold">{row.documento}</td>
+              <td data-label="Data">{row.movimento_data?.slice(0, 10)}</td>
+              <td
+                data-label="Valor lanc."
+                class="text-right font-mono {Number(row.valor_lancamentos) < 1000
+                  ? 'font-semibold text-red-600'
+                  : ''}"
+              >
+                {formatMoney(row.valor_lancamentos)}
+              </td>
+              <td data-label="Valor real" class="text-right font-mono"
+                >{formatMoney(row.valor_venda_real)}</td
+              >
+              <td data-label="Vendedor atual">{row.ranking_vendedor_nome || '-'}</td>
+              <td data-label="Vínculo" class="font-mono text-xs text-slate-500">
+                {row.venda_recibo_id ? row.venda_recibo_id.slice(0, 8) + '...' : '-'}
+              </td>
+              <td data-label="Candidatos">{row.candidatos?.length || 0}</td>
+              <td data-label="Empresa" class="font-mono text-xs text-slate-400"
+                >{row.company_id?.slice(0, 8)}...</td
+              >
+              <td data-label="ID" class="font-mono text-xs text-slate-400"
+                >{row.id?.slice(0, 8)}...</td
+              >
+              <td class="vtur-table-row-actions text-right">
+                <Button variant="ghost" size="xs" on:click={() => selectRow(row)}>Selecionar</Button
+                >
+              </td>
+            </tr>
+          {/each}
+        </tbody>
+      </table>
     </div>
     {#if rows.length === 0 && !loading}
       <div class="border-t border-slate-100 px-5 py-8 text-center text-sm text-slate-500">
@@ -476,3 +479,63 @@
             <Search size={16} class="mr-2" />
             Buscar vendedor
           </Button>
+        </div>
+
+        {#if userResults.length > 0}
+          <div class="overflow-hidden rounded-xl border border-slate-200 bg-white">
+            {#each userResults as user}
+              <Button
+                variant="ghost"
+                class_name="w-full justify-start rounded-none border-b border-slate-100 text-left last:border-b-0"
+                on:click={() => useUser(user)}
+              >
+                <span class="font-medium">{user.nome_completo}</span>
+                <span class="ml-2 font-mono text-xs text-slate-400">{user.id}</span>
+              </Button>
+            {/each}
+          </div>
+        {/if}
+
+        <FieldInput
+          label="UUID do novo vendedor"
+          bind:value={fixVendedorId}
+          placeholder="Cole o UUID aqui ou use a busca acima"
+        />
+      {:else}
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <FieldInput
+            money
+            label="Valor bruto lançado"
+            type="number"
+            step="0.01"
+            bind:value={fixValorLancamentos}
+            placeholder="ex: 18148.00"
+            helper="Use quando o bruto da conciliação estiver errado."
+          />
+          <FieldInput
+            money
+            label="Valor que deve entrar no ranking"
+            type="number"
+            step="0.01"
+            bind:value={fixValorVendaReal}
+            placeholder="ex: 18148.00"
+            helper="Ao alterar somente este campo, o sistema ajusta o bruto considerando descontos e abatimentos."
+          />
+        </div>
+      {/if}
+
+      <div class="flex justify-end">
+        <Button
+          variant="primary"
+          color="financeiro"
+          {loading}
+          disabled={loading || !fixId}
+          on:click={applyFix}
+        >
+          <Wrench size={16} class="mr-2" />
+          Aplicar correcao
+        </Button>
+      </div>
+    </div>
+  </Card>
+</div>

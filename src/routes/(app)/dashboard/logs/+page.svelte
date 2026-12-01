@@ -204,7 +204,6 @@
         bind:value={userId}
         placeholder="UUID do usuário"
       />
-
     </div>
   </BottomSheet>
 
@@ -219,7 +218,7 @@
       {loading}
       serverSide
       totalItems={total}
-      page={page}
+      {page}
       {pageSize}
       searchable={false}
       filterable={false}
