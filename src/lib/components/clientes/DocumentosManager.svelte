@@ -4,7 +4,7 @@
   import { createEventDispatcher } from 'svelte';
   import Card from '$lib/components/ui/Card.svelte';
   import Button from '$lib/components/ui/Button.svelte';
-  import { FieldInput, FieldSelect, LoadingState } from '$lib/components/ui';
+  import { FieldInput, FieldSelect, FileDropzone, LoadingState } from '$lib/components/ui';
   import { toast } from '$lib/stores/ui';
   import { confirmAction } from '$lib/stores/confirm';
   import { Calendar, FileText, Paperclip, Plus, Save, Trash2 } from '$lib/icons';
@@ -15,7 +15,6 @@
   import { formatISODateBR } from '$lib/date';
   import {
     AVISO_MESES,
-    DOCUMENTO_MAX_BYTES,
     TIPOS_DOCUMENTO,
     TIPO_DOCUMENTO_LABEL,
     situacaoDocumento,
@@ -51,8 +50,9 @@
   let selectedId = '';
   let formOpen = false;
   let form: Form = formVazio();
-  let arquivoInput: HTMLInputElement | null = null;
-  let arquivoSelecionado: File | null = null;
+  let arquivos: FileList | undefined = undefined;
+  $: arquivoSelecionado = arquivos?.[0] ?? null;
+  $: if (arquivoSelecionado) removerArquivo = false;
   let removerArquivo = false;
   let loadedClienteId = '';
   const loadGuard = createLoadGuard();
@@ -121,8 +121,7 @@
   }
 
   function limparArquivo() {
-    arquivoSelecionado = null;
-    if (arquivoInput) arquivoInput.value = '';
+    arquivos = undefined;
   }
 
   function fecharFormulario() {
@@ -151,18 +150,6 @@
     removerArquivo = false;
     limparArquivo();
     formOpen = true;
-  }
-
-  function aoEscolherArquivo(event: Event) {
-    const input = event.currentTarget as HTMLInputElement;
-    const file = input.files?.[0] || null;
-    if (file && file.size > DOCUMENTO_MAX_BYTES) {
-      toast.error('Arquivo muito grande. Tamanho máximo: 10 MB.');
-      limparArquivo();
-      return;
-    }
-    arquivoSelecionado = file;
-    if (file) removerArquivo = false;
   }
 
   async function salvar() {
@@ -439,9 +426,6 @@
           {/if}
 
           <div class="md:col-span-2 lg:col-span-3">
-            <label for="doc-arquivo" class="mb-1 block text-sm font-medium text-slate-700">
-              Cópia do documento (PDF, JPG, PNG ou WebP, até 10 MB)
-            </label>
             {#if documentoAtual?.tem_arquivo && !arquivoSelecionado && !removerArquivo}
               <div
                 class="rounded-vtur-lg mb-2 flex flex-wrap items-center gap-3 border border-slate-200 bg-slate-50 px-3 py-2 text-sm"
@@ -456,29 +440,40 @@
                   {documentoAtual.arquivo_nome || 'Arquivo anexado'}
                 </a>
                 <span class="text-slate-500">{tamanho(documentoAtual.arquivo_bytes)}</span>
-                <button
+                <Button
                   type="button"
-                  class="ml-auto text-sm text-red-600 hover:underline"
+                  variant="ghost"
+                  size="xs"
+                  class_name="ml-auto text-red-600"
                   on:click={() => (removerArquivo = true)}
                 >
+                  <Trash2 size={14} class="mr-1" />
                   Remover cópia
-                </button>
+                </Button>
               </div>
             {:else if removerArquivo}
               <p class="mb-2 text-sm text-amber-700">
                 A cópia atual será removida ao salvar.
-                <button type="button" class="underline" on:click={() => (removerArquivo = false)}>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="xs"
+                  on:click={() => (removerArquivo = false)}
+                >
                   Desfazer
-                </button>
+                </Button>
               </p>
             {/if}
-            <input
+            <FileDropzone
               id="doc-arquivo"
-              bind:this={arquivoInput}
-              type="file"
+              label={documentoAtual?.tem_arquivo
+                ? 'Substituir cópia do documento'
+                : 'Cópia do documento'}
+              bind:files={arquivos}
               accept="application/pdf,image/jpeg,image/png,image/webp,.pdf,.jpg,.jpeg,.png,.webp"
-              class="file:rounded-vtur-lg file:bg-clientes-50 file:text-clientes-700 block w-full text-sm text-slate-700 file:mr-3 file:border-0 file:px-3 file:py-2 file:font-medium"
-              on:change={aoEscolherArquivo}
+              maxSizeMB={10}
+              helper="PDF, JPG, PNG ou WebP, até 10 MB."
+              class_name="w-full"
             />
             {#if documentoAtual?.tem_arquivo && arquivoSelecionado}
               <p class="mt-1 text-xs text-slate-500">O arquivo novo substitui a cópia atual.</p>

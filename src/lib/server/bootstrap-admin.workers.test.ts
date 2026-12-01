@@ -201,6 +201,36 @@ describe('bootstrap do primeiro administrador', () => {
     expect(ctx?.legacyScope?.companyIds).toBeNull();
   });
 
+  it('aceita envio de arquivo (multipart) só nas rotas de upload, como documentos do cliente', async () => {
+    const formulario = () => {
+      const form = new FormData();
+      form.set('tipo', 'passaporte');
+      form.set(
+        'arquivo',
+        new File([new Uint8Array([0x25, 0x50, 0x44, 0x46])], 'p.pdf', {
+          type: 'application/pdf'
+        })
+      );
+      return form;
+    };
+    const id = '79687f5b-4bad-4015-898a-d2c945a8042b';
+    const documentos = await navigate(`/api/v1/clientes/${id}/documentos`, accessToken, {
+      method: 'POST',
+      body: formulario()
+    });
+    expect(documentos.status).not.toBe(415);
+    const edicao = await navigate(`/api/v1/clientes/${id}/documentos/doc-1`, accessToken, {
+      method: 'PATCH',
+      body: formulario()
+    });
+    expect(edicao.status).not.toBe(415);
+    const outra = await navigate(`/api/v1/clientes/${id}`, accessToken, {
+      method: 'PATCH',
+      body: formulario()
+    });
+    expect(outra.status).toBe(415);
+  });
+
   it('recusa um segundo administrador e nao troca a senha', async () => {
     const before = await env.DB.prepare(
       "SELECT password FROM account WHERE user_id = ? AND provider_id = 'credential'"
@@ -227,10 +257,17 @@ describe('bootstrap do primeiro administrador', () => {
   });
 });
 
-async function navigate(pathname: string, token: string) {
+async function navigate(
+  pathname: string,
+  token: string,
+  init: { method?: string; body?: BodyInit } = {}
+) {
   const request = new Request(`${ORIGIN}${pathname}`, {
+    method: init.method || 'GET',
+    body: init.body,
     headers: {
-      cookie: `better-auth.session_token=${encodeURIComponent(token)}`
+      cookie: `better-auth.session_token=${encodeURIComponent(token)}`,
+      ...(init.method && init.method !== 'GET' ? { origin: ORIGIN } : {})
     }
   });
   const jar = new Map<string, string>([['better-auth.session_token', token]]);

@@ -29,6 +29,7 @@ import { initKvNamespace, checkKvEpochAsync } from '$lib/server/kvInvalidation';
 import '$lib/server/reciboContribuicoesReadModel';
 import { toUserMessage } from '$lib/utils/errors';
 import { geoDbSomenteLeitura } from '$lib/server/geoDbLeitura';
+import { isAuthenticatedUploadApi } from '$lib/server/apiUploadRoutes';
 
 const API_USER_MAX_PER_MINUTE = 600;
 
@@ -256,18 +257,8 @@ const SYSTEM_ADMIN_BLOCKED_API_PREFIXES = [
   '/api/v1/parametros/escalas'
 ];
 
-const AUTHENTICATED_API_UPLOAD_PREFIXES = [
-  '/api/v1/voucher-assets',
-  '/api/v1/pagamentos/upload',
-  '/api/v1/admin/crm/tema-arte'
-];
-
 const API_ACTIVE_STATUS_CACHE_TTL_MS = 30_000;
 const apiActiveStatusCache = new Map<string, { active: boolean; expiresAt: number }>();
-
-function isAuthenticatedUploadApi(pathname: string) {
-  return AUTHENTICATED_API_UPLOAD_PREFIXES.some((prefix) => pathMatchesPrefix(pathname, prefix));
-}
 
 async function getCachedApiActiveStatus(event: Parameters<Handle>[0]['event'], userId: string) {
   const id = String(userId || '').trim();
