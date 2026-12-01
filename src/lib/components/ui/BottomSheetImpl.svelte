@@ -114,6 +114,10 @@
 
   :global(.vtur-bottom-sheet__sheet) {
     z-index: 3001 !important;
+    /* A biblioteca fixa height: 100% (limitado pelo max-height inline): o painel
+       ficava alto e os botões longe dos campos. Aqui ele tem a altura do conteúdo,
+       sem passar do max-height (que continua sendo o da biblioteca, inclusive ao arrastar). */
+    height: auto !important;
     background-color: #ffffff;
     border-top-left-radius: 1.25rem;
     border-top-right-radius: 1.25rem;
@@ -166,6 +170,15 @@
     color: #0f172a;
   }
 
+  /* Contêiner intermediário da biblioteca: encolhe quando o filtro é longo,
+     para o conteúdo rolar e o rodapé continuar visível. */
+  :global(.vtur-bottom-sheet__sheet > .scroll-clip) {
+    flex: 0 1 auto !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+
   /* A biblioteca deixa o conteúdo em inline-block (encolhe até o campo mais largo):
      cada filtro ficava com uma largura. Aqui ele ocupa a largura toda do sheet. */
   :global(.vtur-bottom-sheet__sheet .vtur-bottom-sheet__content) {
@@ -185,7 +198,8 @@
   }
 
   :global(.vtur-bottom-sheet__content) {
-    flex: 1 1 auto;
+    flex: 0 1 auto;
+    min-height: 0;
     overflow-y: auto;
     padding: 0.75rem 1rem 1.5rem;
     -webkit-overflow-scrolling: touch;
