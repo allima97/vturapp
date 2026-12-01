@@ -417,6 +417,58 @@ describe('identidade dos orçamentos e circuitos', () => {
     expect(renderQuoteItemsForScreen([flight], 'BRL')).toContain('GRU, Terminal 3');
   });
 
+  it('escreve as cidades do trem no padrão Barcelona, mesmo vindas em maiúsculas no campo de aeroporto', () => {
+    const trem = (saida: string, chegada: string) => ({
+      item_type: 'trem',
+      title: 'Trem',
+      city_name: 'Barcelona',
+      start_date: '2027-08-13',
+      end_date: '2027-08-13',
+      raw: {
+        aereo_import: {
+          segmentos: [
+            {
+              aeroporto_saida: saida,
+              aeroporto_chegada: chegada,
+              cia_aerea: 'Renfe',
+              numero_voo: 'OL 2020',
+              data_voo: '2027-08-13',
+              hora_saida: '14:00',
+              hora_chegada: '15:20'
+            }
+          ]
+        }
+      }
+    });
+    const proposta = (item: ReturnType<typeof trem>) =>
+      buildQuotePreviewHtmlSync({
+        quote: { id: 'quote-1' },
+        items: [item],
+        settings: {},
+        qrUrl: null,
+        complementUrl: null,
+        showBudgetItems: false,
+        showBudgetDetails: true,
+        showItemValues: false,
+        modeloInicial: 'moderno'
+      });
+    for (const [saida, chegada] of [
+      ['BARCELONA', 'MADRID'],
+      ['Barcelona', 'Madrid'],
+      ['BARCELONA, ESPANHA', 'MADRID, ESPANHA']
+    ]) {
+      const html = proposta(trem(saida, chegada));
+      expect(html).toContain(
+        'Trem <b>Renfe OL 2020</b> de Barcelona às 14:00 com chegada a Madrid às 15:20.'
+      );
+      expect(html).toContain('Barcelona → Madrid');
+      expect(html).not.toContain('BARCELONA → MADRID');
+    }
+    expect(proposta(trem('BARCELONA SANTS', 'MADRID ATOCHA'))).toContain(
+      'de Barcelona Sants às 14:00 com chegada a Madrid Atocha às 15:20.'
+    );
+  });
+
   it('inclui o trem na cidade de partida com os demais serviços e no subtotal', () => {
     const items = [
       {
@@ -1179,121 +1231,123 @@ describe('identidade dos orçamentos e circuitos', () => {
   });
 
   it('apresenta passagens na tabela padrão de serviços sem perder dados e valores', () => {
-    const html = soModeloClassico(buildQuotePreviewHtmlSync({
-      quote: { id: 'quote-1' },
-      items: [
-        {
-          item_type: 'passagem',
-          title: 'SÃO PAULO / ROMA / SÃO PAULO',
-          quantity: 1,
-          total_amount: 1500,
-          taxes_amount: 120,
-          raw: {
-            detalhes_orcamento: {
-              adultos: 2,
-              criancas: 0,
-              infant: 0
-            }
-          },
-          segments: [
-            {
-              segment_type: 'flight',
-              data: {
-                tipo_voo: 'Internacional',
-                trecho: 'São Paulo - Roma',
-                cidade_saida: 'São Paulo, São Paulo, Brasil',
-                cidade_chegada: 'Roma, Itália',
-                cia_aerea: 'LATAM',
-                numero_voo: 'LA 8120',
-                aeroporto_saida: 'GRU',
-                aeroporto_chegada: 'FCO',
-                data_voo: '2027-08-10',
-                data_fim: '2027-08-11',
-                hora_saida: '10:50',
-                hora_chegada: '10:15',
-                classe_reserva: 'Econômica',
-                tarifa_nome: 'FULL'
+    const html = soModeloClassico(
+      buildQuotePreviewHtmlSync({
+        quote: { id: 'quote-1' },
+        items: [
+          {
+            item_type: 'passagem',
+            title: 'SÃO PAULO / ROMA / SÃO PAULO',
+            quantity: 1,
+            total_amount: 1500,
+            taxes_amount: 120,
+            raw: {
+              detalhes_orcamento: {
+                adultos: 2,
+                criancas: 0,
+                infant: 0
               }
             },
-            {
-              segment_type: 'flight',
-              data: {
-                tipo_voo: 'Internacional',
-                trecho: 'FCO - GRU',
-                cia_aerea: 'LATAM',
-                numero_voo: 'LA 8121',
-                aeroporto_saida: 'FCO',
-                aeroporto_chegada: 'GRU',
-                data_voo: '2027-08-25',
-                data_fim: '2027-08-26',
-                hora_saida: '19:50',
-                hora_chegada: '09:50',
-                classe_reserva: 'Econômica',
-                tarifa_nome: 'FULL'
-              }
-            }
-          ]
-        },
-        {
-          item_type: 'passagem',
-          title: 'Voo doméstico',
-          quantity: 1,
-          total_amount: 180,
-          raw: {
-            aereo_import: {
-              segmentos: [
-                {
-                  tipo_voo: 'Nacional',
-                  cia_aerea: 'Azul Linhas Aéreas',
-                  numero_voo: 'AD 4455',
-                  data_voo: '2027-08-12',
+            segments: [
+              {
+                segment_type: 'flight',
+                data: {
+                  tipo_voo: 'Internacional',
+                  trecho: 'São Paulo - Roma',
+                  cidade_saida: 'São Paulo, São Paulo, Brasil',
+                  cidade_chegada: 'Roma, Itália',
+                  cia_aerea: 'LATAM',
+                  numero_voo: 'LA 8120',
                   aeroporto_saida: 'GRU',
-                  aeroporto_chegada: 'GIG'
+                  aeroporto_chegada: 'FCO',
+                  data_voo: '2027-08-10',
+                  data_fim: '2027-08-11',
+                  hora_saida: '10:50',
+                  hora_chegada: '10:15',
+                  classe_reserva: 'Econômica',
+                  tarifa_nome: 'FULL'
                 }
-              ]
-            }
-          }
-        },
-        {
-          item_type: 'passagem',
-          title: 'Roma - Barcelona',
-          quantity: 1,
-          total_amount: 250,
-          raw: {
-            detalhes_orcamento: {
-              adultos: 2,
-              criancas: 0,
-              infant: 0
+              },
+              {
+                segment_type: 'flight',
+                data: {
+                  tipo_voo: 'Internacional',
+                  trecho: 'FCO - GRU',
+                  cia_aerea: 'LATAM',
+                  numero_voo: 'LA 8121',
+                  aeroporto_saida: 'FCO',
+                  aeroporto_chegada: 'GRU',
+                  data_voo: '2027-08-25',
+                  data_fim: '2027-08-26',
+                  hora_saida: '19:50',
+                  hora_chegada: '09:50',
+                  classe_reserva: 'Econômica',
+                  tarifa_nome: 'FULL'
+                }
+              }
+            ]
+          },
+          {
+            item_type: 'passagem',
+            title: 'Voo doméstico',
+            quantity: 1,
+            total_amount: 180,
+            raw: {
+              aereo_import: {
+                segmentos: [
+                  {
+                    tipo_voo: 'Nacional',
+                    cia_aerea: 'Azul Linhas Aéreas',
+                    numero_voo: 'AD 4455',
+                    data_voo: '2027-08-12',
+                    aeroporto_saida: 'GRU',
+                    aeroporto_chegada: 'GIG'
+                  }
+                ]
+              }
             }
           },
-          segments: [
-            {
-              segment_type: 'flight',
-              data: {
-                tipo_voo: 'Voo Interno',
-                trecho: 'ROMA -> BARCELONA',
-                cia_aerea: 'IBERIA',
-                numero_voo: 'IB 1554',
-                aeroporto_saida: 'ROMA',
-                aeroporto_chegada: 'BARCELONA',
-                data_voo: '2027-08-11',
-                data_fim: '2027-08-11',
-                hora_saida: '14:00',
-                hora_chegada: '15:20',
-                classe_reserva: 'Econômica',
-                tarifa_nome: 'Standard'
+          {
+            item_type: 'passagem',
+            title: 'Roma - Barcelona',
+            quantity: 1,
+            total_amount: 250,
+            raw: {
+              detalhes_orcamento: {
+                adultos: 2,
+                criancas: 0,
+                infant: 0
               }
-            }
-          ]
-        }
-      ],
-      settings: {},
-      qrUrl: null,
-      complementUrl: null,
-      showBudgetItems: false,
-      showBudgetDetails: true,
-      showItemValues: true
-    }));
+            },
+            segments: [
+              {
+                segment_type: 'flight',
+                data: {
+                  tipo_voo: 'Voo Interno',
+                  trecho: 'ROMA -> BARCELONA',
+                  cia_aerea: 'IBERIA',
+                  numero_voo: 'IB 1554',
+                  aeroporto_saida: 'ROMA',
+                  aeroporto_chegada: 'BARCELONA',
+                  data_voo: '2027-08-11',
+                  data_fim: '2027-08-11',
+                  hora_saida: '14:00',
+                  hora_chegada: '15:20',
+                  classe_reserva: 'Econômica',
+                  tarifa_nome: 'Standard'
+                }
+              }
+            ]
+          }
+        ],
+        settings: {},
+        qrUrl: null,
+        complementUrl: null,
+        showBudgetItems: false,
+        showBudgetDetails: true,
+        showItemValues: true
+      })
+    );
     expect(html).toContain('Passagens aéreas');
     expect(html.indexOf('São Paulo / Roma / São Paulo')).toBeLessThan(html.indexOf('LA 8120'));
     expect(html).toContain('<span class="md"><span>LA 8120</span><span class="lni"');
@@ -1416,24 +1470,26 @@ describe('identidade dos orçamentos e circuitos', () => {
   });
 
   it('formata somente descrições aéreas no resumo e nos detalhes, inclusive sem trechos', () => {
-    const html = soModeloClassico(buildQuotePreviewHtmlSync({
-      quote: { id: 'quote-1' },
-      items: [
-        {
-          item_type: 'passagem',
-          title: 'SÃO PAULO / ROMA / SÃO PAULO',
-          raw: { aereo_import: { segmentos: [{ cia_aerea: 'LATAM' }] } }
-        },
-        { item_type: 'passagem', title: 'RIO DE JANEIRO / PORTO' },
-        { item_type: 'hotel', title: 'HOTEL ROMA', city_name: 'Roma' }
-      ],
-      settings: {},
-      qrUrl: null,
-      complementUrl: null,
-      showBudgetItems: true,
-      showBudgetDetails: true,
-      showItemValues: false
-    }));
+    const html = soModeloClassico(
+      buildQuotePreviewHtmlSync({
+        quote: { id: 'quote-1' },
+        items: [
+          {
+            item_type: 'passagem',
+            title: 'SÃO PAULO / ROMA / SÃO PAULO',
+            raw: { aereo_import: { segmentos: [{ cia_aerea: 'LATAM' }] } }
+          },
+          { item_type: 'passagem', title: 'RIO DE JANEIRO / PORTO' },
+          { item_type: 'hotel', title: 'HOTEL ROMA', city_name: 'Roma' }
+        ],
+        settings: {},
+        qrUrl: null,
+        complementUrl: null,
+        showBudgetItems: true,
+        showBudgetDetails: true,
+        showItemValues: false
+      })
+    );
     expect(html).toContain('São Paulo / Roma / São Paulo');
     expect(html.match(/Rio de Janeiro \/ Porto/g)).toHaveLength(2);
     expect(html).toContain('HOTEL ROMA');

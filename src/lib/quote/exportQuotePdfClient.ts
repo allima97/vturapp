@@ -1518,20 +1518,30 @@ function rot3Legs(item: QuoteItemForPdf): Rot3Leg[] {
   return getFlightDataList(item).map((raw) => {
     const f = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, String(v ?? '')]));
     const trecho = splitTrechoCities(textVal(f.trecho));
-    const codOrig = textVal(f.aeroporto_saida).split(',')[0].trim().toUpperCase();
-    const codDest = textVal(f.aeroporto_chegada).split(',')[0].trim().toUpperCase();
-    const nomeCidade = (informada: string, codigo: string) => {
+    const aeroOrig = textVal(f.aeroporto_saida).split(',')[0].trim();
+    const aeroDest = textVal(f.aeroporto_chegada).split(',')[0].trim();
+    const codOrig = aeroOrig.toUpperCase();
+    const codDest = aeroDest.toUpperCase();
+    // No trem (e em voos sem código IATA) o campo "aeroporto" traz o nome da cidade ou
+    // da estação: sem aeroporto conhecido, usa esse nome no padrão Barcelona, não o
+    // texto em maiúsculas do código.
+    const nomeCidade = (informada: string, codigo: string, aeroporto: string) => {
       const nome = nomeCidadeNoPdf(informada);
       if (nome && !/^[A-Z]{3}$/.test(nome)) return nome;
-      return nomeCidadeNoPdf(cityForAirportCode(codigo || nome)) || nome || codigo;
+      const daSigla = nomeCidadeNoPdf(cityForAirportCode(codigo || nome));
+      if (daSigla) return daSigla;
+      if (nome) return nome;
+      return /^[A-Z]{3}$/.test(codigo) ? codigo : nomeCidadeNoPdf(aeroporto);
     };
     const cidOrig = nomeCidade(
       textVal(f.cidade_saida) || textVal(f.origem) || trecho.origem,
-      codOrig
+      codOrig,
+      aeroOrig
     );
     const cidDest = nomeCidade(
       textVal(f.cidade_chegada) || textVal(f.destino) || trecho.destino,
-      codDest
+      codDest,
+      aeroDest
     );
     const dataSaida = textVal(f.data_voo || f.data_inicio);
     return {

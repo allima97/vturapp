@@ -104,7 +104,6 @@ export const MODERNO_CANON_CSS = `
 .rot3-inv .rot3-inv-col { flex: 1; padding: 18px 16px 16px; text-align: center; }
 .rot3-inv .rot3-inv-divider { width: 1px; background: #C5CED9; flex-shrink: 0; }
 .rot3-inv .rot3-inv-label { display: flex; justify-content: center; align-items: center; gap: 6px; font-size: 9.5pt; font-weight: bold; letter-spacing: 1px; text-transform: uppercase; color: #1B2C80; margin-bottom: 8px; }
-.rot3-inv .rot3-inv-col--pessoa .rot3-inv-label { color: #4472C4; }
 .rot3-inv .rot3-inv-valor { font-family: Arial, Helvetica, sans-serif; font-size: 20pt; font-weight: bold; color: #1B2C80; line-height: 1.2; }
 .rot3-inv .rot3-inv-sub { font-size: 8.5pt; color: #4B5563; margin-top: 6px; }
 .rot3-inv-foot { display: flex; justify-content: center; align-items: center; gap: 6px; border-top: 1px solid #C5CED9; background: #F7F9FC; padding: 9px 14px; text-align: center; font-size: 8.5pt; font-weight: bold; color: #1F2937; }
