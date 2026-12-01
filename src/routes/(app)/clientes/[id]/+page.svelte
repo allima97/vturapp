@@ -10,6 +10,8 @@
   import LoadingState from '$lib/components/ui/LoadingState.svelte';
   import KPICard from '$lib/components/kpis/KPICard.svelte';
   import AcompanhantesManager from '$lib/components/clientes/AcompanhantesManager.svelte';
+  import DocumentosManager from '$lib/components/clientes/DocumentosManager.svelte';
+  import DocumentosVencimentoAviso from '$lib/components/clientes/DocumentosVencimentoAviso.svelte';
   import ClienteViagensCard from '$lib/components/clientes/ClienteViagensCard.svelte';
   import ClienteContatosCard from '$lib/components/clientes/ClienteContatosCard.svelte';
   import { construirLinkWhatsApp } from '$lib/whatsapp';
@@ -126,6 +128,7 @@
   $: abas = [
     { key: 'resumo', label: 'Resumo do cliente' },
     { key: 'acompanhantes', label: 'Acompanhantes' },
+    { key: 'documentos', label: 'Documentos' },
     { key: 'vendas', label: 'Histórico de vendas' },
     { key: 'orcamentos', label: 'Histórico de orçamentos' },
     ...(!semAcessoViagens ? [{ key: 'viagens', label: 'Viagens' }] : []),
@@ -457,6 +460,11 @@
     rápida de recorrência, negociação e potencial de reativação.
   </div>
 
+  <DocumentosVencimentoAviso
+    {clienteId}
+    onVerDocumentos={abaAtiva === 'documentos' ? null : () => (abaAtiva = 'documentos')}
+  />
+
   <Tabs items={abas} bind:activeKey={abaAtiva} idPrefix="cliente" mobileDropdown className="mb-6" />
   <div
     id="cliente-panel-resumo"
@@ -681,6 +689,20 @@
       editable={false}
       title="Acompanhantes"
       subtitle="Consulta dos acompanhantes associados ao cliente."
+    />
+  </div>
+
+  <div
+    id="cliente-panel-documentos"
+    role="tabpanel"
+    aria-labelledby="cliente-tab-documentos"
+    hidden={abaAtiva !== 'documentos'}
+  >
+    <DocumentosManager
+      {clienteId}
+      clienteNome={cliente.nome}
+      editable={false}
+      subtitle="Consulta dos documentos do cliente e dos acompanhantes. Para incluir ou alterar, use Editar."
     />
   </div>
 

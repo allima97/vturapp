@@ -46,6 +46,8 @@ type AniversarianteItem = {
   aniversario_hoje: boolean;
   pessoa_tipo: 'cliente' | 'acompanhante';
   cliente_id: string | null;
+  /** Para acompanhantes: nome do cliente principal ("Acompanhante de ..."). */
+  cliente_nome: string | null;
 };
 
 /** Extrai mês (1–12) e dia (1–31) de uma string "YYYY-MM-DD" sem criar Date,
@@ -273,7 +275,8 @@ export async function handleDashboardAniversariantesGet(event: RequestEvent) {
           email: null as string | null,
           aniversario_hoje: isToday(c.nascimento),
           pessoa_tipo: 'cliente' as const,
-          cliente_id: c.id as string | null
+          cliente_id: c.id as string | null,
+          cliente_nome: null
         })
       );
 
@@ -289,9 +292,38 @@ export async function handleDashboardAniversariantesGet(event: RequestEvent) {
           email: null as string | null,
           aniversario_hoje: isToday(a.data_nascimento),
           pessoa_tipo: 'acompanhante' as const,
-          cliente_id: a.cliente_id as string | null
+          cliente_id: a.cliente_id as string | null,
+          cliente_nome: null
         })
       );
+
+    // Nome do cliente principal de cada acompanhante, para a tela mostrar de quem é.
+    const nomesPrincipais = new Map<string, string>();
+    for (const c of clientes || []) {
+      if (c.id && c.nome) nomesPrincipais.set(c.id, c.nome);
+    }
+    const principaisFaltando = Array.from(
+      new Set(
+        acompanhantesAniv
+          .map((a) => String(a.cliente_id || '').trim())
+          .filter((id) => id && !nomesPrincipais.has(id))
+      )
+    );
+    if (principaisFaltando.length > 0) {
+      const lotes = await Promise.all(
+        chunkArray(principaisFaltando).map(async (lote) => {
+          const { data, error } = await client.from('clientes').select('id, nome').in('id', lote);
+          if (error) throw error;
+          return (data || []) as Array<{ id: string; nome: string | null }>;
+        })
+      );
+      for (const row of lotes.flat()) {
+        if (row.id && row.nome) nomesPrincipais.set(row.id, row.nome);
+      }
+    }
+    for (const a of acompanhantesAniv) {
+      a.cliente_nome = a.cliente_id ? nomesPrincipais.get(a.cliente_id) || null : null;
+    }
 
     const aniversariantesFiltrados = [...clientesAniv, ...acompanhantesAniv].sort(
       (a, b) =>

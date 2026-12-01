@@ -32,7 +32,7 @@ it('oculta as abas de viagens e contatos quando o usuário não tem acesso', asy
   const target = document.createElement('div');
   document.body.appendChild(target);
   const app = mount(Page, { target });
-  await vi.waitFor(() => expect(target.querySelectorAll('[role="tab"]')).toHaveLength(5));
+  await vi.waitFor(() => expect(target.querySelectorAll('[role="tab"]')).toHaveLength(6));
   const tabs = [...target.querySelectorAll('[role="tab"]')].map((tab) => tab.textContent?.trim());
   expect(tabs).not.toContain('Viagens');
   expect(tabs).not.toContain('Contatos enviados');
@@ -74,12 +74,13 @@ it('mostra as seções em abas na ordem solicitada e abre apenas a aba seleciona
   const target = document.createElement('div');
   document.body.appendChild(target);
   const app = mount(Page, { target });
-  await vi.waitFor(() => expect(target.querySelectorAll('[role="tab"]')).toHaveLength(7));
+  await vi.waitFor(() => expect(target.querySelectorAll('[role="tab"]')).toHaveLength(8));
 
   const buttons = [...target.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
   const names = [
     'Resumo do cliente',
     'Acompanhantes',
+    'Documentos',
     'Histórico de vendas',
     'Histórico de orçamentos',
     'Viagens',

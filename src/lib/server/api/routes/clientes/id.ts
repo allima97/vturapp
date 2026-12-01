@@ -1,6 +1,7 @@
 // Migrado para Hono de src/routes/api/v1/clientes/[id]/+server.ts — corpo IDÊNTICO ao original
 // (só nome/assinatura do handler e caminhos de import mudaram). Ver src/lib/server/api/app.ts.
 import { registrarLog } from '$lib/server/auditLog';
+import { removerDocumentosCliente } from '$lib/server/clienteDocumentos';
 import type { RequestEvent } from '@sveltejs/kit';
 import { json } from '@sveltejs/kit';
 import {
@@ -340,6 +341,8 @@ export async function handleClientesIdDelete(event: RequestEvent) {
       3
     );
 
+    // Os arquivos dos documentos (passaporte, RG...) não saem com o CASCADE do banco.
+    await removerDocumentosCliente(client, { clienteId: id });
     const { error: deleteError } = await client.from('clientes').delete().eq('id', id);
     if (deleteError) throw deleteError;
 

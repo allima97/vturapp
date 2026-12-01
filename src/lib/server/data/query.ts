@@ -50,6 +50,27 @@ tables.push_subscriptions = {
     updated_at: { kind: 'text', nullable: false }
   }
 } as TableMeta;
+// Documentos de clientes e acompanhantes (migration 0042). Tabela nova, fora do catálogo legado.
+tables.cliente_documentos = {
+  primaryKey: ['id'],
+  columns: {
+    id: { kind: 'text', nullable: false },
+    cliente_id: { kind: 'text', nullable: false },
+    acompanhante_id: { kind: 'text', nullable: true },
+    company_id: { kind: 'text', nullable: true },
+    tipo: { kind: 'text', nullable: false },
+    numero: { kind: 'text', nullable: true },
+    data_emissao: { kind: 'text', nullable: true },
+    data_validade: { kind: 'text', nullable: true },
+    arquivo_path: { kind: 'text', nullable: true },
+    arquivo_nome: { kind: 'text', nullable: true },
+    arquivo_mime: { kind: 'text', nullable: true },
+    arquivo_bytes: { kind: 'integer', nullable: true },
+    created_by: { kind: 'text', nullable: true },
+    created_at: { kind: 'text', nullable: false },
+    updated_at: { kind: 'text', nullable: false }
+  }
+} as TableMeta;
 for (const name of ['roteiro_dia', 'roteiro_hotel', 'roteiro_passeio']) {
   tables[name] = {
     ...tables[name],

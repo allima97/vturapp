@@ -9,6 +9,7 @@ import {
   toErrorResponse
 } from '$lib/server/v1';
 import { ensureClienteAccess } from '$lib/server/clientes';
+import { removerDocumentosCliente } from '$lib/server/clienteDocumentos';
 import { NO_STORE_HEADERS } from '$lib/server/httpCache';
 import { invalidateClientReadModels } from '$lib/server/readModelCache';
 import { validateOptionalCPF } from '$lib/utils/validation';
@@ -107,6 +108,14 @@ export async function handleClientesIdAcompanhantesAcompanhanteIdDelete(event: R
     const acompanhanteId = String(event.params.acompanhanteId || '').trim();
 
     await ensureClienteAccess(client, scope, clienteId, null, null, 3);
+
+    const { data: alvo } = await client
+      .from('cliente_acompanhantes')
+      .select('id')
+      .eq('id', acompanhanteId)
+      .eq('cliente_id', clienteId)
+      .maybeSingle();
+    if (alvo) await removerDocumentosCliente(client, { acompanhanteId });
 
     const { data: deleted, error } = await client
       .from('cliente_acompanhantes')

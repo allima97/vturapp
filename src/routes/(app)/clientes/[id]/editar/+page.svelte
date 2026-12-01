@@ -15,6 +15,8 @@
     Tabs
   } from '$lib/components/ui';
   import AcompanhantesManager from '$lib/components/clientes/AcompanhantesManager.svelte';
+  import DocumentosManager from '$lib/components/clientes/DocumentosManager.svelte';
+  import DocumentosVencimentoAviso from '$lib/components/clientes/DocumentosVencimentoAviso.svelte';
   import {
     ArrowLeft,
     Calendar,
@@ -54,7 +56,8 @@
   let errors: Record<string, string> = {};
   let cepStatus: string | null = null;
   let errorMessage: string | null = null;
-  let abaAtiva: 'dados' | 'acompanhantes' = 'dados';
+  let abaAtiva: 'dados' | 'acompanhantes' | 'documentos' = 'dados';
+  let versaoDocumentos = 0;
   let loadController: AbortController | null = null;
   let cepController: AbortController | null = null;
   let loadSeq = 0;
@@ -256,10 +259,11 @@
       activeKey={abaAtiva}
       items={[
         { key: 'dados', label: 'Dados do cliente' },
-        { key: 'acompanhantes', label: 'Acompanhantes' }
+        { key: 'acompanhantes', label: 'Acompanhantes' },
+        { key: 'documentos', label: 'Documentos' }
       ]}
       onSelect={(key) => {
-        if (key === 'dados' || key === 'acompanhantes') abaAtiva = key;
+        if (key === 'dados' || key === 'acompanhantes' || key === 'documentos') abaAtiva = key;
       }}
     />
   </div>
@@ -282,7 +286,22 @@
       <Users size={16} class="mr-2" />
       Acompanhantes
     </Button>
+    <Button
+      type="button"
+      variant={abaAtiva === 'documentos' ? 'selected' : 'secondary'}
+      color={abaAtiva === 'documentos' ? 'clientes' : undefined}
+      on:click={() => (abaAtiva = 'documentos')}
+    >
+      <FileText size={16} class="mr-2" />
+      Documentos
+    </Button>
   </div>
+
+  <DocumentosVencimentoAviso
+    {clienteId}
+    versao={versaoDocumentos}
+    onVerDocumentos={abaAtiva === 'documentos' ? null : () => (abaAtiva = 'documentos')}
+  />
 
   {#if abaAtiva === 'dados'}
     <form on:submit|preventDefault={handleSubmit} class="space-y-6">
@@ -478,12 +497,19 @@
         </Button>
       </div>
     </form>
-  {:else}
+  {:else if abaAtiva === 'acompanhantes'}
     <AcompanhantesManager
       {clienteId}
       editable={true}
       title="Acompanhantes do cliente"
       subtitle="Cadastro e manutencao dos acompanhantes vinculados a este cliente."
+    />
+  {:else}
+    <DocumentosManager
+      {clienteId}
+      clienteNome={formData.nome}
+      editable={true}
+      on:change={() => (versaoDocumentos += 1)}
     />
   {/if}
 {/if}

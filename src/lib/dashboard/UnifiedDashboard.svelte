@@ -105,6 +105,7 @@
     whatsapp?: string | null;
     pessoa_tipo?: string | null;
     cliente_id?: string | null;
+    cliente_nome?: string | null;
   };
 
   type Viagem = {
@@ -554,7 +555,10 @@
           ({
             id: `aniv-${item.id}`,
             titulo: 'Aniversario hoje',
-            subtitulo: item.nome,
+            subtitulo:
+              item.pessoa_tipo === 'acompanhante' && item.cliente_nome
+                ? `${item.nome} (acompanhante de ${item.cliente_nome})`
+                : item.nome,
             tempo: 'Hoje',
             icon: 'aniversario'
           }) as ActivityItem
@@ -1102,10 +1106,7 @@
           ? `há ${Math.round(diffMin / 60)} h`
           : `há ${Math.round(diffMin / (60 * 24))} dias`}
   <p class="mb-2 text-right text-xs text-slate-500 dark:text-slate-400">
-    <time
-      datetime={readModelRebuiltAt}
-      title={formatDateTime(readModelRebuiltAt)}
-    >
+    <time datetime={readModelRebuiltAt} title={formatDateTime(readModelRebuiltAt)}>
       Dados atualizados {quando}
     </time>
   </p>
@@ -1637,6 +1638,11 @@
                     >
                       {aniv.nome}
                     </p>
+                    {#if aniv.pessoa_tipo === 'acompanhante'}
+                      <p class="truncate text-xs text-slate-500">
+                        Acompanhante de {aniv.cliente_nome || 'cliente'}
+                      </p>
+                    {/if}
                     <p class="text-xs text-slate-500">
                       {#if idade !== null}{idade} anos{/if}{#if idade !== null}
                         •

@@ -22,6 +22,7 @@ import {
 import { NO_STORE_HEADERS } from '$lib/server/httpCache';
 import { readJsonBodyLimited } from '$lib/server/requestGuards';
 import { registrarLog } from '$lib/server/auditLog';
+import { removerDocumentosCliente } from '$lib/server/clienteDocumentos';
 
 const TIPOS_VALIDOS = ['cliente', 'acompanhante'] as const;
 type TipoEntidade = (typeof TIPOS_VALIDOS)[number];
@@ -108,6 +109,9 @@ export async function handleLgpdAnonimizarPost(event: RequestEvent) {
 
       if (updateErr) throw updateErr;
 
+      // Documentos (cópias de passaporte, RG...) do cliente e dos acompanhantes são apagados.
+      await removerDocumentosCliente(client, { clienteId: id });
+
       // Anonimiza também acompanhantes vinculados a este cliente
       await client
         .from('acompanhantes')
@@ -145,6 +149,8 @@ export async function handleLgpdAnonimizarPost(event: RequestEvent) {
           { headers: NO_STORE_HEADERS }
         );
       }
+
+      await removerDocumentosCliente(client, { acompanhanteId: id });
 
       const { error: updateErr } = await client
         .from('acompanhantes')

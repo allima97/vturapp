@@ -6,6 +6,11 @@ export const BUCKET_RULES: Record<
   { public: boolean; maxBytes: number | null; mime: string[] | null }
 > = {
   campanhas: { public: true, maxBytes: null, mime: null },
+  'clientes-documentos': {
+    public: false,
+    maxBytes: 10 * 1024 * 1024,
+    mime: ['application/pdf', 'image/jpeg', 'image/png', 'image/webp']
+  },
   'master-docs': { public: false, maxBytes: null, mime: null },
   'message-template-themes': { public: true, maxBytes: null, mime: null },
   'mural-recados': { public: true, maxBytes: null, mime: null },
@@ -29,6 +34,16 @@ export const BUCKET_RULES: Record<
   'viagens-documentos': { public: false, maxBytes: null, mime: null },
   'voucher-assets': { public: false, maxBytes: null, mime: null }
 };
+
+/**
+ * Buckets que só podem ser lidos/gravados pela rota própria do módulo (que confere o
+ * acesso ao registro dono do arquivo), nunca pelas rotas genéricas /api/arquivos.
+ */
+export const BUCKETS_COM_ROTA_PROPRIA = new Set(['clientes-documentos']);
+
+export function bucketBloqueadoNaRotaGenerica(bucket: string) {
+  return BUCKETS_COM_ROTA_PROPRIA.has(String(bucket || '').trim());
+}
 
 export function isPublicBucket(bucket: string) {
   return Boolean(BUCKET_RULES[bucket]?.public);

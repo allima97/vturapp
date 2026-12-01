@@ -7,6 +7,13 @@ import {
   handleClientesIdAcompanhantesGet,
   handleClientesIdAcompanhantesPost
 } from './id-acompanhantes';
+import {
+  handleClientesIdDocumentosGet,
+  handleClientesIdDocumentosPost,
+  handleClientesIdDocumentosDocumentoIdPatch,
+  handleClientesIdDocumentosDocumentoIdDelete,
+  handleClientesIdDocumentosDocumentoIdArquivoGet
+} from './id-documentos';
 import { handleClientesAvisosHistoryGet } from './avisos-history';
 import { handleClientesAvisosSendGet, handleClientesAvisosSendPost } from './avisos-send';
 import { handleClientesAvisosTemplatesGet } from './avisos-templates';
@@ -46,6 +53,21 @@ export const clientesRoutes = new Hono<ApiEnv>()
   )
   .delete('/:id/acompanhantes/:acompanhanteId', (c) =>
     handleClientesIdAcompanhantesAcompanhanteIdDelete(withRouteParams(c.env.event, c.req.param()))
+  )
+  .get('/:id/documentos/:documentoId/arquivo', (c) =>
+    handleClientesIdDocumentosDocumentoIdArquivoGet(withRouteParams(c.env.event, c.req.param()))
+  )
+  .patch('/:id/documentos/:documentoId', (c) =>
+    handleClientesIdDocumentosDocumentoIdPatch(withRouteParams(c.env.event, c.req.param()))
+  )
+  .delete('/:id/documentos/:documentoId', (c) =>
+    handleClientesIdDocumentosDocumentoIdDelete(withRouteParams(c.env.event, c.req.param()))
+  )
+  .get('/:id/documentos', (c) =>
+    handleClientesIdDocumentosGet(withRouteParams(c.env.event, c.req.param()))
+  )
+  .post('/:id/documentos', (c) =>
+    handleClientesIdDocumentosPost(withRouteParams(c.env.event, c.req.param()))
   )
   .get('/:id/acompanhantes', (c) =>
     handleClientesIdAcompanhantesGet(withRouteParams(c.env.event, c.req.param()))

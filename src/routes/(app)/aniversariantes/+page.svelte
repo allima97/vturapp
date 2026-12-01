@@ -23,6 +23,7 @@
     aniversario_hoje: boolean;
     pessoa_tipo: 'cliente' | 'acompanhante';
     cliente_id?: string | null;
+    cliente_nome?: string | null;
   };
 
   type AniversariantesResponse = {
@@ -53,7 +54,15 @@
         const badge = row.aniversario_hoje
           ? '<span class="ml-2 inline-flex rounded-full bg-pink-100 px-2 py-0.5 text-[11px] font-semibold text-pink-700">Hoje!</span>'
           : '';
-        return `<div class="font-medium text-slate-900">${escapeHtml(v)}${badge}</div>`;
+        const titular =
+          row.pessoa_tipo === 'acompanhante'
+            ? `<div class="text-xs text-slate-500">Acompanhante de ${
+                row.cliente_id
+                  ? `<a href="/clientes/${encodeURIComponent(row.cliente_id)}" class="font-medium text-slate-700 hover:underline">${escapeHtml(row.cliente_nome || 'cliente')}</a>`
+                  : escapeHtml(row.cliente_nome || 'cliente')
+              }</div>`
+            : '';
+        return `<div class="font-medium text-slate-900">${escapeHtml(v)}${badge}</div>${titular}`;
       }
     },
     {

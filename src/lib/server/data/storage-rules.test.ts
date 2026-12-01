@@ -3,13 +3,14 @@ import { BUCKET_RULES, isPublicBucket, validateStorageUpload } from './storageAp
 
 describe('regras dos buckets legados', () => {
   it('trata como publico só o que o inventário marcava como publico', () => {
-    expect(Object.keys(BUCKET_RULES)).toHaveLength(10);
+    expect(Object.keys(BUCKET_RULES)).toHaveLength(11);
     expect(isPublicBucket('campanhas')).toBe(true);
     expect(isPublicBucket('profile-avatars')).toBe(true);
     expect(isPublicBucket('viagens')).toBe(true);
     expect(isPublicBucket('quotes')).toBe(false);
     expect(isPublicBucket('master-docs')).toBe(false);
     expect(isPublicBucket('voucher-assets')).toBe(false);
+    expect(isPublicBucket('clientes-documentos')).toBe(false);
   });
 
   it('aplica tamanho e tipo do bucket viagens', () => {

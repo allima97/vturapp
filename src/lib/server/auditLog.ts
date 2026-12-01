@@ -49,6 +49,9 @@ export type AuditAcaoOutros =
   | 'cliente_criado' // Clientes: payload gravado (+ created_by)
   | 'cliente_editado' // Clientes: { id, payload }
   | 'cliente_excluido' // Clientes: { id }
+  | 'cliente_documento_salvo' // Clientes: { cliente_id, documento_id, acompanhante_id, tipo, arquivo } — sem o número
+  | 'cliente_documento_excluido' // Clientes: { cliente_id, documento_id, acompanhante_id, tipo }
+  | 'cliente_documento_baixado' // Clientes: cópia do documento aberta { cliente_id, documento_id, tipo }
   | 'cidade_criada' // Cadastros: payload { nome, descricao, subdivisao_id }
   | 'cidade_editada' // Cadastros: { id, payload }
   | 'cidade_excluida' // Cadastros: { id }
