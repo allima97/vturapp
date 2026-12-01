@@ -463,7 +463,7 @@
   </div>
 </Card>
 
-<BottomSheet bind:open={showFilterSheet} title="Filtrar metas">
+<BottomSheet applyText="Aplicar filtros" bind:open={showFilterSheet} title="Filtrar metas">
   <div class="space-y-4">
     <FieldSelect
       id="metas-periodo-filtro-mobile"
@@ -483,9 +483,6 @@
       on:change={load}
     />
 
-    <Button variant="primary" class_name="w-full mt-2" on:click={() => (showFilterSheet = false)}>
-      Aplicar filtros
-    </Button>
   </div>
 </BottomSheet>
 

@@ -21,6 +21,7 @@
     ExternalLink,
     MessageCircle,
     RefreshCw,
+    Save,
     Search,
     SlidersHorizontal
   } from '$lib/icons';
@@ -375,7 +376,7 @@
   </div>
 </Card>
 
-<BottomSheet bind:open={showFilterSheet} title="Filtrar acompanhamento">
+<BottomSheet applyText="Aplicar filtros" bind:open={showFilterSheet} title="Filtrar acompanhamento">
   <div class="space-y-4">
     <FieldInput
       id="follow-search-mobile"
@@ -413,9 +414,6 @@
       class_name="w-full"
     />
   </div>
-  <Button variant="primary" class_name="w-full mt-2" on:click={() => (showFilterSheet = false)}
-    >Aplicar filtros</Button
-  >
 </BottomSheet>
 
 <Card color="operacao">
@@ -547,6 +545,4 @@
   {/if}
 
   <svelte:fragment slot="actions">
-    <Button variant="primary" loading={saving} on:click={saveFollowUp}>Salvar follow-up</Button>
-  </svelte:fragment>
-</Dialog>
+    <Button variant="primary" loading={saving} on:click={saveFollowUp}><Save size={16} class="mr-2" /> Salvar follow-up</Button>

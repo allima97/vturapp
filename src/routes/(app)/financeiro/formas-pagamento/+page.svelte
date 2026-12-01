@@ -400,7 +400,7 @@
   </div>
 </Card>
 
-<BottomSheet bind:open={showFilterSheet} title="Filtrar Formas de Pagamento">
+<BottomSheet applyText="Aplicar filtros" bind:open={showFilterSheet} title="Filtrar Formas de Pagamento">
   <div class="space-y-4">
     {#if temVariasEmpresas}
       <FieldSelect
@@ -461,9 +461,6 @@
       </Button>
     </div>
   </div>
-  <Button variant="primary" class_name="w-full mt-2" on:click={() => (showFilterSheet = false)}>
-    Aplicar filtros
-  </Button>
 </BottomSheet>
 
 <DataTable

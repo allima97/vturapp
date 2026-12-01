@@ -309,7 +309,7 @@
     </div>
   </Card>
 
-  <BottomSheet bind:open={showFilterSheet} title="Filtrar Usuários">
+  <BottomSheet applyText="Aplicar filtros" bind:open={showFilterSheet} title="Filtrar Usuários">
     <div class="space-y-4">
       <FieldSelect
         id="usuarios-tipo-mobile"
@@ -353,9 +353,6 @@
         class_name="w-full"
       />
     </div>
-    <Button variant="primary" class_name="w-full mt-2" on:click={() => (showFilterSheet = false)}>
-      Aplicar filtros
-    </Button>
   </BottomSheet>
 
   <DataTable

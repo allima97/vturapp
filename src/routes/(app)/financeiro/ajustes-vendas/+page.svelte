@@ -305,7 +305,7 @@
   </Button>
 </div>
 
-<BottomSheet bind:open={showFilterSheet} title="Filtrar ajustes">
+<BottomSheet applyText="Aplicar filtros" bind:open={showFilterSheet} title="Filtrar ajustes">
   <div class="flex flex-col gap-4">
     {#if canSelectEmpresa}
       <FieldSelect
@@ -362,9 +362,6 @@
       placeholder="Buscar..."
       class_name="w-full"
     />
-    <Button variant="primary" class_name="w-full mt-2" on:click={() => (showFilterSheet = false)}>
-      Aplicar filtros
-    </Button>
   </div>
 </BottomSheet>
 

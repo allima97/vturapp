@@ -17,17 +17,18 @@
   import KPICard from '$lib/components/kpis/KPICard.svelte';
   import KPIGrid from '$lib/components/kpis/KPIGrid.svelte';
   import {
-    DollarSign,
-    Users,
+    AlertCircle,
     CheckCircle,
     Clock,
+    DollarSign,
     Download,
-    Settings,
     FileText,
-    AlertCircle,
-    Wallet,
+    Save,
+    Settings,
+    SlidersHorizontal,
     TrendingUp,
-    SlidersHorizontal
+    Users,
+    Wallet
   } from '$lib/icons';
   import { toast } from '$lib/stores/ui';
   import { permissoes } from '$lib/stores/permissoes';
@@ -754,7 +755,7 @@
     </Button>
   </div>
 
-  <BottomSheet bind:open={showFilterSheet} title="Filtrar comissões">
+  <BottomSheet applyText="Aplicar filtros" bind:open={showFilterSheet} title="Filtrar comissões">
     <div class="flex flex-col gap-4">
       {#if canSelectEmpresa}
         <FieldSelect
@@ -794,9 +795,6 @@
           on:change={loadComissoes}
         />
       {/if}
-      <Button variant="primary" class_name="w-full mt-2" on:click={() => (showFilterSheet = false)}>
-        Aplicar filtros
-      </Button>
     </div>
   </BottomSheet>
 
@@ -1255,50 +1253,6 @@
               on:click={handleAtualizarDetalhesPagamento}
               disabled={salvandoDetalhes}
             >
+              <Save size={16} class="mr-2" />
               Salvar ajustes
             </Button>
-            <Button variant="danger" on:click={handleCancelarComissao} disabled={salvandoDetalhes}>
-              Cancelar comissão
-            </Button>
-          </div>
-        </div>
-      {:else if comissaoSelecionada.status === 'pago'}
-        <div class="border-t pt-4">
-          <p class="text-sm text-slate-500">
-            Esta comissão já foi paga. Seu perfil possui acesso somente para consulta.
-          </p>
-          {#if comissaoSelecionada.data_pagamento}
-            <p class="mt-2 text-sm text-slate-600">
-              Data do pagamento: <strong>{formatDate(comissaoSelecionada.data_pagamento)}</strong>
-            </p>
-          {/if}
-          {#if comissaoSelecionada.observacoes_pagamento}
-            <p class="mt-2 rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-600">
-              {comissaoSelecionada.observacoes_pagamento}
-            </p>
-          {/if}
-        </div>
-      {:else if comissaoSelecionada.status === 'pendente'}
-        <div class="border-t pt-4">
-          <p class="text-sm text-slate-500">
-            Esta comissão ainda está pendente de pagamento.
-            {#if canManagePagamentos}
-              Use a ação <strong>Pagar</strong> na listagem para registrar a baixa.
-            {:else}
-              Seu perfil possui acesso somente para consulta.
-            {/if}
-          </p>
-        </div>
-      {:else if comissaoSelecionada.status === 'cancelada'}
-        <div class="border-t pt-4">
-          <p class="text-sm text-slate-500">Esta comissão foi cancelada.</p>
-          {#if comissaoSelecionada.observacoes_pagamento}
-            <p class="mt-2 rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-600">
-              {comissaoSelecionada.observacoes_pagamento}
-            </p>
-          {/if}
-        </div>
-      {/if}
-    </div>
-  {/if}
-</Dialog>

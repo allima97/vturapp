@@ -78,7 +78,7 @@
                   class="ml-auto text-slate-400"
                 />
               </Button>
-              <div class="flex items-center gap-2 px-4">
+              <div class="vtur-actions-inline flex items-center gap-2 px-4">
                 <Button
                   type="button"
                   variant="ghost"

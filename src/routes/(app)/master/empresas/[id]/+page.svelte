@@ -13,7 +13,7 @@
   import { createLoadGuard } from '$lib/utils/loadGuard';
   import { formatDocumentoSalvo } from '$lib/features/clientes/form';
   import { validateOptionalCNPJ } from '$lib/utils/validation';
-  import { Plus } from '$lib/icons';
+  import { ArrowLeft, Plus, Save, Trash2 } from '$lib/icons';
 
   const emptyForm = {
     id: '',
@@ -429,23 +429,4 @@
                 />
               </div>
               <div class="lg:self-end">
-                <Button variant="danger" on:click={() => deleteMasterLink(link.id)}>Excluir</Button>
-              </div>
-            </div>
-          {/each}
-
-          {#if masterLinks.length === 0}
-            <p class="text-sm text-slate-500">Nenhum vinculo master cadastrado.</p>
-          {/if}
-        </div>
-      </div>
-    </Card>
-  {/if}
-
-  <div class="flex flex-wrap gap-3">
-    <Button variant="secondary" href="/master/empresas">Voltar</Button>
-    <Button variant="primary" color="financeiro" on:click={saveCompany} loading={saving}
-      >Salvar empresa</Button
-    >
-  </div>
-</div>
+                <Button variant="danger" on:click={() => deleteMasterLink(link.id)}><Trash2 size={16} class="mr-2" /> Excluir</Button>

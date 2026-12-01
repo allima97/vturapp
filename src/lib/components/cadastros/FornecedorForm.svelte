@@ -332,25 +332,23 @@
       <div class="mb-4 grid grid-cols-1 gap-4 md:grid-cols-2">
         <Button
           type="button"
-          variant={form.localizacao === 'brasil' ? 'primary' : 'outline'}
-          color="financeiro"
-          class_name="w-full justify-start! rounded-xl! px-4! py-3! text-left!"
+          variant={form.localizacao === 'brasil' ? 'selected' : 'secondary'}
+          color={form.localizacao === 'brasil' ? 'financeiro' : undefined}
+          class_name="w-full justify-center"
+          ariaPressed={form.localizacao === 'brasil'}
           on:click={() => (form.localizacao = 'brasil')}
         >
-          <div class="font-medium text-slate-900">Brasil</div>
-          <div class="text-sm text-slate-500">Usa CNPJ, CEP e cidade nacional.</div>
+          Brasil
         </Button>
         <Button
           type="button"
-          variant={form.localizacao === 'exterior' ? 'primary' : 'outline'}
-          color="financeiro"
-          class_name="w-full justify-start! rounded-xl! px-4! py-3! text-left!"
+          variant={form.localizacao === 'exterior' ? 'selected' : 'secondary'}
+          color={form.localizacao === 'exterior' ? 'financeiro' : undefined}
+          class_name="w-full justify-center"
+          ariaPressed={form.localizacao === 'exterior'}
           on:click={() => (form.localizacao = 'exterior')}
         >
-          <div class="font-medium text-slate-900">Exterior</div>
-          <div class="text-sm text-slate-500">
-            Permite cadastro internacional sem exigir documento fiscal brasileiro.
-          </div>
+          Exterior
         </Button>
       </div>
 

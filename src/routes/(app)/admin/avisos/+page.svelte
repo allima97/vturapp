@@ -6,7 +6,7 @@
   import Button from '$lib/components/ui/Button.svelte';
   import { FieldInput, FieldSelect, FieldTextarea, FieldCheckbox } from '$lib/components/ui';
   import { toast } from '$lib/stores/ui';
-  import { Plus, RefreshCw } from '$lib/icons';
+  import { Plus, RefreshCw, Save, Trash2 } from '$lib/icons';
   import { apiGet, apiPost, isCanceledApiError } from '$lib/services/api';
   import { createLoadGuard } from '$lib/utils/loadGuard';
   import { escapeHtml } from '$lib/utils/html';
@@ -192,12 +192,5 @@
     <div class="mt-6 flex flex-wrap gap-3">
       {#if form.id}
         <Button variant="danger" on:click={deleteTemplate} loading={deleting}
-          >Excluir template</Button
+          ><Trash2 size={16} class="mr-2" /> Excluir template</Button
         >
-      {/if}
-      <Button variant="primary" color="financeiro" on:click={saveTemplate} loading={saving}
-        >Salvar template</Button
-      >
-    </div>
-  </Card>
-</div>

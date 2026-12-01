@@ -566,7 +566,7 @@
     </div>
   </Card>
 
-  <BottomSheet bind:open={showFilterSheet} title="Filtrar caixa">
+  <BottomSheet applyText="Aplicar filtros" bind:open={showFilterSheet} title="Filtrar caixa">
     <div class="space-y-4">
       <FieldSelect
         id="caixa-periodo-mobile"
@@ -609,9 +609,6 @@
         on:change={carregarDados}
       />
     </div>
-    <Button variant="primary" class_name="w-full mt-2" on:click={() => (showFilterSheet = false)}
-      >Aplicar filtros</Button
-    >
   </BottomSheet>
 
   <KPIGrid className="mb-6" columns={6}>

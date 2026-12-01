@@ -11,7 +11,7 @@
     removeItem,
     updateItem
   } from './tipos';
-  import { ChevronDown, ChevronUp, Plus, Trash2 } from '$lib/icons';
+  import { ChevronDown, ChevronUp, Plus, Trash2, Upload } from '$lib/icons';
   import { formatHorario } from '$lib/utils/inputFormatting';
   import { FORNECEDORES_TREM } from '$lib/quote/flights';
 
@@ -116,7 +116,7 @@
     <div class="space-y-3">
       {#each transportes as transporte, index}
         <div class="relative rounded-xl border border-slate-200 bg-slate-50 p-3">
-          <div class="mb-2 flex gap-1 sm:absolute sm:top-3 sm:right-3 sm:mb-0">
+          <div class="vtur-actions-inline mb-2 flex gap-1 sm:absolute sm:top-3 sm:right-3 sm:mb-0">
             <Button
               type="button"
               variant="ghost"
@@ -421,20 +421,5 @@
     />
     <div class="mt-2 flex items-center gap-3">
       <Button type="button" variant="secondary" size="sm" on:click={handleImportAereoText}
-        >Importar</Button
+        ><Upload size={14} class="mr-1" /> Importar</Button
       >
-      {#if aereoImportMsg}<span class="text-xs text-green-600">{aereoImportMsg}</span>{/if}
-      {#if aereoImportError}<span class="text-xs text-red-600">{aereoImportError}</span>{/if}
-    </div>
-  </div>
-</Card>
-
-<style>
-  details > summary .indicador-menos,
-  details[open] > summary .indicador-mais {
-    display: none;
-  }
-  details[open] > summary .indicador-menos {
-    display: inline;
-  }
-</style>

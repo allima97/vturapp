@@ -1,6 +1,6 @@
 <script lang="ts">
   import { fade } from 'svelte/transition';
-  import { X, Edit, FileDown, Printer, Trash2, Copy } from '$lib/icons';
+  import { Edit, FileDown, Printer, Trash2, Copy } from '$lib/icons';
   import Button from '../ui/Button.svelte';
   import LoadingState from '../ui/LoadingState.svelte';
   import { buildVoucherPreviewDocument } from '../../vouchers/preview';
@@ -176,15 +176,7 @@
           <Trash2 size={18} />
           <span class="ml-2 hidden md:inline">Excluir voucher</span>
         </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          class_name="voucher-preview__close"
-          title="Fechar"
-          on:click={close}
-        >
-          <X size={20} />
-        </Button>
+        <Button variant="secondary" on:click={close}>Fechar</Button>
       </div>
     </header>
 
@@ -246,10 +238,6 @@
     display: flex;
     align-items: center;
     gap: 0.5rem;
-  }
-
-  :global(.voucher-preview__close) {
-    padding: 0.5rem !important;
   }
 
   @media (min-width: 768px) {

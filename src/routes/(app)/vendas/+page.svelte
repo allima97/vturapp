@@ -443,7 +443,7 @@
   </Button>
 </div>
 
-<BottomSheet bind:open={showFilterSheet} title="Filtrar vendas">
+<BottomSheet applyText="Aplicar filtros" bind:open={showFilterSheet} title="Filtrar vendas">
   <div class="space-y-4">
     <FieldSelect
       id="vendas-periodo-modo-mobile"
@@ -485,13 +485,6 @@
       />
     {/if}
 
-    <Button
-      variant="primary"
-      class_name="w-full justify-center"
-      on:click={() => (showFilterSheet = false)}
-    >
-      Aplicar filtros
-    </Button>
   </div>
 </BottomSheet>
 

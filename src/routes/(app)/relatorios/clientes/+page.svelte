@@ -552,7 +552,7 @@
   />
 </FilterPanel>
 
-<BottomSheet bind:open={showFilterSheet} title="Filtrar Clientes">
+<BottomSheet applyText="Aplicar filtros" bind:open={showFilterSheet} title="Filtrar Clientes">
   <div class="space-y-4">
     <FieldSelect
       id="rel-clientes-periodo-modo-mobile"
@@ -643,9 +643,6 @@
       class_name="w-full"
     />
   </div>
-  <Button variant="primary" class_name="w-full mt-2" on:click={() => (showFilterSheet = false)}>
-    Aplicar filtros
-  </Button>
 </BottomSheet>
 
 <div class="vtur-kpi-grid mb-6">

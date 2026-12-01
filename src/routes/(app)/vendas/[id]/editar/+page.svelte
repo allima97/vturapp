@@ -13,7 +13,7 @@
   import { toast } from '$lib/stores/ui';
   import { toUserMessage } from '$lib/utils/errors';
   import { todayISODateLocal } from '$lib/date';
-  import { ArrowLeft } from '$lib/icons';
+  import { ArrowLeft, Save } from '$lib/icons';
   import {
     adicionarParcela,
     createPagamento,
@@ -1121,10 +1121,5 @@
           >
         {:else}
           <Button type="submit" variant="primary" color="vendas" loading={saving}
-            >Salvar alterações</Button
+            ><Save size={16} class="mr-2" /> Salvar alterações</Button
           >
-        {/if}
-      </div>
-    </div>
-  </form>
-{/if}

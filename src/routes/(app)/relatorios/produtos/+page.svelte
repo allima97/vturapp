@@ -441,7 +441,7 @@
   </Button>
 </div>
 
-<BottomSheet bind:open={showFilterSheet} title="Filtrar produtos">
+<BottomSheet applyText="Aplicar filtros" bind:open={showFilterSheet} title="Filtrar produtos">
   <div class="flex flex-col gap-4">
     <FieldSelect
       id="rel-produtos-periodo-modo-mobile"
@@ -529,9 +529,6 @@
       placeholder={null}
       class_name="w-full"
     />
-    <Button variant="primary" class_name="w-full mt-2" on:click={() => (showFilterSheet = false)}>
-      Aplicar filtros
-    </Button>
   </div>
 </BottomSheet>
 

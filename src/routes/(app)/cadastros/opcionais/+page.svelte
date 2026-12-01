@@ -5,7 +5,7 @@
   import Button from '$lib/components/ui/Button.svelte';
   import Dialog from '$lib/components/ui/Dialog.svelte';
   import { FieldInput, FieldTextarea } from '$lib/components/ui';
-  import { Plus, Search } from '$lib/icons';
+  import { Plus, Search, Trash2 } from '$lib/icons';
   import CidadeDestinoAutocomplete from '$lib/components/CidadeDestinoAutocomplete.svelte';
   import SeletorDestinoGeografico from '$lib/components/SeletorDestinoGeografico.svelte';
   import { catalogoGeograficoAtivo } from '$lib/config/destinosGeograficos';
@@ -259,68 +259,5 @@
         on:click={() => {
           buscaAutomatica.cancel();
           pesquisar();
-        }}>Buscar</Button
+        }}><Search size={16} class="mr-2" /> Buscar</Button
       >
-      <Button
-        type="button"
-        variant="secondary"
-        on:click={() => {
-          busca = '';
-          buscaAutomatica.cancel();
-          limparResultados();
-        }}>Limpar busca</Button
-      >
-    </div>
-    {#if loading}<p class="text-sm text-slate-500">Carregando...</p>
-    {:else if !filtroAplicado}<p class="text-sm text-slate-500">
-        Digite pelo menos 2 letras da cidade, nome ou descrição para encontrar opcionais.
-      </p>
-    {:else if erroBusca}<p role="alert" class="text-sm text-red-700">{erroBusca}</p>
-    {:else if items.length === 0}<p class="text-sm text-slate-500">Nenhum opcional encontrado.</p>
-    {:else}
-      <div class="space-y-3">
-        {#each items as item (item.id)}
-          <div class="rounded-lg border border-slate-200 p-3">
-            <p class="text-sm text-slate-500">{item.cidade}</p>
-            <h3 class="font-semibold">{item.nome}</h3>
-            <p class="text-sm whitespace-pre-line text-slate-600">{item.descricao}</p>
-            <div class="mt-2 flex gap-2">
-              <Button
-                type="button"
-                variant="secondary"
-                size="xs"
-                on:click={() => {
-                  if (item.cidade_id && !catalogoGeograficoAtivo) {
-                    toast.error('A edição deste destino geográfico ainda não está disponível.');
-                    return;
-                  }
-                  destinoValido = false;
-                  form = { ...item, cidade_id: item.cidade_id || '' };
-                  modalOpen = true;
-                }}>Editar</Button
-              >
-              <Button type="button" variant="secondary" size="xs" on:click={() => excluir(item)}
-                >Excluir</Button
-              >
-            </div>
-          </div>
-        {/each}
-      </div>
-      <div class="vtur-inline-pagination mt-4 flex items-center gap-2">
-        {#if pagina > 1}<Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            on:click={() => load(pagina - 1)}>Anterior</Button
-          >{/if}
-        <span class="text-sm text-slate-500">Página {pagina}</span>
-        {#if temMais}<Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            on:click={() => load(pagina + 1)}>Próxima</Button
-          >{/if}
-      </div>
-    {/if}
-  </Card>
-</div>

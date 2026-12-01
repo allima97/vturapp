@@ -392,18 +392,10 @@
             color="clientes"
             size="sm"
             ariaPressed={filtroPeriodo === option.value}
+            title={option.helper}
             on:click={() => setPeriodo(option.value)}
           >
-            <span class="flex flex-col items-start leading-tight">
-              <span>{option.label}</span>
-              <span
-                class={filtroPeriodo === option.value
-                  ? 'text-[11px] text-white/80'
-                  : 'text-[11px] text-slate-500'}
-              >
-                {option.helper}
-              </span>
-            </span>
+            {option.label}
           </Button>
         {/each}
       </div>
@@ -431,7 +423,7 @@
   </div>
 </Card>
 
-<BottomSheet bind:open={showFilterSheet} title="Filtrar Viagens">
+<BottomSheet applyText="Aplicar filtros" bind:open={showFilterSheet} title="Filtrar Viagens">
   <div class="space-y-4">
     <div class="flex flex-col gap-2">
       <span class="text-sm font-medium text-slate-700">Recorte por embarque</span>
@@ -441,18 +433,10 @@
           color="clientes"
           size="sm"
           ariaPressed={filtroPeriodo === option.value}
+          title={option.helper}
           on:click={() => setPeriodo(option.value)}
         >
-          <span class="flex flex-col items-start leading-tight">
-            <span>{option.label}</span>
-            <span
-              class={filtroPeriodo === option.value
-                ? 'text-[11px] text-white/80'
-                : 'text-[11px] text-slate-500'}
-            >
-              {option.helper}
-            </span>
-          </span>
+          {option.label}
         </Button>
       {/each}
     </div>
@@ -477,9 +461,6 @@
       class_name="w-full"
     />
   </div>
-  <Button variant="primary" class_name="w-full mt-2" on:click={() => (showFilterSheet = false)}>
-    Aplicar filtros
-  </Button>
 </BottomSheet>
 
 <DataTable

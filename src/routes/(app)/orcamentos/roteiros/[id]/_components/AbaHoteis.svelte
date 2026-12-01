@@ -3,7 +3,7 @@
   import Button from '$lib/components/ui/Button.svelte';
   import Card from '$lib/components/ui/Card.svelte';
   import { type RotHotel, addItem, moveDown, moveUp, newHotel, removeItem } from './tipos';
-  import { ChevronDown, ChevronUp, Plus, Trash2 } from '$lib/icons';
+  import { ChevronDown, ChevronUp, Plus, Trash2, Upload } from '$lib/icons';
   import CidadeRoteiro from './CidadeRoteiro.svelte';
 
   let {
@@ -62,7 +62,7 @@
     <div class="space-y-3">
       {#each hoteis as hotel, index (hotel)}
         <div class="relative rounded-xl border border-slate-200 bg-slate-50 p-3">
-          <div class="mb-2 flex gap-1 sm:absolute sm:top-3 sm:right-3 sm:mb-0">
+          <div class="vtur-actions-inline mb-2 flex gap-1 sm:absolute sm:top-3 sm:right-3 sm:mb-0">
             <Button
               type="button"
               variant="ghost"
@@ -288,20 +288,5 @@
     />
     <div class="mt-2 flex items-center gap-3">
       <Button type="button" variant="secondary" size="sm" on:click={handleImportHotelText}
-        >Importar</Button
+        ><Upload size={14} class="mr-1" /> Importar</Button
       >
-      {#if hotelImportMsg}<span class="text-xs text-green-600">{hotelImportMsg}</span>{/if}
-      {#if hotelImportError}<span class="text-xs text-red-600">{hotelImportError}</span>{/if}
-    </div>
-  </div>
-</Card>
-
-<style>
-  details > summary .indicador-menos,
-  details[open] > summary .indicador-mais {
-    display: none;
-  }
-  details[open] > summary .indicador-menos {
-    display: inline;
-  }
-</style>

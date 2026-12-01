@@ -190,7 +190,7 @@
     </div>
   </Card>
 
-  <BottomSheet bind:open={showFilterSheet} title="Filtrar logs">
+  <BottomSheet applyText="Aplicar filtros" bind:open={showFilterSheet} title="Filtrar logs">
     <div class="space-y-4">
       <FieldInput
         id="log-modulo-mobile"
@@ -205,9 +205,6 @@
         placeholder="UUID do usuário"
       />
 
-      <Button variant="primary" class_name="w-full mt-2" on:click={() => (showFilterSheet = false)}>
-        Aplicar filtros
-      </Button>
     </div>
   </BottomSheet>
 

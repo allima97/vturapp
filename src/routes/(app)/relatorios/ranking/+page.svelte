@@ -404,7 +404,7 @@
   </Button>
 </div>
 
-<BottomSheet bind:open={showFilterSheet} title="Filtrar ranking">
+<BottomSheet applyText="Aplicar filtros" bind:open={showFilterSheet} title="Filtrar ranking">
   <div class="flex flex-col gap-4">
     <FieldInput
       id="rank-mes-mobile"
@@ -414,9 +414,6 @@
       bind:value={mesReferenciaData}
       on:change={handleMesReferenciaChange}
     />
-    <Button variant="primary" class_name="w-full mt-2" on:click={() => (showFilterSheet = false)}>
-      Aplicar filtros
-    </Button>
   </div>
 </BottomSheet>
 

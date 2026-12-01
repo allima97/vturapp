@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ArrowLeft } from '$lib/icons';
   import { goto } from '$app/navigation';
   import { Button } from '$lib/components/ui';
 </script>
@@ -38,7 +39,4 @@
       <Button variant="primary" color="orange" size="lg" on:click={() => goto('/dashboard')}>
         Ir para o início
       </Button>
-      <Button variant="outline" size="lg" on:click={() => history.back()}>Voltar</Button>
-    </div>
-  </div>
-</div>
+      <Button variant="outline" size="lg" on:click={() => history.back()}><ArrowLeft size={16} class="mr-2" /> Voltar</Button>

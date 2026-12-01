@@ -172,7 +172,7 @@
 <Tabs className="mb-6" bind:activeKey={activeTab} items={tabItems} />
 
 <Card class="mb-6">
-  <div class="flex items-center justify-between gap-4">
+  <div class="vtur-actions-inline flex items-center justify-between gap-4">
     <Button variant="secondary" size="sm" ariaLabel="Mês anterior" on:click={() => navMes(-1)}>
       <ChevronLeft size={16} />
     </Button>

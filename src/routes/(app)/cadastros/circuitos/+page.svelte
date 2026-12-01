@@ -358,7 +358,7 @@
   </DataTable>
 {/if}
 
-<BottomSheet bind:open={showFilterSheet} title="Filtrar circuitos">
+<BottomSheet applyText="Aplicar filtros" bind:open={showFilterSheet} title="Filtrar circuitos">
   <div class="space-y-4">
     <FieldInput
       id="filtro-circuito-busca-mobile"
@@ -404,9 +404,6 @@
       on:change={carregarCircuitos}
     />
   </div>
-  <Button variant="primary" class_name="w-full mt-2" on:click={() => (showFilterSheet = false)}
-    >Aplicar filtros</Button
-  >
 </BottomSheet>
 
 <!-- Dialog de confirmação -->

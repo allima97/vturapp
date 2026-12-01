@@ -28,6 +28,7 @@
     RefreshCw,
     Search,
     SlidersHorizontal,
+    Trash2,
     UserRound
   } from '$lib/icons';
 
@@ -633,7 +634,7 @@
   />
 </Card>
 
-<BottomSheet bind:open={showFilterSheet} title="Filtrar Compromissos">
+<BottomSheet applyText="Aplicar filtros" bind:open={showFilterSheet} title="Filtrar Compromissos">
   <div class="space-y-4">
     <FieldInput
       id="agenda-search-mobile"
@@ -643,9 +644,6 @@
       class_name="w-full"
     />
   </div>
-  <Button variant="primary" class_name="w-full mt-2" on:click={() => (showFilterSheet = false)}>
-    Aplicar filtros
-  </Button>
 </BottomSheet>
 
 <Dialog
@@ -766,8 +764,4 @@
         {/if}
       </Button>
       {#if selectedEventId}
-        <Button variant="danger" on:click={deleteEvent}>Excluir</Button>
-      {/if}
-    {/if}
-  </svelte:fragment>
-</Dialog>
+        <Button variant="danger" on:click={deleteEvent}><Trash2 size={16} class="mr-2" /> Excluir</Button>

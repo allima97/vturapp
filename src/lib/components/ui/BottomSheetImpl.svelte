@@ -12,6 +12,10 @@
     position?: 'bottom' | 'top' | 'left' | 'right';
     showHandle?: boolean;
     showClose?: boolean;
+    showCancel?: boolean;
+    cancelText?: string;
+    applyText?: string;
+    onapply?: () => void;
     class_name?: string;
     onclose?: () => void;
     children?: import('svelte').Snippet;
@@ -25,7 +29,11 @@
     startingSnapPoint = 1,
     position = 'bottom',
     showHandle = true,
-    showClose = true,
+    showClose = false,
+    showCancel = true,
+    cancelText = 'Cancelar',
+    applyText = '',
+    onapply,
     class_name = '',
     onclose,
     children
@@ -34,6 +42,11 @@
   function handleClose() {
     open = false;
     onclose?.();
+  }
+
+  function handleApply() {
+    onapply?.();
+    handleClose();
   }
 </script>
 
@@ -72,17 +85,35 @@
       <BottomSheet.Content class="vtur-bottom-sheet__content">
         {@render children?.()}
       </BottomSheet.Content>
+
+      {#if showCancel || applyText}
+        <div class="vtur-bottom-sheet__footer">
+          {#if showCancel}
+            <Button variant="secondary" class_name="w-full justify-center" on:click={handleClose}>
+              {cancelText}
+            </Button>
+          {/if}
+          {#if applyText}
+            <Button variant="primary" class_name="w-full justify-center" on:click={handleApply}>
+              {applyText}
+            </Button>
+          {/if}
+        </div>
+      {/if}
     </BottomSheet.Sheet>
   </BottomSheet.Overlay>
 </BottomSheet>
 
 <style>
+  /* Mesma camada dos modais (vtur-dialog: 3000), acima da barra inferior (996). */
   :global(.vtur-bottom-sheet__overlay) {
     background-color: rgba(15, 23, 42, 0.55);
     backdrop-filter: blur(2px);
+    z-index: 3000 !important;
   }
 
   :global(.vtur-bottom-sheet__sheet) {
+    z-index: 3001 !important;
     background-color: #ffffff;
     border-top-left-radius: 1.25rem;
     border-top-right-radius: 1.25rem;
@@ -133,6 +164,24 @@
 
   :global(.vtur-bottom-sheet__close:hover) {
     color: #0f172a;
+  }
+
+  /* A biblioteca deixa o conteúdo em inline-block (encolhe até o campo mais largo):
+     cada filtro ficava com uma largura. Aqui ele ocupa a largura toda do sheet. */
+  :global(.vtur-bottom-sheet__sheet .vtur-bottom-sheet__content) {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  :global(.vtur-bottom-sheet__footer) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem max(1rem, env(safe-area-inset-bottom));
+    border-top: 1px solid #e2e8f0;
+    background: #ffffff;
+    flex-shrink: 0;
   }
 
   :global(.vtur-bottom-sheet__content) {

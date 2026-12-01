@@ -120,7 +120,7 @@
   </div>
 </Card>
 
-<BottomSheet bind:open={showFilterSheet} title="Filtrar aniversariantes">
+<BottomSheet applyText="Aplicar filtros" bind:open={showFilterSheet} title="Filtrar aniversariantes">
   <div class="space-y-4">
     <FieldSelect
       id="mes-colab-mobile"
@@ -132,9 +132,6 @@
       on:change={load}
     />
   </div>
-  <Button variant="primary" class_name="w-full mt-2" on:click={() => (showFilterSheet = false)}
-    >Aplicar filtros</Button
-  >
 </BottomSheet>
 
 {#if loading}

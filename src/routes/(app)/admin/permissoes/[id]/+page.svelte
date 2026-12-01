@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ArrowLeft, Save } from '$lib/icons';
   import { dev } from '$app/environment';
   import { page } from '$app/stores';
   import PageHeader from '$lib/components/ui/PageHeader.svelte';
@@ -225,9 +226,4 @@
   {/each}
 
   <div class="flex flex-wrap gap-3">
-    <Button variant="secondary" href="/admin/permissoes">Voltar</Button>
-    <Button variant="primary" color="financeiro" on:click={savePermissions} loading={saving}>
-      Salvar permissoes
-    </Button>
-  </div>
-</div>
+    <Button variant="secondary" href="/admin/permissoes"><ArrowLeft size={16} class="mr-2" /> Voltar</Button>

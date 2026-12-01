@@ -561,7 +561,7 @@
   </div>
 </Card>
 
-<BottomSheet bind:open={showFilterSheet} title="Filtrar cálculo">
+<BottomSheet applyText="Aplicar filtros" bind:open={showFilterSheet} title="Filtrar cálculo">
   <div class="space-y-4">
     {#if canSelectEmpresa}
       <FieldSelect
@@ -613,9 +613,6 @@
       class_name="w-full"
     />
 
-    <Button variant="primary" class_name="w-full mt-2" on:click={() => (showFilterSheet = false)}>
-      Aplicar filtros
-    </Button>
 
     <Button
       variant="primary"

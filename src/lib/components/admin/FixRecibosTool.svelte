@@ -473,65 +473,6 @@
             on:keydown={(e) => e.key === 'Enter' && searchUsers()}
           />
           <Button variant="secondary" loading={userSearchLoading} on:click={searchUsers}>
+            <Search size={16} class="mr-2" />
             Buscar vendedor
           </Button>
-        </div>
-
-        {#if userResults.length > 0}
-          <div class="overflow-hidden rounded-xl border border-slate-200 bg-white">
-            {#each userResults as user}
-              <Button
-                variant="ghost"
-                class_name="w-full justify-start rounded-none border-b border-slate-100 text-left last:border-b-0"
-                on:click={() => useUser(user)}
-              >
-                <span class="font-medium">{user.nome_completo}</span>
-                <span class="ml-2 font-mono text-xs text-slate-400">{user.id}</span>
-              </Button>
-            {/each}
-          </div>
-        {/if}
-
-        <FieldInput
-          label="UUID do novo vendedor"
-          bind:value={fixVendedorId}
-          placeholder="Cole o UUID aqui ou use a busca acima"
-        />
-      {:else}
-        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <FieldInput
-            money
-            label="Valor bruto lançado"
-            type="number"
-            step="0.01"
-            bind:value={fixValorLancamentos}
-            placeholder="ex: 18148.00"
-            helper="Use quando o bruto da conciliação estiver errado."
-          />
-          <FieldInput
-            money
-            label="Valor que deve entrar no ranking"
-            type="number"
-            step="0.01"
-            bind:value={fixValorVendaReal}
-            placeholder="ex: 18148.00"
-            helper="Ao alterar somente este campo, o sistema ajusta o bruto considerando descontos e abatimentos."
-          />
-        </div>
-      {/if}
-
-      <div class="flex justify-end">
-        <Button
-          variant="primary"
-          color="financeiro"
-          {loading}
-          disabled={loading || !fixId}
-          on:click={applyFix}
-        >
-          <Wrench size={16} class="mr-2" />
-          Aplicar correcao
-        </Button>
-      </div>
-    </div>
-  </Card>
-</div>

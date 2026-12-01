@@ -8,7 +8,7 @@
     FieldTextarea,
     FormPanel
   } from '$lib/components/ui';
-  import { ArrowLeft, CreditCard, Plus, Trash2 } from '$lib/icons';
+  import { ArrowLeft, CreditCard, Plus, Save, Trash2 } from '$lib/icons';
   import { formatMoney } from '$lib/features/vendas/form';
   import { goto } from '$app/navigation';
   import type { criarEstadoCidadeGeografica } from '$lib/features/vendas/cidadeGeograficaEstado';
@@ -208,120 +208,5 @@
                   <Button
                     type="button"
                     variant="danger"
-                    on:click={() => removeParcela(index, parcelaIndex)}>Remover</Button
+                    on:click={() => removeParcela(index, parcelaIndex)}><Trash2 size={16} class="mr-2" /> Remover</Button
                   >
-                </div>
-              {/each}
-            </div>
-          {/if}
-        </div>
-      </div>
-    {/each}
-  </div>
-</FormPanel>
-
-<FormPanel
-  title="Resumo e observações"
-  description="Verifique totais e adicione notas"
-  class_name="border-green-200"
->
-  <div
-    class="mb-4 rounded-xl border px-4 py-3 {fechamentoFinanceiroOk
-      ? 'border-green-200 bg-green-50 text-green-700'
-      : 'border-amber-200 bg-amber-50 text-amber-700'}"
-  >
-    {#if fechamentoFinanceiroOk}
-      <p class="text-sm font-medium">Recibos e pagamentos estão conciliados.</p>
-    {:else}
-      <p class="text-sm font-medium">
-        Há diferença entre recibos e pagamentos: {formatMoney(diferencaFinanceira)}
-      </p>
-    {/if}
-  </div>
-
-  <div class="grid grid-cols-1 gap-4 lg:grid-cols-4">
-    <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
-      <p class="text-xs tracking-wide text-slate-500 uppercase">Total recibos</p>
-      <p class="mt-2 text-lg font-semibold text-slate-900">{formatMoney(totalRecibos)}</p>
-    </div>
-    <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
-      <p class="text-xs tracking-wide text-slate-500 uppercase">Taxas</p>
-      <p class="mt-2 text-lg font-semibold text-slate-900">{formatMoney(totalTaxas)}</p>
-    </div>
-    <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
-      <p class="text-xs tracking-wide text-slate-500 uppercase">Pagamentos</p>
-      <p class="mt-2 text-lg font-semibold text-slate-900">{formatMoney(totalPagamentos)}</p>
-    </div>
-    <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
-      <FieldSelect
-        label="Status"
-        bind:value={venda.status}
-        options={vendaStatusOptions}
-        class_name="mt-0"
-      />
-    </div>
-  </div>
-
-  <div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
-    <FieldInput
-      money
-      label="Valor total da venda"
-      bind:value={venda.valor_total}
-      class_name="w-full"
-    />
-    <FieldInput
-      money
-      label="Valor total bruto"
-      bind:value={venda.valor_total_bruto}
-      class_name="w-full"
-    />
-    <FieldInput
-      money
-      label="Valor total pago"
-      bind:value={venda.valor_total_pago}
-      class_name="w-full"
-    />
-    <FieldInput
-      money
-      label="Valor não comissionado"
-      bind:value={venda.valor_nao_comissionado}
-      class_name="w-full"
-    />
-  </div>
-
-  <div class="mt-4">
-    <FieldCheckbox
-      id="cancelada"
-      label="Venda cancelada"
-      bind:checked={venda.cancelada}
-      color="vendas"
-    />
-  </div>
-
-  <FieldTextarea
-    id="venda-nova-observacoes"
-    label="Observações"
-    bind:value={venda.notas}
-    rows={4}
-    class_name="mt-4 w-full"
-    placeholder="Observações internas da venda"
-  />
-</FormPanel>
-
-<div class="flex items-center gap-3">
-  <Button type="button" variant="secondary" on:click={() => goto('/vendas')}>
-    <ArrowLeft size={16} class="mr-2" />Voltar
-  </Button>
-  {#if currentStep > 0}
-    <Button type="button" variant="secondary" on:click={() => goStep(currentStep - 1)}
-      >Etapa anterior</Button
-    >
-  {/if}
-  {#if currentStep < 2}
-    <Button type="button" variant="primary" color="vendas" on:click={() => goStep(currentStep + 1)}
-      >Próxima etapa</Button
-    >
-  {:else}
-    <Button type="submit" variant="primary" color="vendas" loading={saving}>Salvar venda</Button>
-  {/if}
-</div>

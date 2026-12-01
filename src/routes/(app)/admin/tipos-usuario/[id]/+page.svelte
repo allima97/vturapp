@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ArrowLeft, Save, Trash2 } from '$lib/icons';
   import { dev } from '$app/environment';
   import { goto } from '$app/navigation';
   import { page } from '$app/stores';
@@ -272,12 +273,4 @@
   {/if}
 
   <div class="flex flex-wrap gap-3">
-    <Button variant="secondary" href="/admin/tipos-usuario">Voltar</Button>
-    {#if !isCreateMode}
-      <Button variant="danger" on:click={deleteType} loading={deleting}>Excluir tipo</Button>
-    {/if}
-    <Button variant="primary" color="financeiro" on:click={saveType} loading={saving}
-      >Salvar tipo</Button
-    >
-  </div>
-</div>
+    <Button variant="secondary" href="/admin/tipos-usuario"><ArrowLeft size={16} class="mr-2" /> Voltar</Button>

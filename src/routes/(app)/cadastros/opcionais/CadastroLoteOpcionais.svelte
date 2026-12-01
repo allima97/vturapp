@@ -8,7 +8,7 @@
   import { apiPost } from '$lib/services/api';
   import { toast } from '$lib/stores/ui';
   import { toUserMessage } from '$lib/utils/errors';
-  import { Plus } from '$lib/icons';
+  import { Plus, Trash2 } from '$lib/icons';
 
   export let open = false;
   export let geografico = false;
@@ -134,21 +134,6 @@
             disabled={salvando}
             on:click={() => (passeios = passeios.filter((item) => item.id !== passeio.id))}
           >
+            <Trash2 size={14} class="mr-1" />
             Remover passeio {index + 1}
           </Button>
-        {/if}
-      </fieldset>
-    {/each}
-    <Button
-      type="button"
-      variant="secondary"
-      disabled={salvando || passeios.length >= MAX_OPCIONAIS_IMPORTACAO}
-      on:click={adicionarPasseio}
-    >
-      <Plus size={16} class="mr-2" />Adicionar outro passeio
-    </Button>
-    <p class="text-sm text-slate-500">
-      Até {MAX_OPCIONAIS_IMPORTACAO} passeios por vez. Nomes já cadastrados na mesma cidade serão ignorados.
-    </p>
-  </div>
-</Dialog>

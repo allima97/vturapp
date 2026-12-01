@@ -62,7 +62,7 @@
         <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
           <div class="mb-2 flex items-center justify-between">
             <span class="text-xs font-semibold text-slate-500">Linha {index + 1}</span>
-            <div class="flex gap-1">
+            <div class="vtur-actions-inline flex gap-1">
               <Button
                 type="button"
                 variant="ghost"

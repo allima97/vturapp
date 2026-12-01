@@ -21,16 +21,17 @@
   import { fetchImageAsDataUrl } from '$lib/utils/browser-images';
   import {
     ArrowLeft,
+    Copy,
+    DollarSign,
+    FileText,
+    Pencil,
     Plus,
     Save,
-    FileText,
-    DollarSign,
-    Copy,
-    Pencil,
     Search,
+    Trash2,
     User,
-    X,
-    Whatsapp
+    Whatsapp,
+    X
   } from '$lib/icons';
   import { ApiError, apiFetch, apiGet, apiPost, isCanceledApiError } from '$lib/services/api';
   import { ensureServerSessionCookie } from '$lib/services/session';
@@ -1887,137 +1888,6 @@
             gerarClienteQ = '';
           }}
         >
+          <Trash2 size={14} class="mr-1" />
           Remover
         </Button>
-      </div>
-    {/if}
-  </div>
-</Dialog>
-
-<Dialog
-  bind:open={showDiasBusca}
-  title="Buscar dias no banco"
-  description="Reutilize descrições de dias de outros roteiros."
-  color="orcamentos"
-  size="lg"
-  cancelText="Fechar"
-  onCancel={() => {
-    showDiasBusca = false;
-    diasBuscaController?.abort();
-  }}
->
-  <div class="space-y-3">
-    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-      <FieldInput label="Texto" bind:value={diasBuscaQ} placeholder="Palavra-chave..." id="db-q" />
-      {#if diaBuscaAlvo}
-        <p class="self-end pb-2 text-sm text-slate-600">Cidade: {diasBuscaDestino.cidade}</p>
-      {:else}
-        <CidadeRoteiro bind:destino={diasBuscaDestino} fieldId="db-cidade" />
-      {/if}
-    </div>
-
-    <Button
-      type="button"
-      variant="primary"
-      color="clientes"
-      size="sm"
-      loading={diasBuscaLoading}
-      on:click={() => buscarDias(0)}
-    >
-      Buscar
-    </Button>
-
-    {#if diasBuscaChave === chaveDestinoBusca() && diasBuscaResults.length > 0}
-      <div class="max-h-72 overflow-y-auto rounded-lg border border-slate-200">
-        {#each diasBuscaResults as dia}
-          <div
-            class="flex items-start justify-between gap-3 border-b border-slate-100 px-3 py-2 last:border-0"
-          >
-            <div class="text-sm">
-              <span class="font-medium text-slate-700">{dia.cidade || '-'}</span>
-              {#if dia.data}<span class="ml-2 text-xs text-slate-400">{dia.data}</span>{/if}
-              {#if dia.percurso}<p class="mt-0.5 text-xs text-slate-500">{dia.percurso}</p>{/if}
-              {#if dia.descricao}<p class="mt-0.5 text-xs whitespace-pre-wrap text-slate-600">
-                  {dia.descricao}
-                </p>{/if}
-            </div>
-            <Button
-              type="button"
-              variant="ghost"
-              size="xs"
-              class_name="shrink-0 border border-clientes-200 bg-clientes-100 px-2.5! py-1! text-xs font-medium text-clientes-700 hover:!bg-clientes-200"
-              on:click={() => addDiaBanco(dia)}
-            >
-              <Plus size={16} class="mr-2" />{diaBuscaAlvo ? 'Incluir descrição' : 'Adicionar dia'}
-            </Button>
-          </div>
-        {/each}
-      </div>
-      <div class="flex items-center justify-between gap-2">
-        <Button
-          type="button"
-          variant="secondary"
-          size="sm"
-          disabled={diasBuscaOffset === 0 || diasBuscaLoading}
-          on:click={() => buscarDias(Math.max(0, diasBuscaOffset - 20))}>Anterior</Button
-        >
-        <Button
-          type="button"
-          variant="secondary"
-          size="sm"
-          disabled={!diasBuscaTemMais || diasBuscaLoading}
-          on:click={() => buscarDias(diasBuscaOffset + 20)}>Próxima</Button
-        >
-      </div>
-    {:else if !diasBuscaLoading && diasBuscaRealizada && diasBuscaChave === chaveDestinoBusca()}
-      <p class="py-4 text-center text-sm text-slate-400">
-        Nenhuma descrição encontrada para esta cidade.
-      </p>
-    {/if}
-  </div>
-</Dialog>
-
-<Dialog
-  bind:open={showDiasImport}
-  title="Importar dia a dia do circuito"
-  description="Cole o texto do circuito e o sistema monta os dias automaticamente."
-  color="orcamentos"
-  size="xl"
-  cancelText="Cancelar"
-  confirmText="Importar dias"
-  showConfirm={true}
-  onCancel={() => {
-    showDiasImport = false;
-    diasImportError = null;
-    diasImportMsg = null;
-  }}
-  onConfirm={handleImportDiasText}
->
-  <div class="space-y-3">
-    <FieldTextarea
-      bind:value={diasImportText}
-      rows={12}
-      class_name="w-full"
-      monospace={true}
-      placeholder={'Dia 1 - Chegada em Lisboa\nRecepcao no aeroporto e traslado ao hotel.\n\nDia 2 - Lisboa\nCity tour e tarde livre.'}
-    />
-    <p class="text-xs text-slate-500">
-      Formatos aceitos: <strong>Dia 1 - Título</strong>, <strong>1º Dia - Título</strong> ou blocos separados
-      por linha em branco.
-    </p>
-    {#if diasImportMsg}<p class="text-xs text-green-600">{diasImportMsg}</p>{/if}
-    {#if diasImportError}<p class="text-xs text-red-600">{diasImportError}</p>{/if}
-  </div>
-</Dialog>
-
-<GerarRoteiroIA bind:open={showGerarIA} inicial={inicialIA} onAplicar={aplicarRascunhoIA} />
-
-<style lang="postcss">
-  @reference "tailwindcss";
-  :global(.vtur-label) {
-    @apply mb-1 block text-sm font-medium text-slate-700;
-  }
-  :global(.vtur-label-xs) {
-    @apply mb-1 block text-xs font-medium text-slate-600;
-  }
-</style>

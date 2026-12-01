@@ -5,7 +5,7 @@
   import Button from '$lib/components/ui/Button.svelte';
   import { FieldInput, FieldCheckbox } from '$lib/components/ui';
   import { toast } from '$lib/stores/ui';
-  import { Send, RefreshCw } from '$lib/icons';
+  import { RefreshCw, Save, Send } from '$lib/icons';
   import { apiFetch, apiGet, apiPost, isCanceledApiError } from '$lib/services/api';
   import { toUserMessage } from '$lib/utils/errors';
   import { createLoadGuard } from '$lib/utils/loadGuard';
@@ -222,7 +222,6 @@
 
   <div class="flex flex-wrap gap-3">
     <Button variant="primary" color="financeiro" on:click={saveEmailSettings} loading={saving}>
+      <Save size={16} class="mr-2" />
       Salvar configuracoes
     </Button>
-  </div>
-</div>

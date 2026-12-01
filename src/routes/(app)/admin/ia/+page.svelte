@@ -5,7 +5,7 @@
   import Button from '$lib/components/ui/Button.svelte';
   import LoadingState from '$lib/components/ui/LoadingState.svelte';
   import { toast } from '$lib/stores/ui';
-  import { RefreshCw } from '$lib/icons';
+  import { RefreshCw, Save } from '$lib/icons';
   import { apiGet, apiPost, isCanceledApiError } from '$lib/services/api';
   import { toUserMessage } from '$lib/utils/errors';
   import { createLoadGuard } from '$lib/utils/loadGuard';
@@ -160,57 +160,6 @@
           disabled={saving || escolhido === dados.modelo}
           on:click={salvar}
         >
+          <Save size={16} class="mr-2" />
           Salvar
         </Button>
-      </div>
-    </Card>
-
-    <Card color="financeiro" title="Economia automática">
-      <ul class="list-disc space-y-1 pl-5 text-sm text-slate-700">
-        <li>
-          Prompt caching nos dois provedores: as instruções fixas vão sempre no início e são
-          cobradas com desconto quando repetidas (Claude: 90%–95%; Groq: 50%).
-        </li>
-        <li>
-          Pedido idêntico (mesmos destinos, duração, viajantes, perfil e observações) é
-          reaproveitado sem chamar a IA, em qualquer data.
-        </li>
-        <li>
-          Opcionais do catálogo e da biblioteca são escolhidos por código, sem reescrever texto.
-        </li>
-        <li>
-          Dias de passeio já escritos para uma cidade (por perfil e quantidade de dias) são
-          reaproveitados em outros roteiros que passem por ela.
-        </li>
-      </ul>
-      {#if dados.reaproveitamento}
-        <div class="mt-4 grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
-          <div class="rounded-xl border border-slate-200 p-3">
-            <div class="text-xs text-slate-500">Roteiros guardados</div>
-            <div class="text-lg font-semibold">{dados.reaproveitamento.roteiros_guardados}</div>
-          </div>
-          <div class="rounded-xl border border-slate-200 p-3">
-            <div class="text-xs text-slate-500">Gerações reaproveitadas (custo zero)</div>
-            <div class="text-lg font-semibold">
-              {dados.reaproveitamento.geracoes_reaproveitadas}
-            </div>
-          </div>
-          <div class="rounded-xl border border-slate-200 p-3">
-            <div class="text-xs text-slate-500">Opcionais na biblioteca</div>
-            <div class="text-lg font-semibold">
-              {dados.reaproveitamento.opcionais_na_biblioteca}
-            </div>
-          </div>
-          <div class="rounded-xl border border-slate-200 p-3">
-            <div class="text-xs text-slate-500">Blocos de dias por cidade</div>
-            <div class="text-lg font-semibold">{dados.reaproveitamento.blocos_de_dias}</div>
-          </div>
-          <div class="rounded-xl border border-slate-200 p-3">
-            <div class="text-xs text-slate-500">Blocos reaproveitados</div>
-            <div class="text-lg font-semibold">{dados.reaproveitamento.blocos_reaproveitados}</div>
-          </div>
-        </div>
-      {/if}
-    </Card>
-  </div>
-{/if}

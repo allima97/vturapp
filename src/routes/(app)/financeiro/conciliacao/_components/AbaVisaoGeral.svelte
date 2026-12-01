@@ -145,7 +145,7 @@
     </Button>
   </div>
 
-  <BottomSheet bind:open={showFilterSheet} title="Filtrar Visão Geral">
+  <BottomSheet applyText="Aplicar filtros" bind:open={showFilterSheet} title="Filtrar Visão Geral">
     <div class="space-y-4">
       <FieldInput
         id="vg-documento-mobile"
@@ -217,9 +217,6 @@
         class_name="w-full"
       />
     </div>
-    <Button variant="primary" class_name="w-full mt-2" on:click={() => (showFilterSheet = false)}>
-      Aplicar filtros
-    </Button>
   </BottomSheet>
 
   {#if registrosLoading || loading}

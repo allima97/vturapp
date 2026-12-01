@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Pencil, Save } from '$lib/icons';
   // Diálogo "Detalhes do recibo" (extraído do +page.svelte). O formulário e o
   // salvamento continuam na tela; aqui os campos editam reciboForm por bind:.
   import Button from '$lib/components/ui/Button.svelte';
@@ -134,13 +135,6 @@
           loading={savingRecibo}
           disabled={savingRecibo}
         >
+          <Save size={16} class="mr-2" />
           Salvar
         </Button>
-      {:else}
-        <Button variant="primary" color="vendas" on:click={() => (isEditingReciboDetails = true)}>
-          Editar
-        </Button>
-      {/if}
-    {/if}
-  </svelte:fragment>
-</Dialog>

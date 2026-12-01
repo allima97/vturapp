@@ -445,12 +445,14 @@
 />
 
 <Card color="financeiro" class="mb-6">
-  <div class="grid gap-4 lg:grid-cols-[auto_minmax(240px,1fr)_auto] lg:items-center">
+  <div class="vtur-actions-inline flex items-center justify-between gap-4">
     <Button variant="secondary" size="sm" ariaLabel="Mês anterior" on:click={() => navMes(-1)}>
       <ChevronLeft size={16} />
     </Button>
 
-    <div class="flex items-center gap-3 rounded-lg bg-slate-50 px-4 py-3">
+    <div
+      class="flex min-w-0 flex-1 items-center justify-center gap-3 rounded-lg bg-slate-50 px-4 py-3"
+    >
       <Calendar size={18} class="text-orange-600" />
       <span class="text-base font-semibold text-slate-900 capitalize">{periodoLabel}</span>
     </div>

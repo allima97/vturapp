@@ -5,7 +5,7 @@
     ChevronsLeft,
     ChevronsRight,
     Search,
-    Filter,
+    SlidersHorizontal,
     Download,
     ArrowUpDown,
     ArrowUp,
@@ -368,7 +368,7 @@
             ariaHaspopup="dialog"
             class_name={`w-full sm:hidden ${activeFilterCount > 0 ? 'vtur-button--active-filter' : ''}`}
           >
-            <Filter size={16} class="mr-2" />
+            <SlidersHorizontal size={16} class="mr-2" />
             Filtros
             {#if activeFilterCount > 0}
               <span class="ml-2 rounded-full bg-slate-900 px-2 py-0.5 text-xs text-white">
@@ -383,7 +383,7 @@
             ariaControls={filterPanelId}
             class_name={`hidden sm:inline-flex ${activeFilterCount > 0 ? 'vtur-button--active-filter' : ''}`}
           >
-            <Filter size={16} class="mr-2" />
+            <SlidersHorizontal size={16} class="mr-2" />
             Filtros
             {#if activeFilterCount > 0}
               <span class="ml-2 rounded-full bg-slate-900 px-2 py-0.5 text-xs text-white">
@@ -439,7 +439,7 @@
   {/if}
 
   {#if filterable && filters.length > 0}
-    <BottomSheet bind:open={showFilterSheet} title="Filtros">
+    <BottomSheet applyText="Aplicar filtros" bind:open={showFilterSheet} title="Filtros">
       <div class="space-y-4">
         {#each filters as filter}
           {#if filter.type === 'select'}
@@ -466,13 +466,6 @@
         {/each}
 
         <div class="flex flex-col gap-2 pt-2">
-          <Button
-            variant="primary"
-            class_name="w-full justify-center"
-            on:click={() => (showFilterSheet = false)}
-          >
-            Aplicar filtros
-          </Button>
           <Button variant="ghost" class_name="w-full justify-center" on:click={clearFilters}>
             Limpar filtros
           </Button>

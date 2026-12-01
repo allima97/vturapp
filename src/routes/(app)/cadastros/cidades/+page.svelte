@@ -251,7 +251,7 @@
   />
 </Card>
 
-<BottomSheet bind:open={showFilterSheet} title="Buscar destinos">
+<BottomSheet applyText="Ver resultados" bind:open={showFilterSheet} title="Buscar destinos">
   <FieldInput
     id="cid-busca-mobile"
     bind:value={busca}
@@ -259,9 +259,6 @@
     placeholder="Digite pelo menos 2 letras"
     class_name="w-full"
   />
-  <Button variant="primary" class_name="w-full mt-4" on:click={() => (showFilterSheet = false)}>
-    Ver resultados
-  </Button>
 </BottomSheet>
 
 <DataTable

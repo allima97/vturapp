@@ -8,7 +8,7 @@
   import Badge from '$lib/components/ui/Badge.svelte';
   import Checkbox from '$lib/components/ui/Checkbox.svelte';
   import { toast } from '$lib/stores/ui';
-  import { RefreshCw, Users, LayoutGrid, XCircle } from '$lib/icons';
+  import { LayoutGrid, RefreshCw, Save, Users, XCircle } from '$lib/icons';
   import { apiGet, apiPost, isCanceledApiError } from '$lib/services/api';
   import { escapeHtml } from '$lib/utils/html';
   import { toUserMessage } from '$lib/utils/errors';
@@ -199,25 +199,6 @@
         on:click={saveGlobalModules}
         loading={savingGlobal}
       >
+        <Save size={16} class="mr-2" />
         Salvar disponibilidade global
       </Button>
-    </div>
-  </Card>
-
-  <DataTable
-    title="Usuários por permissão"
-    color="financeiro"
-    {loading}
-    {columns}
-    data={rows}
-    emptyMessage="Nenhum usuario com permissao administrativa encontrado."
-    onRowClick={(row: UserPermissionRow) => goto(`/admin/permissoes/${row.id}`)}
-  />
-
-  <Card color="financeiro">
-    <p class="text-sm text-slate-600">
-      O clique na linha abre o editor completo de permissoes do usuario. A disponibilidade global
-      acima controla bloqueios de modulo para todo o sistema.
-    </p>
-  </Card>
-</div>

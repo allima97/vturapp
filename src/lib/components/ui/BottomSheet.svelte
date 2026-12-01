@@ -8,7 +8,15 @@
   export let startingSnapPoint = 1;
   export let position: 'bottom' | 'top' | 'left' | 'right' = 'bottom';
   export let showHandle = true;
-  export let showClose = true;
+  /** O X no cabeçalho saiu do padrão; o rodapé tem "Cancelar". Mantido para casos especiais. */
+  export let showClose = false;
+  /** Rodapé padrão: "Cancelar" (secundário) e a ação principal, como nos modais. */
+  export let showCancel = true;
+  export let cancelText = 'Cancelar';
+  /** Texto da ação principal (ex.: "Aplicar filtros"). Vazio = sem botão principal. */
+  export let applyText = '';
+  /** Chamado ao clicar na ação principal; o sheet fecha em seguida. */
+  export let onapply: (() => void) | undefined = undefined;
   export let class_name = '';
   export let onclose: (() => void) | undefined = undefined;
 
@@ -41,6 +49,10 @@
     {position}
     {showHandle}
     {showClose}
+    {showCancel}
+    {cancelText}
+    {applyText}
+    {onapply}
     {class_name}
     {onclose}
   >
