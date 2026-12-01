@@ -103,7 +103,7 @@ it('formulário envia o documento com arquivo e esconde a validade do RG', async
     .find((b) => b.textContent?.includes('Novo documento'))!
     .click();
   flushSync();
-  const tipo = target.querySelector<HTMLSelectElement>('#doc-tipo')!;
+  const tipo = target.querySelector('#doc-tipo') as unknown as HTMLSelectElement;
   tipo.value = 'rg';
   tipo.dispatchEvent(new Event('change', { bubbles: true }));
   flushSync();
@@ -112,7 +112,7 @@ it('formulário envia o documento com arquivo e esconde a validade do RG', async
   tipo.value = 'passaporte';
   tipo.dispatchEvent(new Event('change', { bubbles: true }));
   flushSync();
-  const pessoa = target.querySelector<HTMLSelectElement>('#doc-pessoa')!;
+  const pessoa = target.querySelector('#doc-pessoa') as unknown as HTMLSelectElement;
   pessoa.value = 'ac-1';
   pessoa.dispatchEvent(new Event('change', { bubbles: true }));
   const validade = target.querySelector<HTMLInputElement>('#doc-validade')!;

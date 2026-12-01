@@ -2,14 +2,14 @@
 <html lang="pt-BR">
   <head>
     <meta charset="utf-8" />
-    <link rel="icon" type="image/png" href="%sveltekit.assets%/favicon.png?v=9" />
-    <link rel="shortcut icon" href="%sveltekit.assets%/favicon.png?v=9" />
+    <link rel="icon" type="image/png" href="%sveltekit.assets%/favicon.png?v=10" />
+    <link rel="shortcut icon" href="%sveltekit.assets%/favicon.png?v=10" />
     <link
       rel="apple-touch-icon"
       sizes="180x180"
-      href="%sveltekit.assets%/apple-touch-icon.png?v=9"
+      href="%sveltekit.assets%/apple-touch-icon.png?v=10"
     />
-    <link rel="manifest" href="%sveltekit.assets%/manifest.webmanifest?v=9" />
+    <link rel="manifest" href="%sveltekit.assets%/manifest.webmanifest?v=10" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#1E1B4B" />
     <meta name="description" content="VTUR - Sistema de Gestão de Viagens" />
@@ -18,7 +18,8 @@
       // ao servidor (ou que já saíram). Recarrega uma vez, no máximo a cada 30 s.
       (function () {
         var CHAVE = 'vtur:recarga-versao';
-        var FALHA = /Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module|Unable to preload CSS/i;
+        var FALHA =
+          /Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module|Unable to preload CSS/i;
         function recarregar() {
           try {
             var ultimo = Number(sessionStorage.getItem(CHAVE) || 0);
