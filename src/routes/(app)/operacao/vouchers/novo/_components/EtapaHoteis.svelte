@@ -54,7 +54,7 @@
       <div class="space-y-3">
         {#each form.hoteis as hotel, i}
           <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
-            <div class="flex items-stretch justify-between bg-slate-50 transition-colors">
+            <div class="vtur-item-linha items-stretch justify-between bg-slate-50 transition-colors">
               <Button
                 type="button"
                 variant="ghost"
@@ -81,7 +81,7 @@
                   class="ml-auto text-slate-400"
                 />
               </Button>
-              <div class="vtur-actions-inline flex items-center gap-2 px-4">
+              <div class="vtur-item-acoes px-4">
                 <Button
                   type="button"
                   variant="ghost"

@@ -52,9 +52,9 @@
       {#each investimentos as inv, index}
         {@const porApto = inv.tipo === 'Por apto'}
         <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
-          <div class="mb-2 flex items-center justify-between">
+          <div class="vtur-item-linha mb-2 justify-between">
             <span class="text-xs font-semibold text-slate-500">Linha {index + 1}</span>
-            <div class="vtur-actions-inline flex gap-1">
+            <div class="vtur-item-acoes">
               <Button
                 type="button"
                 variant="ghost"

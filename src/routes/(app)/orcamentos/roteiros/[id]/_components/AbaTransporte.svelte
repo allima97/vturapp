@@ -115,8 +115,8 @@
   {:else}
     <div class="space-y-3">
       {#each transportes as transporte, index}
-        <div class="relative rounded-xl border border-slate-200 bg-slate-50 p-3">
-          <div class="vtur-actions-inline mb-2 flex gap-1 sm:absolute sm:top-3 sm:right-3 sm:mb-0">
+        <div class="vtur-item-card rounded-xl border border-slate-200 bg-slate-50 p-3">
+          <div class="vtur-item-acoes">
             <Button
               type="button"
               variant="ghost"
@@ -162,7 +162,7 @@
 
           <details>
             <summary
-              class="flex cursor-pointer list-none items-center justify-between gap-3 pr-28 text-sm font-semibold"
+              class="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold"
             >
               <span class="truncate">{tituloTrecho(transporte, index)}</span>
               <span aria-hidden="true" class="text-lg">

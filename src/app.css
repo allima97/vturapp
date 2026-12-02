@@ -3947,4 +3947,64 @@ summary.quote-item-head > .quote-item-actions {
     max-width: none !important;
     flex: 0 0 auto !important;
   }
+
+  /* Itens com mover/remover: [título … +] [↑] [↓] [lixeira] na mesma linha */
+  .vtur-item-acoes {
+    width: auto !important;
+    flex-wrap: nowrap !important;
+  }
+  .vtur-item-acoes button.vtur-button.vtur-button {
+    width: 2.5rem !important;
+    min-width: 2.5rem !important;
+    max-width: 2.5rem !important;
+    flex: 0 0 2.5rem !important;
+    padding-inline: 0 !important;
+  }
+  .vtur-item-linha {
+    flex-wrap: nowrap !important;
+  }
+  .vtur-item-linha > :first-child,
+  .vtur-item-linha > button.vtur-button.vtur-button:first-child {
+    flex: 1 1 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+  }
+  .vtur-item-card > details > summary {
+    padding-right: 8.75rem !important;
+    min-height: 2.5rem !important;
+  }
+}
+
+/*
+  Padrão de item com ações de mover/remover (decisão de 01/12/2026):
+  - .vtur-item-card: cartão (position: relative) cujo cabeçalho é um <details>/<summary>;
+    as ações (.vtur-item-acoes) ficam no canto direito, na linha do título.
+  - .vtur-item-linha: linha flex [título] [ações] quando não há <details>.
+  - .vtur-item-acoes: grupo de botões de ícone (↑ ↓ lixeira), sempre lado a lado.
+*/
+.vtur-item-card {
+  position: relative;
+}
+.vtur-item-card > .vtur-item-acoes {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 1;
+}
+.vtur-item-card > details > summary {
+  padding-right: 7.5rem;
+  min-height: 2.25rem;
+}
+.vtur-item-acoes {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.vtur-item-linha {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.vtur-item-linha > .vtur-item-acoes {
+  flex: 0 0 auto;
 }

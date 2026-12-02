@@ -148,9 +148,8 @@
   {:else}
     <div class="space-y-2">
       {#each dias as dia, index (dia)}
-        <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
-          <div class="dia-cabecalho flex items-start justify-between gap-2">
-            <details class="min-w-0 flex-1">
+        <div class="vtur-item-card rounded-xl border border-slate-200 bg-slate-50 p-3">
+            <details class="min-w-0">
               <summary
                 class="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold"
               >
@@ -196,7 +195,7 @@
                 </Button>
               </div>
             </details>
-            <div class="dia-acoes flex items-center gap-1">
+            <div class="vtur-item-acoes">
               <Button
                 type="button"
                 variant="ghost"
@@ -239,7 +238,6 @@
                 <Trash2 size={13} />
               </Button>
             </div>
-          </div>
         </div>
       {/each}
     </div>
@@ -269,35 +267,8 @@
   }
 
   @media (max-width: 640px) {
-    .dia-cabecalho {
-      position: relative;
-    }
-
-    .dia-cabecalho > details > summary {
-      min-height: 40px;
-      padding-right: 136px;
-    }
-
     .dia-campos {
       grid-template-columns: minmax(0, 1fr);
-    }
-
-    .dia-cabecalho,
-    .dia-acoes {
-      flex-wrap: nowrap !important;
-    }
-
-    .dia-acoes {
-      position: absolute;
-      top: 0;
-      right: 0;
-      width: auto !important;
-      flex: none;
-    }
-
-    .dia-acoes :global(button) {
-      width: 40px !important;
-      min-width: 40px !important;
     }
   }
 </style>

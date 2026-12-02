@@ -655,15 +655,16 @@
           </div>
           {#each form.trechos as trecho, i (trecho)}
             <details class="trecho-editavel rounded-lg border border-slate-200 p-4">
-              <summary class="flex cursor-pointer items-center justify-between gap-2 font-medium">
+              <summary class="vtur-item-linha cursor-pointer justify-between gap-2 font-medium">
                 <span
                   >Trecho {i + 1}{#if trecho.origem && trecho.destino}
                     — {trecho.origem} → {trecho.destino}{/if}</span
                 >
                 <span class="trecho-toggle" aria-hidden="true"></span>
-              </summary>
-              <div class="mt-3 space-y-3">
-                {#if modoEdicao}<div class="vtur-actions-inline flex justify-end gap-1">
+                {#if modoEdicao}
+                  <!-- Ações na linha do título: o clique não abre/fecha o item. -->
+                  <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+                  <span class="vtur-item-acoes" on:click={(event) => event.preventDefault()}>
                     <Button
                       variant="ghost"
                       size="xs"
@@ -697,7 +698,10 @@
                     >
                       <Trash2 size={16} />
                     </Button>
-                  </div>{/if}
+                  </span>
+                {/if}
+              </summary>
+              <div class="mt-3 space-y-3">
                 <fieldset
                   disabled={!modoEdicao || saving}
                   class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
@@ -803,15 +807,16 @@
 
           {#each form.passageiros as passageiro, i (passageiro)}
             <details class="passageiro-editavel rounded-lg border border-slate-200 p-4">
-              <summary class="flex cursor-pointer items-center justify-between gap-2 font-medium">
+              <summary class="vtur-item-linha cursor-pointer justify-between gap-2 font-medium">
                 <span
                   >Passageiro {i + 1}{#if passageiro.nome}
                     — {passageiro.nome}{/if}</span
                 >
                 <span class="trecho-toggle" aria-hidden="true"></span>
-              </summary>
-              <div class="mt-3 space-y-3">
-                {#if modoEdicao}<div class="vtur-actions-inline flex justify-end gap-1">
+                {#if modoEdicao}
+                  <!-- Ações na linha do título: o clique não abre/fecha o item. -->
+                  <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+                  <span class="vtur-item-acoes" on:click={(event) => event.preventDefault()}>
                     <Button
                       variant="ghost"
                       size="xs"
@@ -846,7 +851,10 @@
                     >
                       <Trash2 size={16} />
                     </Button>
-                  </div>{/if}
+                  </span>
+                {/if}
+              </summary>
+              <div class="mt-3 space-y-3">
                 <fieldset
                   disabled={!modoEdicao || saving}
                   class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"

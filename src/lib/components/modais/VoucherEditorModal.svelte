@@ -1168,7 +1168,7 @@
                 {#each form.dias as dia, i}
                   <div class="overflow-hidden rounded-xl border border-slate-200 bg-white">
                     <div
-                      class="vtur-modal-accordion-header bg-gradient-to-r from-slate-50 to-white transition-colors"
+                      class="vtur-modal-accordion-header vtur-item-linha bg-gradient-to-r from-slate-50 to-white transition-colors"
                     >
                       <Button
                         type="button"
@@ -1201,7 +1201,7 @@
                         />
                       </Button>
                       <div
-                        class="vtur-actions-inline vtur-modal-accordion-actions flex items-center gap-2 px-4"
+                        class="vtur-item-acoes vtur-modal-accordion-actions px-4"
                       >
                         <Button
                           type="button"
@@ -1304,7 +1304,7 @@
                 {#each form.hoteis as hotel, i}
                   <div class="overflow-hidden rounded-xl border border-slate-200 bg-white">
                     <div
-                      class="vtur-modal-accordion-header bg-gradient-to-r from-slate-50 to-white transition-colors"
+                      class="vtur-modal-accordion-header vtur-item-linha bg-gradient-to-r from-slate-50 to-white transition-colors"
                     >
                       <Button
                         type="button"
@@ -1333,7 +1333,7 @@
                         />
                       </Button>
                       <div
-                        class="vtur-actions-inline vtur-modal-accordion-actions flex items-center gap-2 px-4"
+                        class="vtur-item-acoes vtur-modal-accordion-actions px-4"
                       >
                         <Button
                           type="button"
