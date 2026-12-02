@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { FieldInput, FieldSelect, FieldTextarea } from '$lib/components/ui';
+  import { AddItemMenuButton, FieldInput, FieldSelect, FieldTextarea } from '$lib/components/ui';
   import Button from '$lib/components/ui/Button.svelte';
   import Card from '$lib/components/ui/Card.svelte';
   import {
@@ -11,7 +11,7 @@
     removeItem,
     updateItem
   } from './tipos';
-  import { ChevronDown, ChevronUp, Plus, Trash2, Upload } from '$lib/icons';
+  import { ChevronDown, ChevronUp, Trash2, Upload } from '$lib/icons';
   import { formatHorario } from '$lib/utils/inputFormatting';
   import { FORNECEDORES_TREM } from '$lib/quote/flights';
 
@@ -88,6 +88,13 @@
     return match ? `${match[3]}-${match[2]}-${match[1]}` : '';
   }
 
+  function adicionarTrecho(posicao: 'inicio' | 'fim') {
+    transportes =
+      posicao === 'inicio'
+        ? addItem(transportes, newTransporte, -1)
+        : addItem(transportes, newTransporte);
+  }
+
   function tituloTrecho(transporte: RotTransporte, index: number): string {
     const trecho = String(transporte.trecho ?? '').trim() || `Trecho ${index + 1}`;
     const data = formatarDataResumo(transporte.data_voo || transporte.data_inicio);
@@ -97,17 +104,11 @@
 
 <Card title="Passagem Aérea" color="clientes">
   <div class="mb-3 flex flex-wrap gap-2">
-    <Button
-      type="button"
-      variant="secondary"
-      size="sm"
-      on:click={() => {
-        transportes = addItem(transportes, newTransporte);
-      }}
-    >
-      <Plus size={13} class="mr-1" />
-      Adicionar trecho
-    </Button>
+    <AddItemMenuButton
+      label="Adicionar trecho"
+      total={transportes.length}
+      onAdd={adicionarTrecho}
+    />
   </div>
 
   {#if transportes.length === 0}
@@ -396,17 +397,12 @@
       {/each}
     </div>
     <div class="mt-3 flex flex-wrap gap-2">
-      <Button
-        type="button"
-        variant="secondary"
-        size="sm"
-        on:click={() => {
-          transportes = addItem(transportes, newTransporte);
-        }}
-      >
-        <Plus size={13} class="mr-1" />
-        Adicionar trecho
-      </Button>
+      <AddItemMenuButton
+        label="Adicionar trecho"
+        total={transportes.length}
+        onAdd={adicionarTrecho}
+        menuAcima
+      />
     </div>
   {/if}
 

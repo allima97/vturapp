@@ -56,7 +56,10 @@ describe('roteiro: aba Investimento', () => {
   it('adicionar, editar, trocar tipo, mover e remover alteram a lista da página', async () => {
     const t = montar(InvestimentoHarness);
     t.botao('Adicionar linha').click();
+    flushSync();
     t.botao('Adicionar linha').click();
+    flushSync();
+    t.botao('No final').click();
     flushSync();
     expect(t.get()).toHaveLength(2);
 
@@ -389,8 +392,16 @@ describe('roteiro: abas Hotéis, Passeios e Aéreo', () => {
     paineis[1].querySelector('summary')!.click();
 
     t.botao('Adicionar hotel').click();
+    flushSync();
+    t.botao('No final').click();
+    flushSync();
     t.botao('Adicionar passeio').click();
+    flushSync();
+    t.botao('No final').click();
+    flushSync();
     t.botao('Adicionar trecho').click();
+    flushSync();
+    t.botao('No final').click();
     flushSync();
     const todosPaineis = [...t.target.querySelectorAll<HTMLDetailsElement>('details')];
     const novosPaineis = [todosPaineis[1], todosPaineis[3], todosPaineis[5]];
@@ -487,6 +498,8 @@ describe('roteiro: aba Opcionais', () => {
     passeioPainel.querySelector('summary')!.click();
     expect(passeioPainel.open).toBe(true);
     t.botao('Adicionar cidade').click();
+    flushSync();
+    t.botao('No final').click();
     flushSync();
     t.botao('Descer cidade').click();
     flushSync();

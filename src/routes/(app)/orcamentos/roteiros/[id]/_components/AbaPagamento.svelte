@@ -1,5 +1,6 @@
 <script lang="ts">
   import {
+    AddItemMenuButton,
     FieldCheckbox,
     FieldDatalistInput,
     FieldInput,
@@ -18,7 +19,7 @@
     removeItem,
     updateItem
   } from './tipos';
-  import { ChevronDown, ChevronUp, Plus, Trash2 } from '$lib/icons';
+  import { ChevronDown, ChevronUp, Trash2 } from '$lib/icons';
 
   let {
     PAGAMENTO_SERVICO_OPTIONS,
@@ -41,17 +42,16 @@
 
 <Card title="Pagamento" color="clientes">
   <div class="mb-3 flex flex-wrap gap-2">
-    <Button
-      type="button"
-      variant="secondary"
-      size="sm"
-      on:click={() => {
-        pagamentos = addItem(pagamentos, newPagamento);
+    <AddItemMenuButton
+      label="Adicionar linha"
+      total={pagamentos.length}
+      onAdd={(posicao) => {
+        pagamentos =
+          posicao === 'inicio'
+            ? addItem(pagamentos, newPagamento, -1)
+            : addItem(pagamentos, newPagamento);
       }}
-    >
-      <Plus size={13} class="mr-1" />
-      Adicionar linha
-    </Button>
+    />
   </div>
 
   {#if pagamentos.length === 0}

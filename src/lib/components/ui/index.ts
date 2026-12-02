@@ -1,3 +1,4 @@
+export { default as AddItemMenuButton } from './AddItemMenuButton.svelte';
 export { default as AlertMessage } from './AlertMessage.svelte';
 export { default as BottomSheet } from './BottomSheet.svelte';
 export { default as Badge } from './Badge.svelte';

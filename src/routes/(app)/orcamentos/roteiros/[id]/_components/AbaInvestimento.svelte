@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { FieldInput, FieldSelect } from '$lib/components/ui';
+  import { AddItemMenuButton, FieldInput, FieldSelect } from '$lib/components/ui';
   import Button from '$lib/components/ui/Button.svelte';
   import Card from '$lib/components/ui/Card.svelte';
   import { formatBRL } from './formatadores';
@@ -11,7 +11,7 @@
     newInvestimento,
     removeItem
   } from './tipos';
-  import { ChevronDown, ChevronUp, Plus, Trash2 } from '$lib/icons';
+  import { ChevronDown, ChevronUp, Trash2 } from '$lib/icons';
 
   let {
     INVESTIMENTO_TIPO_OPTIONS,
@@ -32,17 +32,16 @@
 
 <Card title="Investimento" color="clientes">
   <div class="mb-3 flex flex-wrap gap-2">
-    <Button
-      type="button"
-      variant="secondary"
-      size="sm"
-      on:click={() => {
-        investimentos = addItem(investimentos, newInvestimento);
+    <AddItemMenuButton
+      label="Adicionar linha"
+      total={investimentos.length}
+      onAdd={(posicao) => {
+        investimentos =
+          posicao === 'inicio'
+            ? addItem(investimentos, newInvestimento, -1)
+            : addItem(investimentos, newInvestimento);
       }}
-    >
-      <Plus size={13} class="mr-1" />
-      Adicionar linha
-    </Button>
+    />
   </div>
 
   {#if investimentos.length === 0}

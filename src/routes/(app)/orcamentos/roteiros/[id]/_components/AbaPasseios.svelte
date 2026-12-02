@@ -1,6 +1,12 @@
 <script lang="ts">
   import { formatCurrency as formatCurrencyBR } from '$lib/utils/formatters';
-  import { FieldDatalistInput, FieldInput, FieldSelect, FieldTextarea } from '$lib/components/ui';
+  import {
+    AddItemMenuButton,
+    FieldDatalistInput,
+    FieldInput,
+    FieldSelect,
+    FieldTextarea
+  } from '$lib/components/ui';
   import Button from '$lib/components/ui/Button.svelte';
   import Card from '$lib/components/ui/Card.svelte';
   import TrainSegments from '$lib/components/orcamentos/TrainSegments.svelte';
@@ -14,7 +20,7 @@
     removeItem,
     reorder
   } from './tipos';
-  import { ChevronDown, ChevronUp, Plus, Trash2, Upload } from '$lib/icons';
+  import { ChevronDown, ChevronUp, Trash2, Upload } from '$lib/icons';
   import CidadeRoteiro from './CidadeRoteiro.svelte';
   import {
     chaveCidadeCatalogo,
@@ -204,6 +210,20 @@
     return lista;
   });
 
+  function adicionarPasseio(posicao: 'inicio' | 'fim') {
+    const novo = (ordem: number) => newPasseio(ordem, tipoNovoPasseio);
+    if (posicao === 'fim') {
+      passeios = addItem(passeios, novo);
+      return;
+    }
+    // Nas abas filtradas por tipo, "no início" é antes do primeiro item visível.
+    const primeiroVisivel = passeios.findIndex((passeio) => tipoVisivel(passeio.tipo));
+    passeios =
+      primeiroVisivel < 0
+        ? addItem(passeios, novo)
+        : addItem(passeios, novo, primeiroVisivel - 1);
+  }
+
   function moverPasseioVisivel(index: number, direcao: -1 | 1) {
     let alvo = index + direcao;
     while (alvo >= 0 && alvo < passeios.length) {
@@ -385,17 +405,11 @@
 
 <Card title={tituloCard} color="clientes">
   <div class="mb-3 flex flex-wrap gap-2">
-    <Button
-      type="button"
-      variant="secondary"
-      size="sm"
-      on:click={() => {
-        passeios = addItem(passeios, (ordem) => newPasseio(ordem, tipoNovoPasseio));
-      }}
-    >
-      <Plus size={13} class="mr-1" />
-      {rotuloAdicionar}
-    </Button>
+    <AddItemMenuButton
+      label={rotuloAdicionar}
+      total={passeiosVisiveis.length}
+      onAdd={adicionarPasseio}
+    />
   </div>
 
   {#snippet campoDescricao(item: RotPasseio, classe = 'col-span-2')}
@@ -978,17 +992,12 @@
       {/each}
     </div>
     <div class="mt-3 flex flex-wrap gap-2">
-      <Button
-        type="button"
-        variant="secondary"
-        size="sm"
-        on:click={() => {
-          passeios = addItem(passeios, (ordem) => newPasseio(ordem, tipoNovoPasseio));
-        }}
-      >
-        <Plus size={13} class="mr-1" />
-        {rotuloAdicionar}
-      </Button>
+      <AddItemMenuButton
+        label={rotuloAdicionar}
+        total={passeiosVisiveis.length}
+        onAdd={adicionarPasseio}
+        menuAcima
+      />
     </div>
   {/if}
 

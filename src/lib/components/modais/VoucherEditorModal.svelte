@@ -24,7 +24,14 @@
     AlertCircle,
     CheckCircle
   } from '$lib/icons';
-  import { Button, FieldInput, FieldSelect, FieldTextarea, OverlayModal } from '../ui';
+  import {
+    AddItemMenuButton,
+    Button,
+    FieldInput,
+    FieldSelect,
+    FieldTextarea,
+    OverlayModal
+  } from '../ui';
   import { toast } from '../../stores/ui';
   import { toUserMessage } from '$lib/utils/errors';
   import {
@@ -277,21 +284,26 @@
     }));
   }
 
-  function addDay() {
-    const nextNum = form.dias.length + 1;
-    form.dias = [
-      ...form.dias,
-      {
-        dia_numero: nextNum,
-        titulo: '',
-        descricao: '',
-        data_referencia: form.data_inicio
-          ? addDaysToDate(form.data_inicio, form.dias.length)
-          : null,
-        cidade: '',
-        ordem: form.dias.length
-      }
-    ];
+  function addDay(posicao: 'inicio' | 'fim' = 'fim') {
+    const novoDia = {
+      dia_numero: form.dias.length + 1,
+      titulo: '',
+      descricao: '',
+      data_referencia: form.data_inicio ? addDaysToDate(form.data_inicio, form.dias.length) : null,
+      cidade: '',
+      ordem: form.dias.length
+    };
+    if (posicao === 'inicio') {
+      form.dias = [novoDia, ...form.dias].map((dia, index) => ({
+        ...dia,
+        dia_numero: index + 1,
+        ordem: index
+      }));
+      activeDayIndexes = [...activeDayIndexes.map((i) => i + 1), 0];
+      syncDaysWithStartDate();
+      return;
+    }
+    form.dias = [...form.dias, novoDia];
     activeDayIndexes = [...activeDayIndexes, form.dias.length - 1];
   }
 
@@ -315,23 +327,26 @@
     syncDaysWithStartDate();
   }
 
-  function addHotel() {
-    form.hoteis = [
-      ...form.hoteis,
-      {
-        cidade: '',
-        hotel: '',
-        endereco: '',
-        data_inicio: '',
-        data_fim: '',
-        noites: null,
-        telefone: '',
-        contato: '',
-        status: '',
-        observacao: '',
-        ordem: form.hoteis.length
-      }
-    ];
+  function addHotel(posicao: 'inicio' | 'fim' = 'fim') {
+    const novoHotel = {
+      cidade: '',
+      hotel: '',
+      endereco: '',
+      data_inicio: '',
+      data_fim: '',
+      noites: null,
+      telefone: '',
+      contato: '',
+      status: '',
+      observacao: '',
+      ordem: form.hoteis.length
+    };
+    if (posicao === 'inicio') {
+      form.hoteis = [novoHotel, ...form.hoteis].map((hotel, index) => ({ ...hotel, ordem: index }));
+      activeHotelIndexes = [...activeHotelIndexes.map((i) => i + 1), 0];
+      return;
+    }
+    form.hoteis = [...form.hoteis, novoHotel];
     activeHotelIndexes = [...activeHotelIndexes, form.hoteis.length - 1];
   }
 
@@ -1149,10 +1164,13 @@
           >
             <div class="mb-4 flex items-center justify-between">
               <h3 class="text-lg font-semibold text-slate-900">Dias do Circuito</h3>
-              <Button variant="primary" size="sm" on:click={addDay}>
-                <Plus size={14} class="mr-1" />
-                Adicionar Dia
-              </Button>
+              <AddItemMenuButton
+                label="Adicionar Dia"
+                total={form.dias.length}
+                variant="primary"
+                iconSize={14}
+                onAdd={addDay}
+              />
             </div>
 
             {#if form.dias.length === 0}
@@ -1285,10 +1303,13 @@
           >
             <div class="mb-4 flex items-center justify-between">
               <h3 class="text-lg font-semibold text-slate-900">Hotéis Confirmados</h3>
-              <Button variant="primary" size="sm" on:click={addHotel}>
-                <Plus size={14} class="mr-1" />
-                Adicionar Hotel
-              </Button>
+              <AddItemMenuButton
+                label="Adicionar Hotel"
+                total={form.hoteis.length}
+                variant="primary"
+                iconSize={14}
+                onAdd={addHotel}
+              />
             </div>
 
             {#if form.hoteis.length === 0}

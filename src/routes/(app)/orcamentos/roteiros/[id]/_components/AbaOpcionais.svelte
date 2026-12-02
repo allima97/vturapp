@@ -1,5 +1,10 @@
 <script lang="ts">
-  import { FieldDatalistInput, FieldInput, FieldTextarea } from '$lib/components/ui';
+  import {
+    AddItemMenuButton,
+    FieldDatalistInput,
+    FieldInput,
+    FieldTextarea
+  } from '$lib/components/ui';
   import Button from '$lib/components/ui/Button.svelte';
   import Card from '$lib/components/ui/Card.svelte';
   import {
@@ -257,14 +262,17 @@
     Sugestões de passeios e atividades sem data marcada, organizadas por cidade. Aparecem no PDF
     como opcionais e não entram no valor do roteiro.
   </p>
-  <Button
-    type="button"
-    variant="secondary"
-    size="sm"
-    on:click={() => {
-      opcionais = [...opcionais, { cidade: '', passeios: [] }];
-    }}><Plus size={16} class="mr-2" />Adicionar cidade</Button
-  >
+  <AddItemMenuButton
+    label="Adicionar cidade"
+    total={opcionais.length}
+    iconSize={16}
+    onAdd={(posicao) => {
+      opcionais =
+        posicao === 'inicio'
+          ? [{ cidade: '', passeios: [] }, ...opcionais]
+          : [...opcionais, { cidade: '', passeios: [] }];
+    }}
+  />
   <Button type="button" variant="secondary" size="sm" on:click={adicionarCidadesItinerario}>
     <Plus size={16} class="mr-2" />Adicionar cidades do itinerário
   </Button>
@@ -500,14 +508,18 @@
   </div>
   {#if opcionais.length > 0}
     <div class="mt-3">
-      <Button
-        type="button"
-        variant="secondary"
-        size="sm"
-        on:click={() => {
-          opcionais = [...opcionais, { cidade: '', passeios: [] }];
-        }}><Plus size={16} class="mr-2" />Adicionar cidade</Button
-      >
+      <AddItemMenuButton
+        label="Adicionar cidade"
+        total={opcionais.length}
+        iconSize={16}
+        menuAcima
+        onAdd={(posicao) => {
+          opcionais =
+            posicao === 'inicio'
+              ? [{ cidade: '', passeios: [] }, ...opcionais]
+              : [...opcionais, { cidade: '', passeios: [] }];
+        }}
+      />
     </div>
   {/if}
 </Card>

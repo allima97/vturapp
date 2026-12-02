@@ -21,8 +21,14 @@
   import { readQuoteFlightSegments, supportsFlightSegments } from '$lib/quote/flights';
   import Card from '$lib/components/ui/Card.svelte';
   import Button from '$lib/components/ui/Button.svelte';
-  import { FieldInput, FieldSelect, FieldTextarea, LoadingState } from '$lib/components/ui';
-  import { Plus, Save, Search, Send, User, Whatsapp, X } from '$lib/icons';
+  import {
+    AddItemMenuButton,
+    FieldInput,
+    FieldSelect,
+    FieldTextarea,
+    LoadingState
+  } from '$lib/components/ui';
+  import { Save, Search, Send, User, Whatsapp, X } from '$lib/icons';
   import { toast } from '$lib/stores/ui';
   import { addDaysISODate, todayISODateLocal } from '$lib/date';
   import { toUserMessage } from '$lib/utils/errors';
@@ -86,11 +92,11 @@
 
   $: valorTotal = formData.itens.reduce((acc, item) => acc + (item.total_amount || 0), 0);
 
-  function addItem() {
-    formData.itens = [
-      ...formData.itens.map((item) => ({ ...item, isOpen: false })),
-      makeItem(formData.itens.length)
-    ];
+  function addItem(posicao: 'inicio' | 'fim' = 'fim') {
+    const fechados = formData.itens.map((item) => ({ ...item, isOpen: false }));
+    const lista =
+      posicao === 'inicio' ? [makeItem(0), ...fechados] : [...fechados, makeItem(fechados.length)];
+    formData.itens = lista.map((item, index) => ({ ...item, order_index: index }));
   }
 
   function removeItem(index: number) {
@@ -646,10 +652,13 @@
           <p role="alert" class="text-sm text-red-600">{errors.itens}</p>
         {/if}
 
-        <Button type="button" variant="secondary" on:click={addItem}>
-          <Plus size={16} class="mr-2" />
-          Adicionar Item
-        </Button>
+        <AddItemMenuButton
+          label="Adicionar Item"
+          total={formData.itens.length}
+          size="md"
+          iconSize={16}
+          onAdd={addItem}
+        />
       </div>
 
       <div class="mt-6 border-t border-slate-200 pt-4">

@@ -1,7 +1,7 @@
 <script lang="ts">
   // Etapa "Dia a Dia" do voucher novo (extraída do +page.svelte).
-  import { Button, FieldInput, FieldTextarea } from '$lib/components/ui';
-  import { Plus, Calendar, Trash2, MoveUp, MoveDown, ChevronDown, ChevronUp } from '$lib/icons';
+  import { AddItemMenuButton, Button, FieldInput, FieldTextarea } from '$lib/components/ui';
+  import { Calendar, Trash2, MoveUp, MoveDown, ChevronDown, ChevronUp } from '$lib/icons';
   import { slide } from 'svelte/transition';
   import { formatDateBR } from './formatters';
   import CidadeDestinoAutocomplete from '$lib/components/CidadeDestinoAutocomplete.svelte';
@@ -10,7 +10,7 @@
 
   export let form: WizardForm;
   export let activeDayIndexes: number[];
-  export let addDay: () => void;
+  export let addDay: (posicao: 'inicio' | 'fim') => void;
   export let moveDay: (index: number, direction: -1 | 1) => void;
   export let removeDay: (index: number) => void;
   export let toggleDayAccordion: (index: number) => void;
@@ -31,10 +31,13 @@
   <div>
     <div class="mb-4 flex items-center justify-between">
       <h3 class="font-semibold text-slate-900">Dias do Circuito ({form.dias.length})</h3>
-      <Button variant="primary" size="sm" on:click={addDay}>
-        <Plus size={14} class="mr-1" />
-        Adicionar Dia
-      </Button>
+      <AddItemMenuButton
+        label="Adicionar Dia"
+        total={form.dias.length}
+        variant="primary"
+        iconSize={14}
+        onAdd={addDay}
+      />
     </div>
 
     {#if form.dias.length === 0}

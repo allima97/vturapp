@@ -194,22 +194,27 @@
   }
 
   // ============ ETAPA 2: DIAS ============
-  function addDay() {
-    const nextNum = form.dias.length + 1;
-    form.dias = [
-      ...form.dias,
-      {
-        dia_numero: nextNum,
-        titulo: '',
-        descricao: '',
-        data_referencia: form.data_inicio
-          ? addDaysToDate(form.data_inicio, form.dias.length)
-          : null,
-        cidade: null,
-        destino_geografico_id: '',
-        ordem: form.dias.length
-      }
-    ];
+  function addDay(posicao: 'inicio' | 'fim' = 'fim') {
+    const novoDia = {
+      dia_numero: form.dias.length + 1,
+      titulo: '',
+      descricao: '',
+      data_referencia: form.data_inicio ? addDaysToDate(form.data_inicio, form.dias.length) : null,
+      cidade: null,
+      destino_geografico_id: '',
+      ordem: form.dias.length
+    };
+    if (posicao === 'inicio') {
+      form.dias = [novoDia, ...form.dias].map((dia, index) => ({
+        ...dia,
+        dia_numero: index + 1,
+        ordem: index
+      }));
+      activeDayIndexes = [...activeDayIndexes.map((i) => i + 1), 0];
+      syncDaysWithStartDate();
+      return;
+    }
+    form.dias = [...form.dias, novoDia];
     activeDayIndexes = [...activeDayIndexes, form.dias.length - 1];
   }
 
@@ -356,24 +361,27 @@
   }
 
   // ============ ETAPA 3: HOTÉIS ============
-  function addHotel() {
-    form.hoteis = [
-      ...form.hoteis,
-      {
-        cidade: '',
-        destino_geografico_id: '',
-        hotel: '',
-        endereco: '',
-        data_inicio: '',
-        data_fim: '',
-        noites: null,
-        telefone: '',
-        contato: '',
-        status: '',
-        observacao: '',
-        ordem: form.hoteis.length
-      }
-    ];
+  function addHotel(posicao: 'inicio' | 'fim' = 'fim') {
+    const novoHotel = {
+      cidade: '',
+      destino_geografico_id: '',
+      hotel: '',
+      endereco: '',
+      data_inicio: '',
+      data_fim: '',
+      noites: null,
+      telefone: '',
+      contato: '',
+      status: '',
+      observacao: '',
+      ordem: form.hoteis.length
+    };
+    if (posicao === 'inicio') {
+      form.hoteis = [novoHotel, ...form.hoteis].map((hotel, index) => ({ ...hotel, ordem: index }));
+      activeHotelIndexes = [...activeHotelIndexes.map((i) => i + 1), 0];
+      return;
+    }
+    form.hoteis = [...form.hoteis, novoHotel];
     activeHotelIndexes = [...activeHotelIndexes, form.hoteis.length - 1];
   }
 

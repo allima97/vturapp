@@ -1,7 +1,13 @@
 <script lang="ts">
   // Etapa "Hotéis" do voucher novo (extraída do +page.svelte).
-  import { Button, FieldInput, FieldSelect, FieldTextarea } from '$lib/components/ui';
-  import { Plus, Hotel, Trash2, MoveUp, MoveDown, ChevronDown, ChevronUp } from '$lib/icons';
+  import {
+    AddItemMenuButton,
+    Button,
+    FieldInput,
+    FieldSelect,
+    FieldTextarea
+  } from '$lib/components/ui';
+  import { Hotel, Trash2, MoveUp, MoveDown, ChevronDown, ChevronUp } from '$lib/icons';
   import { slide } from 'svelte/transition';
   import CidadeDestinoAutocomplete from '$lib/components/CidadeDestinoAutocomplete.svelte';
   import DestinoOperacional from '$lib/components/DestinoOperacional.svelte';
@@ -10,7 +16,7 @@
   export let form: WizardForm;
   export let activeHotelIndexes: number[];
   export let hotelStatusOptions: Array<{ value: string; label: string }>;
-  export let addHotel: () => void;
+  export let addHotel: (posicao: 'inicio' | 'fim') => void;
   export let moveHotel: (index: number, direction: -1 | 1) => void;
   export let removeHotel: (index: number) => void;
   export let toggleHotelAccordion: (index: number) => void;
@@ -36,10 +42,13 @@
   <div>
     <div class="mb-4 flex items-center justify-between">
       <h3 class="font-semibold text-slate-900">Hotéis ({form.hoteis.length})</h3>
-      <Button variant="primary" size="sm" on:click={addHotel}>
-        <Plus size={14} class="mr-1" />
-        Adicionar Hotel
-      </Button>
+      <AddItemMenuButton
+        label="Adicionar Hotel"
+        total={form.hoteis.length}
+        variant="primary"
+        iconSize={14}
+        onAdd={addHotel}
+      />
     </div>
 
     {#if form.hoteis.length === 0}

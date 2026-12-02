@@ -3,6 +3,7 @@
   import { goto } from '$app/navigation';
   import { page } from '$app/stores';
   import PageHeader from '$lib/components/ui/PageHeader.svelte';
+  import AddItemMenuButton from '$lib/components/ui/AddItemMenuButton.svelte';
   import Card from '$lib/components/ui/Card.svelte';
   import Button from '$lib/components/ui/Button.svelte';
   import FieldInput from '$lib/components/ui/form/FieldInput.svelte';
@@ -302,12 +303,19 @@
       processandoArquivo = false;
     }
   }
-  function adicionarTrecho() {
-    form.trechos = [...form.trechos, trechoVazio()];
+  function adicionarTrecho(posicao: 'inicio' | 'fim' = 'fim') {
+    form.trechos =
+      posicao === 'inicio' ? [trechoVazio(), ...form.trechos] : [...form.trechos, trechoVazio()];
     form.passageiros = form.passageiros.map((passageiro) => ({
       ...passageiro,
-      assentos: [...passageiro.assentos, '']
+      assentos: posicao === 'inicio' ? ['', ...passageiro.assentos] : [...passageiro.assentos, '']
     }));
+  }
+  function adicionarPassageiro(posicao: 'inicio' | 'fim' = 'fim') {
+    form.passageiros =
+      posicao === 'inicio'
+        ? [passageiroVazio(), ...form.passageiros]
+        : [...form.passageiros, passageiroVazio()];
   }
   function removerTrecho(indice: number) {
     form.trechos = form.trechos.filter((_, n) => n !== indice);
@@ -646,12 +654,13 @@
           {/if}
           <div class="flex flex-wrap items-center justify-between gap-3">
             <h3 class="font-semibold text-slate-900">Trechos de voo</h3>
-            {#if modoEdicao}<Button
-                variant="secondary"
-                size="sm"
+            {#if modoEdicao}<AddItemMenuButton
+                label="Adicionar trecho"
+                total={form.trechos.length}
+                iconSize={16}
                 disabled={saving}
-                on:click={adicionarTrecho}><Plus size={16} class="mr-2" />Adicionar trecho</Button
-              >{/if}
+                onAdd={adicionarTrecho}
+              />{/if}
           </div>
           {#each form.trechos as trecho, i (trecho)}
             <details class="trecho-editavel rounded-lg border border-slate-200 p-4">
@@ -796,13 +805,13 @@
         <section class="space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <h3 class="font-semibold text-slate-900">Passageiros e bilhetes</h3>
-            {#if modoEdicao}<Button
-                variant="secondary"
-                size="sm"
+            {#if modoEdicao}<AddItemMenuButton
+                label="Adicionar passageiro"
+                total={form.passageiros.length}
+                iconSize={16}
                 disabled={saving}
-                on:click={() => (form.passageiros = [...form.passageiros, passageiroVazio()])}
-                ><Plus size={16} class="mr-2" />Adicionar passageiro</Button
-              >{/if}
+                onAdd={adicionarPassageiro}
+              />{/if}
           </div>
 
           {#each form.passageiros as passageiro, i (passageiro)}

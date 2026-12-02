@@ -1,9 +1,15 @@
 <script lang="ts">
-  import { FieldDatalistInput, FieldInput, FieldSelect, FieldTextarea } from '$lib/components/ui';
+  import {
+    AddItemMenuButton,
+    FieldDatalistInput,
+    FieldInput,
+    FieldSelect,
+    FieldTextarea
+  } from '$lib/components/ui';
   import Button from '$lib/components/ui/Button.svelte';
   import Card from '$lib/components/ui/Card.svelte';
   import { type RotHotel, addItem, moveDown, moveUp, newHotel, removeItem } from './tipos';
-  import { ChevronDown, ChevronUp, Plus, Trash2, Upload } from '$lib/icons';
+  import { ChevronDown, ChevronUp, Trash2, Upload } from '$lib/icons';
   import CidadeRoteiro from './CidadeRoteiro.svelte';
 
   let {
@@ -33,6 +39,10 @@
     return match ? `${match[3]}-${match[2]}-${match[1]}` : '';
   }
 
+  function adicionarHotel(posicao: 'inicio' | 'fim') {
+    hoteis = posicao === 'inicio' ? addItem(hoteis, newHotel, -1) : addItem(hoteis, newHotel);
+  }
+
   function tituloHotel(hotel: RotHotel, index: number): string {
     const nome = String(hotel.hotel ?? '').trim() || `Hotel ${index + 1}`;
     const entrada = formatarDataResumo(hotel.data_inicio);
@@ -43,17 +53,7 @@
 
 <Card title="Hotéis" color="clientes">
   <div class="mb-3 flex flex-wrap gap-2">
-    <Button
-      type="button"
-      variant="secondary"
-      size="sm"
-      on:click={() => {
-        hoteis = addItem(hoteis, newHotel);
-      }}
-    >
-      <Plus size={13} class="mr-1" />
-      Adicionar hotel
-    </Button>
+    <AddItemMenuButton label="Adicionar hotel" total={hoteis.length} onAdd={adicionarHotel} />
   </div>
 
   {#if hoteis.length === 0}
@@ -262,17 +262,12 @@
       {/each}
     </div>
     <div class="mt-3 flex flex-wrap gap-2">
-      <Button
-        type="button"
-        variant="secondary"
-        size="sm"
-        on:click={() => {
-          hoteis = addItem(hoteis, newHotel);
-        }}
-      >
-        <Plus size={13} class="mr-1" />
-        Adicionar hotel
-      </Button>
+      <AddItemMenuButton
+        label="Adicionar hotel"
+        total={hoteis.length}
+        onAdd={adicionarHotel}
+        menuAcima
+      />
     </div>
   {/if}
 

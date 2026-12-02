@@ -36,6 +36,21 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
+// O botão "Adicionar Item" abre o menu início/fim quando já há itens.
+function adicionarItem(target: HTMLElement) {
+  [...target.querySelectorAll('button')]
+    .find((button) => button.textContent?.includes('Adicionar Item'))!
+    .click();
+  flushSync();
+  const noFinal = [...target.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((item) =>
+    item.textContent?.includes('No final')
+  );
+  if (noFinal) {
+    noFinal.click();
+    flushSync();
+  }
+}
+
 it('mostra os itens em uma tabela padrão, na ordem manual e antes das ações', async () => {
   api.fetch.mockImplementation((path: string) =>
     Promise.resolve(
@@ -359,11 +374,7 @@ it('recolhe o item incluído ao adicionar outro item', async () => {
     flushSync();
     expect(firstItem.open).toBe(true);
 
-    const addButton = [...target.querySelectorAll('button')].find((button) =>
-      button.textContent?.includes('Adicionar Item')
-    )!;
-    addButton.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    flushSync();
+    adicionarItem(target);
 
     expect([...target.querySelectorAll('details')].map((item) => item.open)).toEqual([
       false,
@@ -380,10 +391,7 @@ it('mantém os controles do item numa linha do cabeçalho sem abrir o item', asy
   const app = mount(Page, { target });
   try {
     flushSync();
-    [...target.querySelectorAll('button')]
-      .find((button) => button.textContent?.includes('Adicionar Item'))!
-      .click();
-    flushSync();
+    adicionarItem(target);
     const summary = target.querySelector('details summary')!;
     const inline = summary.querySelector('.quote-item-actions')!;
     const buttons = [...inline.querySelectorAll('button')];
@@ -425,10 +433,7 @@ it('permite reordenar novos itens preservando os dados e o estado aberto', async
     description.value = 'Primeiro';
     description.dispatchEvent(new Event('input', { bubbles: true }));
     flushSync();
-    [...target.querySelectorAll('button')]
-      .find((button) => button.textContent?.includes('Adicionar Item'))!
-      .click();
-    flushSync();
+    adicionarItem(target);
     const second = target.querySelectorAll('details')[1];
     second.querySelector('summary')!.click();
     second.dispatchEvent(new Event('toggle'));

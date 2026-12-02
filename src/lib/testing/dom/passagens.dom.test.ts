@@ -44,6 +44,18 @@ function click(target: HTMLElement, label: string) {
   flushSync();
 }
 
+// Botões "Adicionar …" abrem o menu início/fim quando já há itens.
+function adicionar(target: HTMLElement, label: string) {
+  click(target, label);
+  const noFinal = [...target.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((item) =>
+    item.textContent?.includes('No final')
+  );
+  if (noFinal) {
+    noFinal.click();
+    flushSync();
+  }
+}
+
 function abrirPrimeiraPassagem(target: HTMLElement) {
   const row = target.querySelector<HTMLTableRowElement>('tbody tr');
   if (!row) throw new Error('Cartão de passagem não encontrado');
@@ -640,7 +652,7 @@ it('converte nome digitado em maiúsculas preservando acentos e posição do cur
   const app = mount(Passagens, { target });
   await vi.waitFor(() => expect(target.textContent).toContain('Nenhuma passagem salva.'));
   click(target, 'Nova passagem');
-  click(target, 'Adicionar passageiro');
+  adicionar(target, 'Adicionar passageiro');
   const input = target.querySelector<HTMLInputElement>('#passageiro-0')!;
   input.value = 'josé silva';
   input.setSelectionRange(4, 4);
@@ -754,9 +766,9 @@ it('permite abrir e fechar passageiros preservando seus dados', async () => {
   const app = mount(Passagens, { target });
   await vi.waitFor(() => expect(target.textContent).toContain('Nenhuma passagem salva.'));
   click(target, 'Nova passagem');
-  click(target, 'Adicionar trecho');
-  click(target, 'Adicionar passageiro');
-  click(target, 'Adicionar passageiro');
+  adicionar(target, 'Adicionar trecho');
+  adicionar(target, 'Adicionar passageiro');
+  adicionar(target, 'Adicionar passageiro');
   const detalhes = target.querySelectorAll<HTMLDetailsElement>('.passageiro-editavel');
   expect([...detalhes].map((item) => item.open)).toEqual([false, false]);
   detalhes[1].open = true;
@@ -820,10 +832,10 @@ it('reordena passageiros preservando campos, assentos e estado aberto', async ()
   const app = mount(Passagens, { target });
   await vi.waitFor(() => expect(target.textContent).toContain('Nenhuma passagem salva.'));
   click(target, 'Nova passagem');
-  click(target, 'Adicionar trecho');
-  click(target, 'Adicionar trecho');
-  click(target, 'Adicionar passageiro');
-  click(target, 'Adicionar passageiro');
+  adicionar(target, 'Adicionar trecho');
+  adicionar(target, 'Adicionar trecho');
+  adicionar(target, 'Adicionar passageiro');
+  adicionar(target, 'Adicionar passageiro');
   const detalhes = target.querySelectorAll<HTMLDetailsElement>('.passageiro-editavel');
   detalhes[0].open = true;
   for (const [selector, value] of [
@@ -936,8 +948,8 @@ it('recolhe trechos novos e preserva os demais ao remover um trecho', async () =
   const app = mount(Passagens, { target });
   await vi.waitFor(() => expect(target.textContent).toContain('Nenhuma passagem salva.'));
   click(target, 'Nova passagem');
-  click(target, 'Adicionar trecho');
-  click(target, 'Adicionar trecho');
+  adicionar(target, 'Adicionar trecho');
+  adicionar(target, 'Adicionar trecho');
   const detalhes = target.querySelectorAll<HTMLDetailsElement>('.trecho-editavel');
   expect([...detalhes].map((item) => item.open)).toEqual([false, false]);
   detalhes[1].open = true;
@@ -965,9 +977,9 @@ it('reordena os trechos preservando os assentos de cada passageiro', async () =>
   const app = mount(Passagens, { target });
   await vi.waitFor(() => expect(target.textContent).toContain('Nenhuma passagem salva.'));
   click(target, 'Nova passagem');
-  click(target, 'Adicionar trecho');
-  click(target, 'Adicionar trecho');
-  click(target, 'Adicionar passageiro');
+  adicionar(target, 'Adicionar trecho');
+  adicionar(target, 'Adicionar trecho');
+  adicionar(target, 'Adicionar passageiro');
   for (const [selector, value] of [
     ['#origem-0', 'gru'],
     ['#origem-1', 'lis'],
