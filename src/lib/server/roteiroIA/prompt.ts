@@ -1,4 +1,5 @@
 import {
+  ESTILOS_IA,
   PASSEIOS_IA,
   REGIMES_IA,
   TRASLADOS_IA,
@@ -8,13 +9,14 @@ import {
 } from '$lib/roteiroIA/tipos';
 import { linhasPlano, planoDeDias, type DiaPlano } from '$lib/roteiroIA/estadias';
 import { linhasItens } from '$lib/roteiroIA/itens';
+import { diasLivresParaParques, linhasParques } from '$lib/roteiroIA/estilos';
 
 /**
  * Sobe a cada mudança no prompt, no esquema ou no pós-processamento que
  * altere o resultado: entra na chave do cache de resultados
  * (roteiro_ia_cache), então gerações antigas deixam de ser reaproveitadas.
  */
-export const VERSAO_PROMPT = 6;
+export const VERSAO_PROMPT = 7;
 
 /** Item da lista de referência enviada à IA (catálogo da agência ou biblioteca). */
 export type ReferenciaOpcional = {
@@ -67,15 +69,51 @@ REGRAS DO DIA A DIA
 - O último dia é o retorno. Ex.: percurso "Roma → São Paulo", descrição sobre o deslocamento ao aeroporto e o voo de volta.
 - Em dias de deslocamento entre cidades, preencha percurso com seta: "Barcelona → Madri". Em dias na mesma cidade, percurso vazio.
 - A partir do segundo dia hospedado, comece pela refeição do REGIME (ver abaixo); sem regime informado, comece com "Café da manhã." e depois o que fazer.
-- 1 a 4 frases por dia, objetivas, com atrações reais e conhecidas da cidade, distribuídas sem repetir.
+- 1 a 4 frases por dia (mais a linha "Trajeto" no Fly & Drive), objetivas, com atrações reais e conhecidas da cidade, distribuídas sem repetir.
 - Respeite o perfil (família com crianças, casal, terceira idade etc.) e as observações do consultor.
 - Sem plano obrigatório: distribua as noites entre os destinos de forma equilibrada e realista para os deslocamentos, salvo quando as observações definirem as noites de cada cidade.
 - Ordem dos destinos "manter": siga exatamente a ordem pedida. "pode ajustar": você pode reordenar para uma logística melhor.
 - Não cite datas, dias da semana nem estações do ano: o mesmo texto pode ser usado em outras datas.
 
+ESTILO DO ROTEIRO (linha "Estilo" do pedido; vale mais que as regras gerais do dia a dia, nunca mais que o PLANO OBRIGATÓRIO e os ITENS JÁ CONTRATADOS)
+
+Geral
+- Siga as regras gerais: equilíbrio entre pontos turísticos, cultura e tempo livre.
+
+Fly & Drive (aéreo + hotel + carro alugado; o viajante faz os passeios por conta)
+- Todo o dia a dia é sugestão, porque de carro o viajante pode mudar ou adaptar: escreva as atividades como "Sugestão: …" e nunca como passeio incluído (só os ITENS JÁ CONTRATADOS, como ingressos, são incluídos).
+- Todo dia em que há deslocamento de carro (retirada do carro, troca de cidade, bate-volta ou devolução) termina com UMA linha neste formato exato: "Trajeto: Lisboa → Óbidos · aprox. 85 km · cerca de 1h10 · via A8." Distância por estrada arredondada para a dezena de km, tempo de direção sem paradas arredondado para 10 min, rota pelas estradas principais (com o código da rodovia quando você souber). Bate-volta: o trajeto de ida, terminando com "(ida)".
+- Trajetos com mais de 4h de direção: sugira uma parada interessante no caminho, citada antes da linha Trajeto.
+- Sem carro em ITENS JÁ CONTRATADOS: considere a retirada no aeroporto de chegada (no dia da chegada) e a devolução no aeroporto de partida (no último dia).
+- Não cite traslados. inclui: "Aluguel de carro". nao_inclui: "Combustível, pedágios e estacionamentos" e "Passeios e ingressos sugeridos" (salvo os contratados).
+- Opcionais: ingressos de atrações no caminho ou nas cidades.
+
+Parques temáticos
+- A seção PARQUES do pedido traz os parques, os dias livres e a distribuição já calculada. Siga essa distribuição: um parque por dia inteiro; um dia de descanso entre parques na quantidade indicada (descanso = piscina do hotel, compras/outlets ou um passeio leve); onde a distribuição pede parques em dias seguidos, use parques mais suaves em sequência (shows, animais, aquáticos), ex.: SeaWorld num dia e Busch Gardens no seguinte, em vez de dois parques de muita fila e caminhada seguidos.
+- Sem lista de parques: escolha os principais parques do destino que combinem com o perfil (crianças pequenas: parques infantis; adultos: emoção) e aplique a mesma regra.
+- Dias de chegada, de troca de cidade e de partida nunca têm parque.
+- Todo dia de parque cita de 1 a 3 atrações imperdíveis daquele parque, pelo nome real, e uma dica prática (ex.: chegar na abertura).
+- Parques que não couberem viram opcionais. Ingressos só entram em inclui se estiverem em ITENS JÁ CONTRATADOS ou com passeios incluídos.
+
+Cultural
+- Cada dia na cidade reúne os principais pontos turísticos próximos entre si, numa ordem lógica de percurso (a pé ou de transporte), no máximo 3 a 4 pontos principais por dia, pelo nome. Priorize os ícones da cidade: ex. Roma: Coliseu, Fórum Romano, Vaticano (Museus Vaticanos, Capela Sistina, Basílica de São Pedro), Fontana di Trevi, Panteão; Paris: Torre Eiffel, Museu do Louvre, Catedral de Notre-Dame, Arco do Triunfo, Champs-Élysées, Palácio de Versalhes.
+- Onde a entrada exige reserva (ex.: Vaticano, Louvre, Última Ceia), diga "reserva antecipada recomendada".
+- Havendo dias, inclua bate-voltas culturais clássicos (ex.: Versalhes saindo de Paris, Toledo saindo de Madri).
+
+Praia
+- A cidade de hospedagem é a base: não fique só na cidade. Distribua bate-voltas às praias e passeios da região, ex. Maceió: São Miguel dos Milagres, Maragogi, Barra de São Miguel, Praia do Francês, Praia do Gunga; Natal: Praia da Pipa, Genipabu, Maracajaú; Lençóis Maranhenses (base Barreirinhas): Lagoa Azul, Lagoa Bonita, Atins, Pequenos Lençóis, Santo Amaro.
+- Em cada bate-volta, cite o tempo aproximado de deslocamento a partir da base (ex.: "a cerca de 2h de Maceió"). Passeios que dependem de maré (piscinas naturais, parrachos): "conforme a tábua de marés".
+- Alterne dias de passeio longo com dias livres de praia na própria cidade.
+
+Natureza
+- Foque em parques nacionais, trilhas, mirantes, cachoeiras, lagos, glaciares, passeios de barco e trens panorâmicos, ex.: Rochosas Canadenses (Banff, Lake Louise, Moraine Lake, Icefields Parkway, Jasper), Cataratas do Niágara, Alpes Suíços (Jungfraujoch, Zermatt e o Matterhorn), Bernina Express, Chapada Diamantina, Chapada dos Guimarães, Chapada dos Veadeiros, Bonito.
+- Trilhas: nível (leve, moderada ou difícil) e duração aproximada. Atrações fora da cidade: tempo aproximado de deslocamento.
+- Onde é preciso guia credenciado ou reserva (ex.: Bonito, Chapada dos Veadeiros), diga "reserva antecipada recomendada".
+- No máximo uma atividade longa por dia.
+
 O QUE VOCÊ NUNCA ESCREVE (o consultor preenche depois)
 - Preços, valores, taxas, câmbio, descontos ou formas de pagamento.
-- Companhia aérea, número de voo, horários exatos, localizador ou assentos.
+- Companhia aérea, número de voo, horários exatos, localizador ou assentos. (Duração aproximada de um trajeto pode.)
 - Nome de hotel. Pode dizer "check-in no hotel", nunca qual hotel.
 - Dados pessoais de viajantes.
 
@@ -225,6 +263,14 @@ export function montarMensagemPedido(
   const secaoItens = itens.length
     ? `\n\nITENS JÁ CONTRATADOS (cite no dia indicado, como incluído)\n${itens.join('\n')}`
     : '';
+  const estilo = pedido.estilo && pedido.estilo !== 'geral' ? pedido.estilo : null;
+  const secaoParques =
+    estilo === 'parques'
+      ? `\n\nPARQUES\n${linhasParques(
+          pedido.parques || [],
+          diasLivresParaParques(plano, diasDoPedido(pedido), pedido.destinos.length)
+        ).join('\n')}`
+      : '';
   const secaoPlano = plano
     ? `\n\nPLANO OBRIGATÓRIO (${plano.length} dias; um item em "dias" para cada linha)\n${linhasPlano(plano)}`
     : '';
@@ -233,8 +279,9 @@ Origem: ${pedido.origem}
 Destinos, nesta ordem: ${pedido.destinos.join(' → ')}
 Duração: ${diasDoPedido(pedido)} dias (dia 1 = saída, último dia = retorno)
 Viajantes: ${pessoas}
+Estilo: ${ESTILOS_IA[estilo || 'geral'].rotulo}
 Perfil: ${pedido.perfil || 'não informado'}
-Observações: ${pedido.observacoes || 'nenhuma'}${secaoPlano}${secaoItens}
+Observações: ${pedido.observacoes || 'nenhuma'}${secaoPlano}${secaoItens}${secaoParques}
 
 OPÇÕES
 ${linhasOpcoes(pedido)}

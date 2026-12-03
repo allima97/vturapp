@@ -224,3 +224,58 @@ it('descrever a viagem: lê as noites do texto e vira a tabela de estadias', asy
     await unmount(app);
   }
 });
+
+it('estilo parques e versão nova: manda estilo, parques e nova_versao, e força substituir', async () => {
+  mocks.post.mockResolvedValue({ dias: [], opcionais: [], avisos: [] });
+  const onAplicar = vi.fn();
+  const target = document.createElement('div');
+  document.body.appendChild(target);
+  const app = mount(GerarRoteiroIA, {
+    target,
+    props: {
+      open: true,
+      inicial: { origem: 'São Paulo' },
+      hoteis: [hotel('Orlando', '', '2027-07-10', '2027-07-20')],
+      onAplicar
+    }
+  });
+  try {
+    flushSync();
+    const radio = [...document.querySelectorAll<HTMLInputElement>('input[name="ia-estilo"]')].find(
+      (r) => r.value === 'parques'
+    )!;
+    radio.click();
+    flushSync();
+    const campo = [...document.querySelectorAll<HTMLInputElement>('input')].find((i) =>
+      i.placeholder.startsWith('Ex.: Magic Kingdom')
+    )!;
+    digitar(campo, 'Magic Kingdom, Epcot, SeaWorld, Busch Gardens');
+    expect(document.body.textContent).toMatch(/9 dia\(s\) livre\(s\) · 4 parque\(s\) · 3 descanso/);
+
+    const modoSelect = [...document.querySelectorAll<HTMLSelectElement>('select')].find((s) =>
+      [...s.options].some((o) => o.value === 'juntar')
+    )!;
+    modoSelect.value = 'juntar';
+    modoSelect.dispatchEvent(new Event('change', { bubbles: true }));
+    flushSync();
+    const nova = [...document.querySelectorAll<HTMLLabelElement>('label')]
+      .find((l) => l.textContent?.includes('Gerar uma versão nova'))!
+      .querySelector('input')!;
+    nova.click();
+    flushSync();
+    expect(modoSelect.value).toBe('substituir');
+    expect(modoSelect.disabled).toBe(true);
+    expect(document.body.textContent).toMatch(/Do zero: limpa o dia a dia/);
+
+    botao('Gerar roteiro · 12 dias').click();
+    await vi.waitFor(() => expect(mocks.post).toHaveBeenCalled());
+    const pedido = mocks.post.mock.calls[0][1];
+    expect(pedido.estilo).toBe('parques');
+    expect(pedido.parques).toEqual(['Magic Kingdom', 'Epcot', 'SeaWorld', 'Busch Gardens']);
+    expect(pedido.nova_versao).toBe(true);
+    await vi.waitFor(() => expect(onAplicar).toHaveBeenCalled());
+    expect(onAplicar.mock.calls[0][1]).toBe('substituir');
+  } finally {
+    await unmount(app);
+  }
+});

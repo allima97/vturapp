@@ -77,6 +77,8 @@ export async function chaveCacheRoteiro(params: {
     },
     // Plano relativo (dia N → cidade): o mesmo plano em outras datas reaproveita.
     pl: (planoDoPedido(pedido) || []).map((p) => [norm(p.cidade), norm(p.percurso), p.tipo]),
+    es: pedido.estilo || 'geral',
+    pq: (pedido.parques || []).map(norm),
     // Itens contratados, já como "Dia N: …" (independe das datas absolutas).
     it: linhasItens(pedido.itens, pedido.data_inicio, diasDoPedido(pedido)).map(norm),
     cat: params.referencias
@@ -148,9 +150,21 @@ export async function gravarCacheRoteiro(
  * Lista de referência por cidade: catálogo da agência quando existe; senão,
  * o que a IA já escreveu antes para a cidade (biblioteca).
  */
+/**
+ * O que pode ser reaproveitado num pedido. "Gerar uma versão nova" é do
+ * zero de verdade: não lê o resultado guardado, não oferece blocos de dias
+ * já escritos nem opcionais da biblioteca (só o catálogo da agência, que é
+ * cadastro dela e não texto de outra geração).
+ */
+export function fontesDeReaproveitamento(pedido: Pick<PedidoRoteiroIA, 'nova_versao'>) {
+  const reaproveita = !pedido.nova_versao;
+  return { cache: reaproveita, blocosDeDias: reaproveita, bibliotecaOpcionais: reaproveita };
+}
+
 export async function carregarReferencias(
   db: D1Database | undefined,
-  destinos: DestinoResolvido[]
+  destinos: DestinoResolvido[],
+  opcoes: { biblioteca?: boolean } = {}
 ): Promise<ReferenciaOpcional[]> {
   if (!db) return [];
   const referencias: ReferenciaOpcional[] = [];
@@ -180,6 +194,7 @@ export async function carregarReferencias(
         });
       continue;
     }
+    if (opcoes.biblioteca === false) continue;
     try {
       const biblioteca = await db
         .prepare(
@@ -294,7 +309,10 @@ export function perfilDaCidade(pedido: PedidoRoteiroIA, classe: string) {
     [
       classe,
       `r:${vale(pedido.regime, cidade) ? pedido.regime!.tipo : 'cafe'}`,
-      `p:${vale(pedido.passeios, cidade) ? pedido.passeios!.tipo : '-'}`
+      `p:${vale(pedido.passeios, cidade) ? pedido.passeios!.tipo : '-'}`,
+      // Blocos de um estilo (ex.: Fly & Drive) não servem para outro. O geral
+      // fica sem marca para continuar usando os blocos já guardados.
+      ...(pedido.estilo && pedido.estilo !== 'geral' ? [`e:${pedido.estilo}`] : [])
     ].join('|');
 }
 

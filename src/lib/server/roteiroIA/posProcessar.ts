@@ -21,6 +21,7 @@ import {
   type DiaPlano
 } from '$lib/roteiroIA/estadias';
 import { inclusoesDosItens, itensValidos } from '$lib/roteiroIA/itens';
+import { estiloValido, parquesValidos } from '$lib/roteiroIA/estilos';
 import type { SaidaBrutaRoteiro, SaidaNormalizada } from './esquema';
 import { diasDoPedido, type BlocoDias, type ReferenciaOpcional } from './prompt';
 
@@ -134,6 +135,8 @@ export function validarPedidoRoteiroIA(body: unknown): PedidoRoteiroIA | string 
   const doTexto = inicio ? extrairEstadiasDoTexto(observacoes, inicio) : [];
   const estadias = doTexto.length ? doTexto : estadiasValidas(b.estadias);
   const itens = itensValidos(b.itens);
+  const estilo = estiloValido(b.estilo);
+  const parques = estilo === 'parques' ? parquesValidos(b.parques) : [];
   const digitados = (Array.isArray(b.destinos) ? b.destinos : [])
     .map((d) => texto(d, 120))
     .filter(Boolean);
@@ -174,7 +177,9 @@ export function validarPedidoRoteiroIA(body: unknown): PedidoRoteiroIA | string 
     ...(b.nova_versao === true ? { nova_versao: true } : {}),
     ...opcoesDoPedido(b, estadias.length ? [...destinos, ...digitados] : destinos),
     ...(estadias.length ? { estadias } : {}),
-    ...(itens.length ? { itens } : {})
+    ...(itens.length ? { itens } : {}),
+    ...(estilo ? { estilo } : {}),
+    ...(parques.length ? { parques } : {})
   };
 }
 
@@ -478,6 +483,32 @@ export async function posProcessarRoteiroIA(
     if (!/Passeios e ingressos/.test(garantido)) naoInclui = naoInclui.filter((l) => !re.test(l));
   }
 
+  // ── Checagens do estilo ─────────────────────────────────────────────
+  if (pedido.estilo === 'fly_drive') {
+    const semTrajeto = dias
+      .filter((d) => d.percurso.includes('→') && !/\d\s*km\b/i.test(d.descricao))
+      .map((d) => d.data.split('-').reverse().slice(0, 2).join('/'));
+    if (semTrajeto.length)
+      avisos.push(
+        `Fly & Drive: ${semTrajeto.length} dia(s) de deslocamento sem a linha de trajeto (km, tempo e rota): ${semTrajeto.slice(0, 6).join(', ')}. Revise.`
+      );
+  }
+  if (pedido.estilo === 'parques' && pedido.parques?.length) {
+    const chave = (s: string) =>
+      s
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase();
+    const textos = chave(
+      [
+        ...dias.map((d) => d.descricao),
+        ...opcionais.flatMap((g) => g.passeios.map((p) => `${p.nome} ${p.descricao}`))
+      ].join(' ')
+    );
+    const faltam = pedido.parques.filter((p) => !textos.includes(chave(p)));
+    if (faltam.length)
+      avisos.push(`Parques que não aparecem no roteiro nem nos opcionais: ${faltam.join(', ')}.`);
+  }
   if (completados)
     avisos.push(
       `${completados} dia(s) não vieram escritos pela IA e foram completados com um texto básico pelas datas dos hotéis. Revise.`

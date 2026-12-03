@@ -94,6 +94,33 @@ export type ItemRoteiroIA = {
   destino?: string;
 };
 
+/** Objetivo da viagem: muda as regras que a IA segue para montar o dia a dia. */
+export type EstiloRoteiroIA = 'geral' | 'fly_drive' | 'parques' | 'cultural' | 'praia' | 'natureza';
+
+export const ESTILOS_IA: Record<EstiloRoteiroIA, { rotulo: string; resumo: string }> = {
+  geral: { rotulo: 'Geral', resumo: 'Equilíbrio entre passeios, cultura e tempo livre.' },
+  fly_drive: {
+    rotulo: 'Fly & Drive',
+    resumo: 'Aéreo + hotel + carro. Dia a dia como sugestão, com km, tempo e rota.'
+  },
+  parques: {
+    rotulo: 'Parques temáticos',
+    resumo: 'Um parque por dia, descanso entre parques e atrações imperdíveis.'
+  },
+  cultural: {
+    rotulo: 'Cultural',
+    resumo: 'Principais pontos turísticos, museus e monumentos de cada cidade.'
+  },
+  praia: {
+    rotulo: 'Praia',
+    resumo: 'Cidade base com bate-voltas às praias e passeios da região.'
+  },
+  natureza: {
+    rotulo: 'Natureza',
+    resumo: 'Parques nacionais, trilhas, mirantes, cachoeiras e trens panorâmicos.'
+  }
+};
+
 /** Pedido do consultor (nenhum dado pessoal do cliente). */
 export type PedidoRoteiroIA = {
   /** Cidade de onde a viagem sai (ex.: "São Paulo"). */
@@ -127,6 +154,10 @@ export type PedidoRoteiroIA = {
   estadias?: EstadiaIA[];
   /** Itens já salvos no roteiro que a IA deve citar no dia certo. */
   itens?: ItemRoteiroIA[];
+  /** Objetivo da viagem (ausente = geral). */
+  estilo?: EstiloRoteiroIA;
+  /** Só no estilo parques: parques desejados, na ordem de preferência. */
+  parques?: string[];
 };
 
 export type DiaRoteiroIA = {

@@ -19,7 +19,9 @@ import {
   planoDoPedido
 } from './prompt';
 import {
+  carregarReferencias,
   chaveCacheRoteiro,
+  fontesDeReaproveitamento,
   classePerfil,
   extrairBlocosDias,
   perfilDaCidade
@@ -694,5 +696,123 @@ describe('itens já contratados', () => {
       'Seguro viagem'
     ]);
     expect(r.nao_inclui_texto).toBe('Despesas pessoais');
+  });
+});
+
+describe('estilo do roteiro', () => {
+  const base = {
+    origem: 'São Paulo',
+    destinos: ['Orlando'],
+    data_inicio: '2027-07-09',
+    data_fim: '2027-07-20',
+    adultos: 2,
+    observacoes: ''
+  };
+
+  it('pedido leva estilo e parques; a mensagem traz o estilo e a conta dos parques', () => {
+    const p = validarPedidoRoteiroIA({
+      ...base,
+      estilo: 'parques',
+      parques: ['Magic Kingdom', 'Epcot', 'SeaWorld', 'Busch Gardens']
+    }) as PedidoRoteiroIA;
+    expect(p.estilo).toBe('parques');
+    expect(p.parques).toHaveLength(4);
+    const msg = montarMensagemPedido(p, []);
+    expect(msg).toContain('Estilo: Parques temáticos');
+    expect(msg).toContain('PARQUES\nParques, na ordem de preferência: Magic Kingdom');
+    expect(msg).toContain('Dias livres para parques: 10');
+    // Parques só valem no estilo parques.
+    const f = validarPedidoRoteiroIA({
+      ...base,
+      estilo: 'fly_drive',
+      parques: ['X']
+    }) as PedidoRoteiroIA;
+    expect(f.parques).toBeUndefined();
+    expect(montarMensagemPedido(f, [])).toContain('Estilo: Fly & Drive');
+    expect(montarMensagemPedido(f, [])).not.toContain('PARQUES');
+  });
+
+  it('o prompt de sistema tem as regras de cada estilo', () => {
+    for (const t of [
+      'Fly & Drive',
+      '"Trajeto: Lisboa → Óbidos · aprox. 85 km · cerca de 1h10 · via A8."',
+      'Parques temáticos',
+      'atrações imperdíveis',
+      'Cultural',
+      'Praia',
+      'Maragogi',
+      'Natureza',
+      'Bernina Express'
+    ])
+      expect(PROMPT_SISTEMA_ROTEIRO).toContain(t);
+  });
+
+  it('estilo muda a chave do cache e o perfil dos blocos (geral mantém o perfil antigo)', async () => {
+    const geral = validarPedidoRoteiroIA(base) as PedidoRoteiroIA;
+    const fly = validarPedidoRoteiroIA({ ...base, estilo: 'fly_drive' }) as PedidoRoteiroIA;
+    const destinos = [{ nome: 'Orlando', id: null }];
+    const a = await chaveCacheRoteiro({ pedido: geral, destinos, referencias: [], modelo: 'm' });
+    const b = await chaveCacheRoteiro({ pedido: fly, destinos, referencias: [], modelo: 'm' });
+    expect(a).not.toBe(b);
+    expect(perfilDaCidade(geral, 'casal')('Orlando')).toBe('casal|r:cafe|p:-');
+    expect(perfilDaCidade(fly, 'casal')('Orlando')).toBe('casal|r:cafe|p:-|e:fly_drive');
+  });
+
+  it('Fly & Drive: avisa dia de deslocamento sem a linha de trajeto', async () => {
+    const p = validarPedidoRoteiroIA({
+      ...base,
+      destinos: ['Lisboa', 'Porto'],
+      data_fim: '2027-07-11',
+      estilo: 'fly_drive'
+    }) as PedidoRoteiroIA;
+    const r = await posProcessarRoteiroIA(
+      {
+        dias: [
+          {
+            dia: 1,
+            cidade: 'Lisboa',
+            percurso: 'São Paulo → Lisboa',
+            descricao: 'Embarque. Trajeto: aeroporto → hotel · aprox. 10 km · cerca de 20 min.'
+          },
+          { dia: 2, cidade: 'Lisboa', percurso: '', descricao: 'Sugestão: Belém.' },
+          { dia: 3, cidade: 'Porto', percurso: 'Lisboa → Porto', descricao: 'Viagem de carro.' }
+        ],
+        opcionais: [],
+        inclui: [],
+        nao_inclui: []
+      },
+      p,
+      async (nome) => ({ cidade: nome, cidade_id: null, geografica: false }),
+      'm'
+    );
+    expect(r.avisos).toContain(
+      'Fly & Drive: 1 dia(s) de deslocamento sem a linha de trajeto (km, tempo e rota): 11/07. Revise.'
+    );
+  });
+});
+
+describe('gerar uma versão nova', () => {
+  it('não reaproveita nada: sem cache, sem blocos de dias e sem biblioteca de opcionais', async () => {
+    expect(fontesDeReaproveitamento({})).toEqual({
+      cache: true,
+      blocosDeDias: true,
+      bibliotecaOpcionais: true
+    });
+    expect(fontesDeReaproveitamento({ nova_versao: true })).toEqual({
+      cache: false,
+      blocosDeDias: false,
+      bibliotecaOpcionais: false
+    });
+    const consultas: string[] = [];
+    const db = {
+      prepare: (sql: string) => {
+        consultas.push(sql);
+        return { bind: () => ({ all: async () => ({ results: [] }) }) };
+      }
+    } as unknown as D1Database;
+    await carregarReferencias(db, [{ nome: 'Lisboa', id: null }], { biblioteca: false });
+    expect(consultas.some((q) => q.includes('roteiro_ia_opcionais'))).toBe(false);
+    await carregarReferencias(db, [{ nome: 'Lisboa', id: null }]);
+    expect(consultas.some((q) => q.includes('roteiro_ia_opcionais'))).toBe(true);
   });
 });

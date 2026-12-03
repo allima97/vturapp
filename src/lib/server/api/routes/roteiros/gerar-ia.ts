@@ -46,6 +46,7 @@ import {
   carregarReferencias,
   classePerfil,
   perfilDaCidade,
+  fontesDeReaproveitamento,
   gravarBlocosDias,
   chaveCacheRoteiro,
   gravarBibliotecaOpcionais,
@@ -70,8 +71,9 @@ const erro = (message: string, status: number) =>
   json({ error: message }, { status, headers: NO_STORE_HEADERS });
 
 /** Teto de saída proporcional ao roteiro (protege contra respostas que não param). */
-const maxTokensPara = (dias: number, destinos: number) =>
-  Math.min(16_000, 2_500 + dias * 300 + destinos * 400);
+const maxTokensPara = (dias: number, destinos: number, estilo?: string) =>
+  // Fly & Drive tem a linha de trajeto (km, tempo, rota) em vários dias.
+  Math.min(16_000, 2_500 + dias * (estilo === 'fly_drive' ? 380 : 300) + destinos * 400);
 /** Teto da nova tentativa quando a primeira resposta parou no limite. */
 const MAX_TOKENS_SEGUNDA_TENTATIVA = 24_000;
 
@@ -126,11 +128,15 @@ export async function handleRoteirosGerarIaPost(event: RequestEvent) {
         return { nome: r?.cidade || nome, id: r?.cidade_id ?? null };
       })
     );
-    const referencias = await carregarReferencias(env?.DB, destinos);
+    // "Gerar uma versão nova": do zero, sem nada de gerações anteriores.
+    const fontes = fontesDeReaproveitamento(pedido);
+    const referencias = await carregarReferencias(env?.DB, destinos, {
+      biblioteca: fontes.bibliotecaOpcionais
+    });
     const chave = await chaveCacheRoteiro({ pedido, destinos, referencias, modelo });
 
     // ── 1. Reaproveitamento: mesmo pedido já gerado → zero tokens ─────────
-    if (!pedido.nova_versao) {
+    if (fontes.cache) {
       const guardado = await lerCacheRoteiro(env?.DB, chave);
       if (guardado) {
         try {
@@ -190,7 +196,9 @@ export async function handleRoteirosGerarIaPost(event: RequestEvent) {
     );
     const perfil = classePerfil(pedido);
     const perfilCidade = perfilDaCidade(pedidoResolvido, perfil);
-    const blocos = await carregarBlocosDias(env?.DB, destinos, perfilCidade, totalDias);
+    const blocos = fontes.blocosDeDias
+      ? await carregarBlocosDias(env?.DB, destinos, perfilCidade, totalDias)
+      : [];
     const mensagem = montarMensagemPedido(pedidoResolvido, referencias, blocos);
     // Estadias com data (hotéis) → cidade/percurso de cada dia impostos na saída.
     const plano = planoDoPedido(pedidoResolvido);
@@ -198,7 +206,7 @@ export async function handleRoteirosGerarIaPost(event: RequestEvent) {
     let normalizada: SaidaNormalizada | null = null;
     let usadasBiblioteca: ReturnType<typeof normalizarSaidaIA>['usadasBiblioteca'] = [];
     let blocosUsados: ReturnType<typeof normalizarSaidaIA>['blocosUsados'] = [];
-    let teto = maxTokensPara(totalDias, destinos.length);
+    let teto = maxTokensPara(totalDias, destinos.length, pedido.estilo);
     let ultimaFalha: unknown;
     const usos: UsoClaude[] = [];
     let modeloUsado = modelo;
@@ -296,6 +304,8 @@ export async function handleRoteirosGerarIaPost(event: RequestEvent) {
         perfil,
         estadias: pedido.estadias?.length || 0,
         itens: pedido.itens?.map((i) => i.tipo) || [],
+        estilo: pedido.estilo || 'geral',
+        parques: pedido.parques?.length || 0,
         blocos_oferecidos: blocos.length,
         blocos_usados: blocosUsados.length,
         dias_reaproveitados: blocosUsados.reduce((s, b) => s + b.dias, 0),

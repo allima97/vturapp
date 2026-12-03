@@ -35,7 +35,10 @@ export const FERRAMENTA_ROTEIRO = {
               type: 'string',
               description: 'Ex.: "Roma → Barcelona". Vazio se não há deslocamento.'
             },
-            descricao: { type: 'string', description: '1 a 4 frases.' }
+            descricao: {
+              type: 'string',
+              description: '1 a 4 frases (no Fly & Drive, mais a linha "Trajeto").'
+            }
           }
         }
       },

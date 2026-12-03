@@ -5,6 +5,7 @@
   import { toUserMessage } from '$lib/utils/errors';
   import { diaDaData } from '$lib/roteiroIA/itens';
   import { extrairEstadiasDoTexto } from '$lib/roteiroIA/estadias';
+  import { diasLivresParaParques, distribuirParques, parquesValidos } from '$lib/roteiroIA/estilos';
   import {
     avaliarItem,
     ddmm,
@@ -19,6 +20,8 @@
     type LinhaEstadia
   } from '$lib/roteiroIA/tela';
   import {
+    ESTILOS_IA,
+    type EstiloRoteiroIA,
     PASSEIOS_IA,
     REGIMES_IA,
     TRASLADOS_IA,
@@ -75,6 +78,12 @@
   let preferencias = $state('');
   let modo: ModoAplicacaoIA = $state('substituir');
   let novaVersao = $state(false);
+  let estilo: EstiloRoteiroIA = $state('geral');
+  let parquesTexto = $state('');
+  // Versão nova é do zero: substitui tudo o que já está preenchido.
+  $effect(() => {
+    if (novaVersao && modo !== 'substituir') modo = 'substituir';
+  });
   let gerando = $state(false);
   let erro = $state('');
 
@@ -433,6 +442,39 @@
             (destinosDescritos.length && embarque && volta && volta >= embarque))
         )
   );
+  // ── Estilo ──────────────────────────────────────────────────────────
+  const parques = $derived(parquesValidos(parquesTexto));
+  const temCarro = $derived(usados.some((c) => c.item.tipo === 'carro'));
+  const totalDiasDescrito = $derived(
+    embarque && volta && volta >= embarque
+      ? Math.round((Date.parse(volta) - Date.parse(embarque)) / 864e5) + 1
+      : 0
+  );
+  const contaParques = $derived.by(() => {
+    const livres =
+      aba === 'estadias' && plano.length
+        ? diasLivresParaParques(plano, plano.length, cidadesDoPedido.length)
+        : totalDiasDescrito
+          ? diasLivresParaParques(null, totalDiasDescrito, Math.max(1, destinosDescritos.length))
+          : null;
+    if (livres === null) return '';
+    if (!parques.length) return `${livres} dia(s) livre(s) para parques. A IA escolhe os parques.`;
+    const d = distribuirParques(parques.length, livres);
+    if (!d.cabem) return 'Não há dia inteiro livre para parques.';
+    return [
+      `${livres} dia(s) livre(s) · ${d.cabem} parque(s)`,
+      d.descansos ? `${d.descansos} descanso(s) entre parques` : '',
+      d.seguidos ? `${d.seguidos} vez(es) parques seguidos (os mais leves)` : '',
+      d.sobram ? `${d.sobram} não cabe(m) e vira(m) opcional` : ''
+    ]
+      .filter(Boolean)
+      .join(' · ');
+  });
+  const ESTILOS = Object.entries(ESTILOS_IA) as [
+    EstiloRoteiroIA,
+    { rotulo: string; resumo: string }
+  ][];
+
   const textoBotao = $derived(
     gerando
       ? 'Gerando… pode levar até 2 minutos'
@@ -471,7 +513,9 @@
       regime: servico(regime),
       traslados: servico(traslados),
       passeios: servico(servicoPasseios),
-      ...(itens.length ? { itens } : {})
+      ...(itens.length ? { itens } : {}),
+      ...(estilo !== 'geral' ? { estilo } : {}),
+      ...(estilo === 'parques' && parques.length ? { parques } : {})
     };
     const pedido: PedidoRoteiroIA =
       aba === 'estadias' && periodo
@@ -587,6 +631,58 @@
       <FieldInput label="Adultos" type="number" min="1" bind:value={adultos} />
       <FieldInput label="Crianças" type="number" min="0" bind:value={criancas} />
     </div>
+
+    <!-- ── Objetivo da viagem ─────────────────────────────────────── -->
+    <fieldset id="ia-estilo">
+      <legend class="mb-1.5 text-sm font-medium text-slate-700">Objetivo da viagem</legend>
+      <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
+        {#each ESTILOS as [valor, e] (valor)}
+          <label
+            class={`flex cursor-pointer items-start gap-2 rounded-xl border px-3 py-2 ${estilo === valor ? 'border-blue-400 bg-blue-50 ring-1 ring-blue-200' : 'border-slate-200 hover:bg-slate-50'}`}
+          >
+            <input type="radio" name="ia-estilo" class="mt-1" value={valor} bind:group={estilo} />
+            <span>
+              <span class="block text-sm font-semibold text-slate-800">{e.rotulo}</span>
+              <span class="block text-xs text-slate-500">{e.resumo}</span>
+            </span>
+          </label>
+        {/each}
+      </div>
+      {#if estilo === 'geral' && temCarro}
+        <p class="mt-2 text-xs text-slate-600">
+          Há aluguel de carro nos itens do roteiro.
+          <a
+            href="#ia-estilo"
+            class="font-medium text-blue-700 underline"
+            onclick={(e) => {
+              e.preventDefault();
+              estilo = 'fly_drive';
+            }}>Usar Fly &amp; Drive</a
+          >
+        </p>
+      {/if}
+      {#if estilo === 'fly_drive'}
+        <p class="mt-2 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
+          O dia a dia sai como sugestão (o viajante pode adaptar), com distância em km, tempo e rota
+          em cada trajeto de carro.
+          {#if !temCarro}
+            Sem aluguel de carro nos itens: a IA considera a retirada no aeroporto de chegada e a
+            devolução no de partida.
+          {/if}
+        </p>
+      {:else if estilo === 'parques'}
+        <div class="mt-2 space-y-1">
+          <FieldInput
+            label="Parques desejados (opcional, na ordem de preferência)"
+            bind:value={parquesTexto}
+            placeholder="Ex.: Magic Kingdom, Epcot, Universal Studios, SeaWorld, Busch Gardens"
+          />
+          {#if contaParques}
+            <p class="text-xs text-slate-600">{contaParques}</p>
+          {/if}
+        </div>
+      {/if}
+    </fieldset>
 
     {#if aba === 'estadias'}
       <!-- ── Estadias ─────────────────────────────────────────────── -->
@@ -1204,6 +1300,7 @@
       <FieldSelect
         label="O que já está preenchido"
         bind:value={modo}
+        disabled={novaVersao}
         options={[
           { value: 'substituir', label: 'Substituir' },
           { value: 'juntar', label: 'Juntar ao que já existe' }
@@ -1211,13 +1308,19 @@
       />
       <label
         class="flex items-start gap-2 text-sm text-slate-700"
-        title="Sem marcar, um roteiro igual já gerado é reaproveitado na hora, sem custo de IA."
+        title="Marcado: cria do zero (sem cache, sem dias e opcionais da biblioteca) e substitui o que está preenchido. Sem marcar, um roteiro igual já gerado é reaproveitado na hora, sem custo de IA."
       >
         <input type="checkbox" class="mt-0.5" bind:checked={novaVersao} />
         <span>
           Gerar uma versão nova
-          <span class="block text-xs text-slate-500">Sem marcar, reaproveita um roteiro igual.</span
-          >
+          <span class="block text-xs text-slate-500">
+            {#if novaVersao}
+              Do zero: limpa o dia a dia, os opcionais e as inclusões e não reaproveita nada de
+              gerações anteriores.
+            {:else}
+              Sem marcar, reaproveita um roteiro igual.
+            {/if}
+          </span>
         </span>
       </label>
     </div>
