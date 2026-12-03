@@ -88,7 +88,8 @@ it('abre as ações de solicitações pendentes no mobile sem alterar as conclu�
     pending.querySelector('button')!.click();
     flushSync();
     expect(target.textContent).toContain('Responder Solicitação');
-    expect(completed.textContent).toContain('Concluída');
+    // O selo de status é HTML sanitizado de forma assíncrona (DOMPurify).
+    await vi.waitFor(() => expect(completed.textContent).toContain('Concluída'));
   } finally {
     await unmount(app);
   }

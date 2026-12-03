@@ -252,9 +252,10 @@ it('estilo parques e versão nova: manda estilo, parques e nova_versao, e força
     digitar(campo, 'Magic Kingdom, Epcot, SeaWorld, Busch Gardens');
     expect(document.body.textContent).toMatch(/9 dia\(s\) livre\(s\) · 4 parque\(s\) · 3 descanso/);
 
-    const modoSelect = [...document.querySelectorAll<HTMLSelectElement>('select')].find((s) =>
-      [...s.options].some((o) => o.value === 'juntar')
-    )!;
+    // Sem genérico em querySelectorAll: o tipo vem do nome da tag ('select').
+    const modoSelect = Array.from(document.querySelectorAll('select')).find((s) =>
+      Array.from(s.options).some((o) => o.value === 'juntar')
+    ) as HTMLSelectElement;
     modoSelect.value = 'juntar';
     modoSelect.dispatchEvent(new Event('change', { bubbles: true }));
     flushSync();
