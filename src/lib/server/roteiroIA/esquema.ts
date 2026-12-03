@@ -120,6 +120,8 @@ export type SaidaNormalizada = {
     descricao: string;
     /** true quando veio de um bloco da biblioteca (não volta para a biblioteca). */
     bloco?: boolean;
+    /** true quando a IA não escreveu o dia e o servidor completou pelo plano. */
+    completado?: boolean;
   }[];
   opcionais: {
     cidade: string;

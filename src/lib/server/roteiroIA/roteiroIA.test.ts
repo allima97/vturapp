@@ -15,7 +15,8 @@ import {
   PROMPT_SISTEMA_ROTEIRO,
   linhasOpcoes,
   montarMensagemPedido,
-  pedidoComDestinosResolvidos
+  pedidoComDestinosResolvidos,
+  planoDoPedido
 } from './prompt';
 import {
   chaveCacheRoteiro,
@@ -563,5 +564,135 @@ describe('opções do formulário (trechos e serviços)', () => {
     const perfil = perfilDaCidade(comRegime, 'casal');
     expect(perfil('Roma')).toBe('casal|r:meia_pensao|p:-');
     expect(perfil('Barcelona')).toBe('casal|r:cafe|p:-');
+  });
+});
+
+describe('estadias com data (plano dia a dia obrigatório)', () => {
+  const texto =
+    'Refaça obedecendo itinerário: Em Lisboa, período de 10 fev a 17 fev 202, no hotel A, em Obidos, período de 17 fev a 18 fev 2027, no hotel B, em Porto, período de 18 fev a 21 fev 2027, no hotel C,';
+  const corpo = {
+    origem: 'São Paulo',
+    destinos: ['Lisboa', 'Porto'],
+    data_inicio: '2027-02-09',
+    data_fim: '2027-02-21',
+    adultos: 2,
+    observacoes: texto
+  };
+
+  it('validarPedido lê as estadias das observações e usa as cidades delas como destinos', () => {
+    const p = validarPedidoRoteiroIA(corpo) as PedidoRoteiroIA;
+    expect(p.destinos).toEqual(['Lisboa', 'Obidos', 'Porto']);
+    expect(p.estadias).toHaveLength(3);
+  });
+
+  it('a mensagem leva o plano com uma linha por dia', () => {
+    const p = validarPedidoRoteiroIA(corpo) as PedidoRoteiroIA;
+    const msg = montarMensagemPedido(p, []);
+    expect(msg).toContain('PLANO OBRIGATÓRIO (13 dias');
+    expect(msg).toContain('Dia 9: Obidos | percurso: Lisboa → Obidos');
+    expect(msg).toContain('Dia 13: Porto | percurso: Porto → São Paulo');
+    expect(PROMPT_SISTEMA_ROTEIRO).toContain('PLANO DIA A DIA OBRIGATÓRIO');
+  });
+
+  it('impõe cidade/percurso do plano e completa os dias que a IA pulou', () => {
+    const p = validarPedidoRoteiroIA(corpo) as PedidoRoteiroIA;
+    const plano = planoDoPedido(p)!;
+    const { saida } = normalizarSaidaIA(
+      {
+        dias: [
+          { dia: 1, cidade: 'Lisboa', percurso: 'São Paulo → Lisboa', descricao: 'Embarque.' },
+          // IA colocou Porto no dia 3 (deveria ser Lisboa) e pulou do 4 ao 12.
+          { dia: 3, cidade: 'Porto', percurso: '', descricao: 'Passeio.' },
+          { dia: 13, cidade: 'Porto', percurso: '', descricao: 'Volta.' }
+        ]
+      },
+      [],
+      13,
+      [],
+      plano,
+      'São Paulo'
+    );
+    expect(saida.dias.map((d) => d.dia)).toEqual(Array.from({ length: 13 }, (_, i) => i + 1));
+    expect(saida.dias[2]).toMatchObject({ cidade: 'Lisboa', descricao: 'Passeio.' });
+    expect(saida.dias[8]).toMatchObject({
+      cidade: 'Obidos',
+      percurso: 'Lisboa → Obidos',
+      completado: true
+    });
+    expect(saida.dias[12]).toMatchObject({ percurso: 'Porto → São Paulo' });
+  });
+
+  it('não aplica bloco da biblioteca sobre dia de outra cidade', () => {
+    const p = validarPedidoRoteiroIA(corpo) as PedidoRoteiroIA;
+    const plano = planoDoPedido(p)!;
+    const { saida, blocosUsados } = normalizarSaidaIA(
+      { dias: [], blocos_ref: [{ ref: 'd1', dia: 8 }] },
+      [],
+      13,
+      [{ ref: 'd1', cidade: 'Lisboa', dias: 2, descricoes: ['X', 'Y'] }],
+      plano,
+      'São Paulo'
+    );
+    expect(blocosUsados).toHaveLength(0);
+    expect(saida.dias[8].cidade).toBe('Obidos');
+  });
+
+  it('sem período nas observações, nada muda', () => {
+    const p = validarPedidoRoteiroIA({
+      ...corpo,
+      observacoes: 'ritmo tranquilo'
+    }) as PedidoRoteiroIA;
+    expect(p.estadias).toBeUndefined();
+    expect(p.destinos).toEqual(['Lisboa', 'Porto']);
+    expect(montarMensagemPedido(p, [])).not.toContain('PLANO OBRIGATÓRIO');
+  });
+});
+
+describe('itens já contratados', () => {
+  const corpo = {
+    origem: 'São Paulo',
+    destinos: ['Lisboa'],
+    data_inicio: '2027-02-09',
+    data_fim: '2027-02-13',
+    adultos: 2,
+    observacoes: '',
+    itens: [
+      { tipo: 'ingresso', nome: 'Oceanário de Lisboa', data: '2027-02-11', cidade: 'Lisboa' },
+      { tipo: 'seguro', nome: '' }
+    ]
+  };
+
+  it('vão para a mensagem como "Dia N" e entram na chave do cache', async () => {
+    const p = validarPedidoRoteiroIA(corpo) as PedidoRoteiroIA;
+    expect(p.itens).toHaveLength(2);
+    const msg = montarMensagemPedido(p, []);
+    expect(msg).toContain('ITENS JÁ CONTRATADOS');
+    expect(msg).toContain('Dia 3: ingresso incluído: Oceanário de Lisboa em Lisboa');
+    const destinos = [{ nome: 'Lisboa', id: null }];
+    const semItens = validarPedidoRoteiroIA({ ...corpo, itens: [] }) as PedidoRoteiroIA;
+    const a = await chaveCacheRoteiro({ pedido: p, destinos, referencias: [], modelo: 'm' });
+    const b = await chaveCacheRoteiro({ pedido: semItens, destinos, referencias: [], modelo: 'm' });
+    expect(a).not.toBe(b);
+  });
+
+  it('seguro contratado entra em inclui e sai de não inclui', async () => {
+    const p = validarPedidoRoteiroIA(corpo) as PedidoRoteiroIA;
+    const r = await posProcessarRoteiroIA(
+      {
+        dias: [{ dia: 1, cidade: 'Lisboa', percurso: '', descricao: 'Embarque.' }],
+        opcionais: [],
+        inclui: ['Hospedagem com café da manhã'],
+        nao_inclui: ['Seguro viagem', 'Despesas pessoais']
+      },
+      p,
+      async (nome) => ({ cidade: nome, cidade_id: null, geografica: false }),
+      'm'
+    );
+    expect(r.inclui_texto.split('\n')).toEqual([
+      'Hospedagem com café da manhã',
+      'Passeios e ingressos mencionados no roteiro',
+      'Seguro viagem'
+    ]);
+    expect(r.nao_inclui_texto).toBe('Despesas pessoais');
   });
 });

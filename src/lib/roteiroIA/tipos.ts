@@ -51,6 +51,49 @@ export const PASSEIOS_IA: Record<PasseiosIA, string> = {
   nenhuma: 'Não incluídos'
 };
 
+/** Estadia numa cidade: check-in (data_inicio) e check-out (data_fim), AAAA-MM-DD. */
+export type EstadiaIA = { cidade: string; data_inicio: string; data_fim: string };
+
+/** Item já contratado no roteiro (abas Transporte, Passeios, Ingressos…). */
+export type TipoItemIA =
+  | 'aereo'
+  | 'trem'
+  | 'transporte'
+  | 'carro'
+  | 'ingresso'
+  | 'passeio'
+  | 'seguro'
+  | 'traslado';
+
+export const ITENS_IA: Record<TipoItemIA, string> = {
+  aereo: 'Aéreo',
+  trem: 'Trem',
+  transporte: 'Transporte',
+  carro: 'Carro',
+  ingresso: 'Ingresso',
+  passeio: 'Passeio',
+  seguro: 'Seguro',
+  traslado: 'Traslado'
+};
+
+/**
+ * Só o que a IA precisa para citar o item no dia certo: nunca horário,
+ * valor, localizador, companhia ou número de voo.
+ */
+export type ItemRoteiroIA = {
+  tipo: TipoItemIA;
+  /** Ex.: "GRU → LIS", "Oceanário de Lisboa", "Lisboa → Porto". */
+  nome: string;
+  /** AAAA-MM-DD (saída, retirada, data do ingresso…). */
+  data?: string;
+  /** AAAA-MM-DD (chegada do voo, devolução do carro, fim do passeio). */
+  data_fim?: string;
+  /** Cidade do item (retirada do carro, cidade do ingresso…). */
+  cidade?: string;
+  /** Cidade de devolução do carro. */
+  destino?: string;
+};
+
 /** Pedido do consultor (nenhum dado pessoal do cliente). */
 export type PedidoRoteiroIA = {
   /** Cidade de onde a viagem sai (ex.: "São Paulo"). */
@@ -77,6 +120,13 @@ export type PedidoRoteiroIA = {
   regime?: ServicoIA<RegimeIA>;
   traslados?: ServicoIA<TrasladoIA>;
   passeios?: ServicoIA<PasseiosIA>;
+  /**
+   * Noites de cada cidade com datas (aba Hotéis ou "em X, período de … a …"
+   * nas observações). Quando há, viram um plano dia a dia OBRIGATÓRIO.
+   */
+  estadias?: EstadiaIA[];
+  /** Itens já salvos no roteiro que a IA deve citar no dia certo. */
+  itens?: ItemRoteiroIA[];
 };
 
 export type DiaRoteiroIA = {

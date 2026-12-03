@@ -112,3 +112,115 @@ it('avisa quando a data de fim está antes do início', async () => {
     await unmount(app);
   }
 });
+
+const hotel = (cidade: string, nome: string, ci: string, co: string) => ({
+  ordem: 0,
+  cidade,
+  hotel: nome,
+  endereco: '',
+  data_inicio: ci,
+  data_fim: co,
+  noites: null,
+  qtd_apto: null,
+  apto: '',
+  categoria: '',
+  regime: '',
+  tipo_tarifa: '',
+  qtd_adultos: null,
+  qtd_criancas: null,
+  valor_original: null,
+  valor_final: 900
+});
+
+it('com hotéis: manda estadias, período e itens; grava a estadia nova na aba Hotéis', async () => {
+  mocks.post.mockResolvedValue({ dias: [], opcionais: [], avisos: [] });
+  const onAplicar = vi.fn();
+  const target = document.createElement('div');
+  document.body.appendChild(target);
+  const app = mount(GerarRoteiroIA, {
+    target,
+    props: {
+      open: true,
+      inicial: { origem: 'São Paulo' },
+      hoteis: [
+        hotel('Lisboa', 'Marquês', '2027-02-10', '2027-02-13'),
+        hotel('Porto', 'Cristal', '2027-02-13', '2027-02-15')
+      ],
+      transportes: [],
+      passeios: [
+        {
+          ordem: 0,
+          cidade: 'Lisboa',
+          passeio: 'Oceanário',
+          fornecedor: '',
+          data_inicio: '2027-02-11',
+          data_fim: '',
+          tipo: 'Ingresso',
+          ingressos: 'Incluído',
+          qtd_adultos: null,
+          qtd_criancas: null,
+          valor_original: 50,
+          valor_final: 50
+        }
+      ],
+      onAplicar
+    }
+  });
+  try {
+    flushSync();
+    // Plano na prévia: voo noturno (09/02) até o check-out do Porto (15/02).
+    expect(document.body.textContent).toMatch(/Gerar roteiro · 7 dias/);
+    botao('+ Adicionar cidade').click();
+    flushSync();
+    const cidade = document.querySelector<HTMLInputElement>('[aria-label="Cidade da estadia 3"]')!;
+    digitar(cidade, 'Coimbra');
+    expect(document.body.textContent).toMatch(/1 novo\(s\)/);
+
+    botao('Gerar roteiro · 8 dias').click();
+    await vi.waitFor(() => expect(mocks.post).toHaveBeenCalled());
+    const pedido = mocks.post.mock.calls[0][1];
+    expect(pedido.data_inicio).toBe('2027-02-09');
+    expect(pedido.data_fim).toBe('2027-02-16');
+    expect(pedido.destinos).toEqual(['Lisboa', 'Porto', 'Coimbra']);
+    expect(pedido.estadias).toHaveLength(3);
+    expect(pedido.itens).toEqual([
+      { tipo: 'ingresso', nome: 'Oceanário', data: '2027-02-11', cidade: 'Lisboa' }
+    ]);
+    await vi.waitFor(() => expect(onAplicar).toHaveBeenCalled());
+    const hoteis = onAplicar.mock.calls[0][2];
+    expect(hoteis.map((h: { cidade: string }) => h.cidade)).toEqual(['Lisboa', 'Porto', 'Coimbra']);
+    expect(hoteis[0].valor_final).toBe(900);
+  } finally {
+    await unmount(app);
+  }
+});
+
+it('descrever a viagem: lê as noites do texto e vira a tabela de estadias', async () => {
+  const target = document.createElement('div');
+  document.body.appendChild(target);
+  const app = mount(GerarRoteiroIA, {
+    target,
+    props: { open: true, inicial: { origem: 'São Paulo' }, onAplicar: vi.fn() }
+  });
+  try {
+    flushSync();
+    expect(document.body.textContent).toMatch(/Para maior precisão, informe as datas/);
+    digitar(document.querySelector<HTMLInputElement>('input[type="date"]')!, '2027-02-09');
+    const texto = document.querySelector<HTMLTextAreaElement>('textarea')!;
+    texto.value = 'Monte um roteiro visitando 7 dias Lisboa, 3 dias Fátima, 4 dias Porto, etc.';
+    texto.dispatchEvent(new Event('input', { bubbles: true }));
+    flushSync();
+    botao('Montar estadias').click();
+    flushSync();
+    expect(document.body.textContent).toMatch(/Entendemos assim/);
+    botao('Confirmar estadias →').click();
+    flushSync();
+    const cidades = [
+      ...document.querySelectorAll<HTMLInputElement>('[aria-label^="Cidade da estadia"]')
+    ].map((c) => c.value);
+    expect(cidades).toEqual(['Lisboa', 'Fátima', 'Porto']);
+    expect(document.body.textContent).toMatch(/Gerar roteiro · 16 dias/);
+  } finally {
+    await unmount(app);
+  }
+});

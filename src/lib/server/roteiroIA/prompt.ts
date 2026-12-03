@@ -6,13 +6,15 @@ import {
   type PedidoRoteiroIA,
   type ServicoIA
 } from '$lib/roteiroIA/tipos';
+import { linhasPlano, planoDeDias, type DiaPlano } from '$lib/roteiroIA/estadias';
+import { linhasItens } from '$lib/roteiroIA/itens';
 
 /**
  * Sobe a cada mudança no prompt, no esquema ou no pós-processamento que
  * altere o resultado: entra na chave do cache de resultados
  * (roteiro_ia_cache), então gerações antigas deixam de ser reaproveitadas.
  */
-export const VERSAO_PROMPT = 4;
+export const VERSAO_PROMPT = 6;
 
 /** Item da lista de referência enviada à IA (catálogo da agência ou biblioteca). */
 export type ReferenciaOpcional = {
@@ -41,21 +43,33 @@ export const PROMPT_SISTEMA_ROTEIRO = `Você é um consultor de viagens brasilei
 Escreva sempre em português do Brasil. Responda SOMENTE com o JSON no esquema pedido.
 
 O QUE VOCÊ PREENCHE
-- dias + blocos_ref: juntos cobrem exatamente todos os dias, do dia 1 ao último, sem pular nem repetir números.
+- dias + blocos_ref: juntos cobrem exatamente todos os dias, do dia 1 ao último, sem pular nem repetir números. Conte: se a duração é N dias, a soma tem N dias.
 - blocos_ref: blocos de dias prontos da BIBLIOTECA DE DIAS do pedido, só pelo código e o dia em que começam.
 - dias: os demais dias, escritos por você.
 - opcionais_ref: passeios opcionais escolhidos da LISTA DE REFERÊNCIA do pedido, só pelo código (ref).
 - opcionais_novos: passeios opcionais que não estão na lista, agrupados por cidade.
 - inclui / nao_inclui: itens curtos, um por linha.
 
+PLANO DIA A DIA OBRIGATÓRIO (quando o pedido trouxer a seção PLANO OBRIGATÓRIO)
+- O consultor já definiu as noites de cada cidade pelas datas dos hotéis. O plano tem uma linha por dia e manda em tudo: vale mais que as regras de distribuição de noites abaixo e que qualquer data escrita nas observações.
+- Escreva em "dias" UM item para CADA linha do plano, do dia 1 ao último, com exatamente a cidade e o percurso da linha. Não pule, não junte, não acrescente dias e não mude a cidade de nenhum dia.
+- "saída da origem": embarque/voo para a primeira cidade. "chegada à cidade e check-in": chegada, traslado se houver e o resto do dia leve. "troca de cidade e check-in": check-out, deslocamento citando o meio e chegada à nova cidade (pode incluir uma visita rápida no caminho). "dia na cidade": passeios na cidade da linha. "retorno para casa": check-out, ida ao aeroporto e voo de volta (ou a chegada em casa, se for a cidade de origem). "(você decide)": dias sem hotel informado; escolha o que for coerente com os dias vizinhos.
+- Cidades com só 1 noite: o dia de chegada é o único dia para conhecê-la; aproveite-o com as principais atrações.
+
+ITENS JÁ CONTRATADOS (quando o pedido trouxer essa seção)
+- São serviços que o cliente já tem. Cite cada um no dia indicado, como incluído, e monte o resto do dia em volta (ex.: dia com ingresso para o Oceanário: o Oceanário é a atração principal do dia).
+- Voo: "Embarque com destino a Lisboa." / "Chegada a Lisboa." Carro: cite a retirada e a devolução nos dias indicados e, nos dias entre elas, descreva os deslocamentos como "de carro". Trem: cite o trem no dia indicado.
+- Não repita esses itens em opcionais. Seguro e traslados contratados entram em inclui.
+- Nunca escreva horário, companhia, número de voo, locadora ou valor desses itens.
+
 REGRAS DO DIA A DIA
-- O dia 1 é a saída da cidade de origem. Ex.: cidade "Roma", percurso "São Paulo → Roma", descrição "Embarque no aeroporto de Guarulhos com destino a Roma."
+- O dia 1 é a saída da cidade de origem (sem plano obrigatório). Ex.: cidade "Roma", percurso "São Paulo → Roma", descrição "Embarque no aeroporto de Guarulhos com destino a Roma."
 - O último dia é o retorno. Ex.: percurso "Roma → São Paulo", descrição sobre o deslocamento ao aeroporto e o voo de volta.
 - Em dias de deslocamento entre cidades, preencha percurso com seta: "Barcelona → Madri". Em dias na mesma cidade, percurso vazio.
 - A partir do segundo dia hospedado, comece pela refeição do REGIME (ver abaixo); sem regime informado, comece com "Café da manhã." e depois o que fazer.
 - 1 a 4 frases por dia, objetivas, com atrações reais e conhecidas da cidade, distribuídas sem repetir.
 - Respeite o perfil (família com crianças, casal, terceira idade etc.) e as observações do consultor.
-- Distribua as noites entre os destinos de forma equilibrada e realista para os deslocamentos, salvo quando as observações definirem as noites de cada cidade.
+- Sem plano obrigatório: distribua as noites entre os destinos de forma equilibrada e realista para os deslocamentos, salvo quando as observações definirem as noites de cada cidade.
 - Ordem dos destinos "manter": siga exatamente a ordem pedida. "pode ajustar": você pode reordenar para uma logística melhor.
 - Não cite datas, dias da semana nem estações do ano: o mesmo texto pode ser usado em outras datas.
 
@@ -162,10 +176,32 @@ export function pedidoComDestinosResolvidos(
   return {
     ...pedido,
     destinos: resolvidos.length ? resolvidos : pedido.destinos,
+    ...(pedido.estadias
+      ? { estadias: pedido.estadias.map((e) => ({ ...e, cidade: nome(e.cidade) })) }
+      : {}),
+    ...(pedido.itens
+      ? {
+          itens: pedido.itens.map((i) => ({
+            ...i,
+            ...(i.cidade ? { cidade: nome(i.cidade) } : {}),
+            ...(i.destino ? { destino: nome(i.destino) } : {})
+          }))
+        }
+      : {}),
     regime: servico(pedido.regime),
     traslados: servico(pedido.traslados),
     passeios: servico(pedido.passeios)
   };
+}
+
+/** Plano dia a dia do pedido (null sem estadias com data). */
+export function planoDoPedido(pedido: PedidoRoteiroIA): DiaPlano[] | null {
+  return planoDeDias({
+    origem: pedido.origem,
+    estadias: pedido.estadias,
+    data_inicio: pedido.data_inicio,
+    data_fim: pedido.data_fim
+  });
 }
 
 /**
@@ -184,13 +220,21 @@ export function montarMensagemPedido(
   ]
     .filter(Boolean)
     .join(' e ');
+  const plano = planoDoPedido(pedido);
+  const itens = linhasItens(pedido.itens, pedido.data_inicio, diasDoPedido(pedido));
+  const secaoItens = itens.length
+    ? `\n\nITENS JÁ CONTRATADOS (cite no dia indicado, como incluído)\n${itens.join('\n')}`
+    : '';
+  const secaoPlano = plano
+    ? `\n\nPLANO OBRIGATÓRIO (${plano.length} dias; um item em "dias" para cada linha)\n${linhasPlano(plano)}`
+    : '';
   return `PEDIDO
 Origem: ${pedido.origem}
 Destinos, nesta ordem: ${pedido.destinos.join(' → ')}
 Duração: ${diasDoPedido(pedido)} dias (dia 1 = saída, último dia = retorno)
 Viajantes: ${pessoas}
 Perfil: ${pedido.perfil || 'não informado'}
-Observações: ${pedido.observacoes || 'nenhuma'}
+Observações: ${pedido.observacoes || 'nenhuma'}${secaoPlano}${secaoItens}
 
 OPÇÕES
 ${linhasOpcoes(pedido)}

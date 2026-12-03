@@ -38,7 +38,8 @@ import {
   PROMPT_SISTEMA_ROTEIRO,
   diasDoPedido,
   montarMensagemPedido,
-  pedidoComDestinosResolvidos
+  pedidoComDestinosResolvidos,
+  planoDoPedido
 } from '$lib/server/roteiroIA/prompt';
 import {
   carregarBlocosDias,
@@ -191,6 +192,8 @@ export async function handleRoteirosGerarIaPost(event: RequestEvent) {
     const perfilCidade = perfilDaCidade(pedidoResolvido, perfil);
     const blocos = await carregarBlocosDias(env?.DB, destinos, perfilCidade, totalDias);
     const mensagem = montarMensagemPedido(pedidoResolvido, referencias, blocos);
+    // Estadias com data (hotéis) → cidade/percurso de cada dia impostos na saída.
+    const plano = planoDoPedido(pedidoResolvido);
     let rascunho;
     let normalizada: SaidaNormalizada | null = null;
     let usadasBiblioteca: ReturnType<typeof normalizarSaidaIA>['usadasBiblioteca'] = [];
@@ -218,7 +221,9 @@ export async function handleRoteirosGerarIaPost(event: RequestEvent) {
           resultado.entrada as SaidaBrutaRoteiro,
           referencias,
           totalDias,
-          blocos
+          blocos,
+          plano,
+          pedidoResolvido.origem
         );
         normalizada = n.saida;
         usadasBiblioteca = n.usadasBiblioteca;
@@ -289,6 +294,8 @@ export async function handleRoteirosGerarIaPost(event: RequestEvent) {
         opcionais: rascunho.opcionais.reduce((s, g) => s + g.passeios.length, 0),
         referencias: referencias.length,
         perfil,
+        estadias: pedido.estadias?.length || 0,
+        itens: pedido.itens?.map((i) => i.tipo) || [],
         blocos_oferecidos: blocos.length,
         blocos_usados: blocosUsados.length,
         dias_reaproveitados: blocosUsados.reduce((s, b) => s + b.dias, 0),

@@ -16,7 +16,14 @@ import { chaveNomeOpcional } from '$lib/importarOpcionais';
 import type { PedidoRoteiroIA } from '$lib/roteiroIA/tipos';
 import { logServerError } from '$lib/server/v1';
 import type { SaidaNormalizada } from './esquema';
-import { VERSAO_PROMPT, diasDoPedido, type BlocoDias, type ReferenciaOpcional } from './prompt';
+import {
+  VERSAO_PROMPT,
+  diasDoPedido,
+  planoDoPedido,
+  type BlocoDias,
+  type ReferenciaOpcional
+} from './prompt';
+import { linhasItens } from '$lib/roteiroIA/itens';
 
 /** Resultado guardado deixa de valer depois de tanto tempo sem uso. */
 const VALIDADE_CACHE_DIAS = 180;
@@ -68,6 +75,10 @@ export async function chaveCacheRoteiro(params: {
       tr: pedido.traslados ? [pedido.traslados.tipo, pedido.traslados.cidades.map(norm)] : null,
       p: pedido.passeios ? [pedido.passeios.tipo, pedido.passeios.cidades.map(norm)] : null
     },
+    // Plano relativo (dia N → cidade): o mesmo plano em outras datas reaproveita.
+    pl: (planoDoPedido(pedido) || []).map((p) => [norm(p.cidade), norm(p.percurso), p.tipo]),
+    // Itens contratados, já como "Dia N: …" (independe das datas absolutas).
+    it: linhasItens(pedido.itens, pedido.data_inicio, diasDoPedido(pedido)).map(norm),
     cat: params.referencias
       .filter((r) => r.ref.startsWith('a'))
       .map((r) => `${chaveCidadeOpcional(r.cidade)}|${chaveNomeOpcional(r.nome)}|${r.descricao}`)
@@ -354,7 +365,12 @@ export function extrairBlocosDias(saida: SaidaNormalizada, totalDias: number) {
   };
   for (const d of [...saida.dias].sort((a, b) => a.dia - b.dia)) {
     const passeio =
-      d.dia > 1 && d.dia < totalDias && !d.percurso.trim() && !d.bloco && d.descricao.trim();
+      d.dia > 1 &&
+      d.dia < totalDias &&
+      !d.percurso.trim() &&
+      !d.bloco &&
+      !d.completado &&
+      d.descricao.trim();
     if (!passeio) {
       fechar();
       continue;

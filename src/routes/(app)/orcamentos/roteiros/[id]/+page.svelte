@@ -265,7 +265,13 @@
   });
 
   /** Aplica o rascunho da IA nos mesmos campos do formulário (nada é salvo aqui). */
-  function aplicarRascunhoIA(rascunho: RascunhoRoteiroIA, modo: ModoAplicacaoIA) {
+  function aplicarRascunhoIA(
+    rascunho: RascunhoRoteiroIA,
+    modo: ModoAplicacaoIA,
+    hoteisAtualizados: RotHotel[] | null
+  ) {
+    // Estadias gravadas na aba Hotéis (só quando o consultor marcou essa opção).
+    if (hoteisAtualizados) hoteis = hoteisAtualizados;
     const novosDias: RotDia[] = rascunho.dias.map((d, i) => ({
       ...newDia(i),
       cidade: d.cidade,
@@ -296,6 +302,8 @@
     duracao = String(dias.length);
     const resumo = `${rascunho.dias.length} dia(s) e ${rascunho.opcionais.reduce((s, g) => s + g.passeios.length, 0)} opcional(is) ${rascunho.reaproveitado ? 'reaproveitados de uma geração anterior igual (sem custo de IA)' : 'gerados'}. Revise e clique em Salvar.`;
     toast.success(resumo);
+    if (hoteisAtualizados)
+      toast.info('Aba Hotéis atualizada com as estadias. Revise e clique em Salvar.');
     for (const aviso of rascunho.avisos) toast.warning(aviso);
   }
 
@@ -2013,7 +2021,14 @@
   </div>
 </Dialog>
 
-<GerarRoteiroIA bind:open={showGerarIA} inicial={inicialIA} onAplicar={aplicarRascunhoIA} />
+<GerarRoteiroIA
+  bind:open={showGerarIA}
+  inicial={inicialIA}
+  {hoteis}
+  {transportes}
+  {passeios}
+  onAplicar={aplicarRascunhoIA}
+/>
 
 <style lang="postcss">
   @reference "tailwindcss";

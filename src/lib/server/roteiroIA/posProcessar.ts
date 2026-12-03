@@ -14,6 +14,13 @@ import {
   type PedidoRoteiroIA,
   type RascunhoRoteiroIA
 } from '$lib/roteiroIA/tipos';
+import {
+  descricaoPadrao,
+  estadiasValidas,
+  extrairEstadiasDoTexto,
+  type DiaPlano
+} from '$lib/roteiroIA/estadias';
+import { inclusoesDosItens, itensValidos } from '$lib/roteiroIA/itens';
 import type { SaidaBrutaRoteiro, SaidaNormalizada } from './esquema';
 import { diasDoPedido, type BlocoDias, type ReferenciaOpcional } from './prompt';
 
@@ -119,11 +126,28 @@ export function validarPedidoRoteiroIA(body: unknown): PedidoRoteiroIA | string 
   if (!body || typeof body !== 'object' || Array.isArray(body)) return 'Pedido inválido.';
   const b = body as Record<string, unknown>;
   const origem = texto(b.origem, 120);
-  const destinos = (Array.isArray(b.destinos) ? b.destinos : [])
-    .map((d) => texto(d, 120))
-    .filter(Boolean);
   const inicio = dataValida(b.data_inicio);
   const fim = dataValida(b.data_fim);
+  const observacoes = texto(b.observacoes, 1500);
+  // Estadias com data: as escritas nas observações ("em Lisboa, período de
+  // 10 fev a 17 fev…") valem mais que as da aba Hotéis (são o pedido atual).
+  const doTexto = inicio ? extrairEstadiasDoTexto(observacoes, inicio) : [];
+  const estadias = doTexto.length ? doTexto : estadiasValidas(b.estadias);
+  const itens = itensValidos(b.itens);
+  const digitados = (Array.isArray(b.destinos) ? b.destinos : [])
+    .map((d) => texto(d, 120))
+    .filter(Boolean);
+  // Com estadias, os destinos (e a ordem) são exatamente as cidades delas.
+  const destinos = estadias.length
+    ? estadias
+        .map((e) => e.cidade)
+        .filter(
+          (c, i, arr) =>
+            arr.findIndex((x) => x.toLocaleLowerCase('pt-BR') === c.toLocaleLowerCase('pt-BR')) ===
+            i
+        )
+        .slice(0, ROTEIRO_IA_MAX_DESTINOS)
+    : digitados;
   const adultos = Math.trunc(Number(b.adultos));
   const criancas = Math.trunc(Number(b.criancas || 0));
   if (!origem) return 'Informe a cidade de origem.';
@@ -146,9 +170,11 @@ export function validarPedidoRoteiroIA(body: unknown): PedidoRoteiroIA | string 
     adultos,
     criancas,
     perfil: texto(b.perfil, 200),
-    observacoes: texto(b.observacoes, 1500),
+    observacoes,
     ...(b.nova_versao === true ? { nova_versao: true } : {}),
-    ...opcoesDoPedido(b, destinos)
+    ...opcoesDoPedido(b, estadias.length ? [...destinos, ...digitados] : destinos),
+    ...(estadias.length ? { estadias } : {}),
+    ...(itens.length ? { itens } : {})
   };
 }
 
@@ -175,7 +201,10 @@ export function normalizarSaidaIA(
   bruta: SaidaBrutaRoteiro,
   referencias: ReferenciaOpcional[],
   totalDias: number,
-  blocos: BlocoDias[] = []
+  blocos: BlocoDias[] = [],
+  /** Plano obrigatório (estadias informadas): cidade/percurso de cada dia. */
+  plano: DiaPlano[] | null = null,
+  origem = ''
 ): {
   saida: SaidaNormalizada;
   usadasBiblioteca: ReferenciaOpcional[];
@@ -192,13 +221,21 @@ export function normalizarSaidaIA(
     const cidade = texto(d.cidade, 200);
     if (!dia || vistos.has(dia) || !cidade) continue;
     vistos.add(dia);
+    const fixo = plano?.[dia - 1];
     dias.push({
       dia,
-      cidade,
-      percurso: texto(d.percurso, 300),
+      // Com plano, cidade e percurso são os informados — a IA só escreve o texto.
+      cidade: fixo?.cidade || cidade,
+      percurso: fixo?.cidade ? fixo.percurso : texto(d.percurso, 300),
       descricao: texto(d.descricao, 4000)
     });
   }
+  const chaveCidade = (c: string) =>
+    c
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .trim();
   // Blocos da biblioteca de dias: expandidos a partir do dia indicado. Um dia
   // já escrito pela IA tem prioridade; dia fora do período é ignorado.
   const porRefBloco = new Map(blocos.map((b) => [b.ref.toLowerCase(), b]));
@@ -209,6 +246,16 @@ export function normalizarSaidaIA(
     const bloco = porRefBloco.get(texto(x.ref, 12).toLowerCase());
     const inicio = numeroDia(x.dia, totalDias);
     if (!bloco || !inicio || blocosUsados.includes(bloco)) continue;
+    // Com plano, o bloco só entra se todos os dias dele forem dias de passeio
+    // nessa mesma cidade (nunca sobre chegada, troca de cidade ou retorno).
+    if (
+      plano &&
+      bloco.descricoes.some((_, i) => {
+        const p = plano[inicio + i - 1];
+        return !p || p.tipo !== 'estadia' || chaveCidade(p.cidade) !== chaveCidade(bloco.cidade);
+      })
+    )
+      continue;
     let aplicou = false;
     bloco.descricoes.forEach((descricao, i) => {
       const dia = inicio + i;
@@ -218,6 +265,19 @@ export function normalizarSaidaIA(
       dias.push({ dia, cidade: bloco.cidade, percurso: '', descricao, bloco: true });
     });
     if (aplicou) blocosUsados.push(bloco);
+  }
+  // Com plano, nenhum dia fica de fora: o que a IA pulou é completado com um
+  // texto básico (e avisado ao consultor) em vez de sumir do roteiro.
+  for (const p of plano || []) {
+    if (vistos.has(p.dia) || !p.cidade) continue;
+    vistos.add(p.dia);
+    dias.push({
+      dia: p.dia,
+      cidade: p.cidade,
+      percurso: p.percurso,
+      descricao: descricaoPadrao(p, origem),
+      completado: true
+    });
   }
   dias.sort((a, b) => a.dia - b.dia);
 
@@ -328,6 +388,9 @@ export async function posProcessarRoteiroIA(
       .map((d) => [d.dia, d] as const)
   );
   const faltando: string[] = [];
+  const completados = (Array.isArray(saida.dias) ? saida.dias : []).filter(
+    (d) => d?.completado
+  ).length;
   const dias: DiaRoteiroIA[] = [];
   for (let n = 1; n <= total; n++) {
     const data = dataDoDia(n);
@@ -394,12 +457,31 @@ export async function posProcessarRoteiroIA(
   }
 
   // ── Inclusões ─────────────────────────────────────────────────────────
-  const lista = (v: unknown) =>
-    (Array.isArray(v) ? v.slice(0, 30) : [])
-      .map((s) => limpo(s, 200))
-      .filter(Boolean)
-      .join('\n');
+  const itensLista = (v: unknown) =>
+    (Array.isArray(v) ? v.slice(0, 30) : []).map((s) => limpo(s, 200)).filter(Boolean);
+  const lista = (v: string[]) => v.join('\n');
+  // Itens já contratados (voo, carro, seguro…) sempre aparecem em "inclui"
+  // e saem de "não inclui", mesmo que a IA tenha esquecido.
+  let inclui = itensLista(saida.inclui);
+  let naoInclui = itensLista(saida.nao_inclui);
+  const PALAVRA: Record<string, RegExp> = {
+    'Passagem aérea': /a[ée]re|passage|voo/i,
+    'Aluguel de carro': /carro|ve[íi]culo/i,
+    'Seguro viagem': /seguro/i,
+    'Trechos de trem mencionados no roteiro': /trem/i,
+    'Passeios e ingressos mencionados no roteiro': /passeios? (?:e|mencionad)|ingresso/i,
+    'Traslados mencionados no roteiro': /traslado|transfer/i
+  };
+  for (const garantido of inclusoesDosItens(pedido.itens)) {
+    const re = PALAVRA[garantido];
+    if (!inclui.some((l) => re.test(l))) inclui = [...inclui, garantido];
+    if (!/Passeios e ingressos/.test(garantido)) naoInclui = naoInclui.filter((l) => !re.test(l));
+  }
 
+  if (completados)
+    avisos.push(
+      `${completados} dia(s) não vieram escritos pela IA e foram completados com um texto básico pelas datas dos hotéis. Revise.`
+    );
   if (naoEncontradas.size)
     avisos.push(
       `Confirme a cidade de: ${[...naoEncontradas].join(', ')} (não encontrada automaticamente).`
@@ -413,8 +495,8 @@ export async function posProcessarRoteiroIA(
     nome: nomeRoteiroIA(pedido),
     dias,
     opcionais,
-    inclui_texto: lista(saida.inclui),
-    nao_inclui_texto: lista(saida.nao_inclui),
+    inclui_texto: lista(inclui),
+    nao_inclui_texto: lista(naoInclui),
     avisos,
     modelo
   };
