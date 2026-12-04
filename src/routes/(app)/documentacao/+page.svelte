@@ -17,6 +17,7 @@
   import { confirmAction } from '$lib/stores/confirm';
   import { apiDelete, apiGet, apiPost, isCanceledApiError } from '$lib/services/api';
   import { createLoadGuard } from '$lib/utils/loadGuard';
+  import { markdownParaHtml } from '$lib/utils/markdown';
   import { BookOpen, FileText, Pencil, Plus, RefreshCw, Trash2 } from '$lib/icons';
 
   type DocumentationSection = {
@@ -64,7 +65,37 @@
   let form = createForm();
   const loadGuard = createLoadGuard();
 
+  let busca = '';
+
+  const normalizar = (v: string | null | undefined) =>
+    String(v || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase();
+
+  // Busca por título, resumo, módulo, rota e conteúdo; agrupada por instância.
+  $: filtradas = busca.trim()
+    ? sections.filter((section) =>
+        [
+          section.title,
+          section.summary,
+          section.module_key,
+          section.route_pattern,
+          section.content_markdown
+        ].some((campo) => normalizar(campo).includes(normalizar(busca.trim())))
+      )
+    : sections;
+  $: grupos = Object.entries(
+    filtradas.reduce<Record<string, DocumentationSection[]>>((acc, section) => {
+      (acc[section.slug] ||= []).push(section);
+      return acc;
+    }, {})
+  );
   $: selected = sections.find((section) => section.id === selectedId) || sections[0] || null;
+  $: conteudoHtml = selected ? markdownParaHtml(selected.content_markdown) : '';
+  $: previaHtml = form.content_markdown ? markdownParaHtml(form.content_markdown) : '';
+  const rotuloPerfil = (valor: string) =>
+    roleOptions.find((option) => option.value === valor)?.label || valor;
   $: activeCount = sections.reduce((total, section) => total + (section.is_active ? 1 : 0), 0);
   $: inactiveCount = Math.max(0, sections.length - activeCount);
 
@@ -82,13 +113,6 @@
       sort_order: String(section?.sort_order ?? 0),
       is_active: section?.is_active !== false
     };
-  }
-
-  function previewText(value: string) {
-    const text = String(value || '')
-      .replace(/\s+/g, ' ')
-      .trim();
-    return text.length > 180 ? `${text.slice(0, 180)}...` : text;
   }
 
   async function load() {
@@ -231,40 +255,59 @@
 
   <div class="grid gap-6 xl:grid-cols-[420px_minmax(0,1fr)]">
     <Card title="Instâncias de documentação" color="financeiro">
+      <div class="mb-4">
+        <FieldInput
+          id="doc-busca"
+          label="Buscar"
+          bind:value={busca}
+          placeholder="Título, módulo, rota ou trecho do texto"
+        />
+      </div>
       {#if sections.length === 0}
         <div
           class="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-8 text-center text-sm text-slate-500"
         >
           Nenhuma documentação cadastrada.
         </div>
+      {:else if filtradas.length === 0}
+        <div
+          class="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-8 text-center text-sm text-slate-500"
+        >
+          Nada encontrado para “{busca}”.
+        </div>
       {:else}
-        <div class="space-y-3">
-          {#each sections as section}
-            <button
-              type="button"
-              class="w-full rounded-xl border px-4 py-3 text-left transition {selected?.id ===
-              section.id
-                ? 'border-blue-300 bg-blue-50'
-                : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'}"
-              on:click={() => (selectedId = section.id)}
-            >
-              <div class="flex items-start justify-between gap-3">
-                <div class="min-w-0">
-                  <div class="flex flex-wrap items-center gap-2">
-                    <p class="font-semibold text-slate-900">{section.title}</p>
-                    <Badge color={section.is_active ? 'green' : 'gray'} size="sm">
-                      {section.is_active ? 'Ativa' : 'Inativa'}
-                    </Badge>
-                  </div>
-                  <p class="mt-1 text-xs text-slate-500">
-                    {section.slug} · {section.role_scope} · {section.module_key}
-                  </p>
-                  {#if section.summary}
-                    <p class="mt-2 text-sm text-slate-600">{section.summary}</p>
-                  {/if}
-                </div>
+        <div class="space-y-5">
+          {#each grupos as [slug, itens] (slug)}
+            <div>
+              <p class="mb-2 text-xs font-semibold tracking-[0.08em] text-slate-500 uppercase">
+                {slug === 'manual' ? 'Manual do sistema' : `Instância: ${slug}`} · {itens.length}
+              </p>
+              <div class="space-y-3">
+                {#each itens as section (section.id)}
+                  <button
+                    type="button"
+                    class="w-full rounded-xl border px-4 py-3 text-left transition {selected?.id ===
+                    section.id
+                      ? 'border-blue-300 bg-blue-50'
+                      : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'}"
+                    on:click={() => (selectedId = section.id)}
+                  >
+                    <div class="flex flex-wrap items-center gap-2">
+                      <p class="font-semibold text-slate-900">{section.title}</p>
+                      <Badge color={section.is_active ? 'green' : 'gray'} size="sm">
+                        {section.is_active ? 'Ativa' : 'Inativa'}
+                      </Badge>
+                    </div>
+                    <p class="mt-1 text-xs text-slate-500">
+                      {rotuloPerfil(section.role_scope)} · {section.module_key}
+                    </p>
+                    {#if section.summary}
+                      <p class="mt-2 text-sm text-slate-600">{section.summary}</p>
+                    {/if}
+                  </button>
+                {/each}
               </div>
-            </button>
+            </div>
           {/each}
         </div>
       {/if}
@@ -289,7 +332,7 @@
       {#if selected}
         <div class="mb-4 flex flex-wrap gap-2">
           <Badge color="blue" size="sm">Instância: {selected.slug}</Badge>
-          <Badge color="purple" size="sm">Perfil: {selected.role_scope}</Badge>
+          <Badge color="purple" size="sm">Perfil: {rotuloPerfil(selected.role_scope)}</Badge>
           <Badge color="yellow" size="sm">Módulo: {selected.module_key}</Badge>
           {#if selected.route_pattern}
             <Badge color="teal" size="sm">Rota: {selected.route_pattern}</Badge>
@@ -304,11 +347,14 @@
           </p>
         {/if}
 
-        <div
-          class="prose prose-sm max-w-none rounded-xl border border-slate-200 bg-white px-5 py-4 whitespace-pre-wrap text-slate-700"
+        <!-- Markdown convertido por markdownParaHtml: todo o texto é escapado e só
+             as tags geradas por ele chegam aqui (ver src/lib/utils/markdown.ts). -->
+        <article
+          class="max-w-none rounded-xl border border-slate-200 bg-white px-5 py-4 text-sm text-slate-700"
         >
-          {selected.content_markdown}
-        </div>
+          <!-- eslint-disable-next-line svelte/no-at-html-tags -- HTML gerado por markdownParaHtml, com o conteúdo escapado -->
+          {@html conteudoHtml}
+        </article>
       {:else}
         <div
           class="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-10 text-center"
@@ -410,8 +456,11 @@
     />
     {#if form.content_markdown}
       <div class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
-        <p class="text-xs font-semibold tracking-[0.08em] text-slate-500 uppercase">Prévia curta</p>
-        <p class="mt-2 text-sm text-slate-600">{previewText(form.content_markdown)}</p>
+        <p class="text-xs font-semibold tracking-[0.08em] text-slate-500 uppercase">Prévia</p>
+        <div class="mt-2 max-h-80 overflow-y-auto rounded-lg bg-white px-4 py-2 text-sm">
+          <!-- eslint-disable-next-line svelte/no-at-html-tags -- HTML gerado por markdownParaHtml, com o conteúdo escapado -->
+          {@html previaHtml}
+        </div>
       </div>
     {/if}
   </div>
