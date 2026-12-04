@@ -85,6 +85,31 @@ const RE_VALOR =
   /(?:R\$|US\$|U\$|€|£|\bUSD\b|\bEUR\b|\bBRL\b)\s?\d[\d.,]*(?:\s?(?:mil|reais|dólares|euros))?/gi;
 const RE_VOO = /\b(?:voo|vôo)\s+[A-Z0-9]{2}\s?\d{2,4}\b/gi;
 
+/**
+ * Passeios "Sugerir": toda atividade sai como recomendação da agência
+ * ("Sugerimos uma visita ao…", "Sugerimos um passeio pelo…"). Corrige o que
+ * a IA tiver escrito como "Visita ao…", "Passeio pelo…" ou "Sugestão: …".
+ */
+export function comoSugestao(descricao: string): string {
+  const inicio = String.raw`(^|[.!?]\s+)`;
+  return descricao
+    .replace(
+      new RegExp(String.raw`${inicio}Sugest[ãa]o:\s*visita\b`, 'g'),
+      '$1Sugerimos uma visita'
+    )
+    .replace(
+      new RegExp(String.raw`${inicio}Sugest[ãa]o:\s*passeio\b`, 'g'),
+      '$1Sugerimos um passeio'
+    )
+    .replace(new RegExp(String.raw`${inicio}Sugest[ãa]o:\s*`, 'g'), '$1Sugerimos ')
+    .replace(new RegExp(String.raw`${inicio}Visita\s+(?=[a-zà-ú])`, 'g'), '$1Sugerimos uma visita ')
+    .replace(
+      new RegExp(String.raw`${inicio}Passeio\s+(?=[a-zà-ú])`, 'g'),
+      '$1Sugerimos um passeio '
+    )
+    .replace(new RegExp(String.raw`${inicio}Visitar\s+(?=[a-zà-ú])`, 'g'), '$1Sugerimos visitar ');
+}
+
 function limparProibidos(s: string): { texto: string; removeu: boolean } {
   const limpo = s
     .replace(RE_VALOR, '')
@@ -360,6 +385,21 @@ export async function posProcessarRoteiroIA(
     return r.texto;
   };
   const total = diasDoPedido(pedido);
+  const chaveCidade = (c: string) =>
+    c
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .split(',')[0]
+      .trim();
+  // Passeios "Sugerir": em quais cidades o texto vira recomendação.
+  const sugereEm = (cidade: string) => {
+    const s = pedido.passeios;
+    if (s?.tipo !== 'sugerir') return false;
+    if (!s.cidades.length) return true;
+    const c = chaveCidade(cidade);
+    return s.cidades.some((x) => chaveCidade(x) === c);
+  };
   const dataDoDia = (n: number) => somarDias(pedido.data_inicio, n - 1);
 
   // ── Cidades: resolvidas uma vez por nome ──────────────────────────────
@@ -410,7 +450,9 @@ export async function posProcessarRoteiroIA(
       ...identidade(cidade, r),
       data,
       percurso: limpo(dia.percurso, 300).replace(/\s+(?:->|-|–|—)\s+/g, ' → '),
-      descricao: limpo(dia.descricao, 4000)
+      descricao: sugereEm(cidade)
+        ? comoSugestao(limpo(dia.descricao, 4000))
+        : limpo(dia.descricao, 4000)
     });
   }
   if (!dias.length) throw new Error('A IA não devolveu nenhum dia válido para o período.');

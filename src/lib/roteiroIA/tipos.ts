@@ -18,7 +18,7 @@ export type RegimeIA =
   | 'pensao_completa'
   | 'all_inclusive';
 export type TrasladoIA = 'chegada_saida' | 'so_chegada' | 'so_saida' | 'sem';
-export type PasseiosIA = 'todas' | 'nenhuma';
+export type PasseiosIA = 'todas' | 'nenhuma' | 'sugerir';
 
 /** Serviço com abrangência: `cidades` vazio = em todas as cidades. */
 export type ServicoIA<T extends string> = { tipo: T; cidades: string[] };
@@ -48,7 +48,8 @@ export const TRASLADOS_IA: Record<TrasladoIA, string> = {
 
 export const PASSEIOS_IA: Record<PasseiosIA, string> = {
   todas: 'Incluídos',
-  nenhuma: 'Não incluídos'
+  nenhuma: 'Não incluídos',
+  sugerir: 'Sugerir'
 };
 
 /** Estadia numa cidade: check-in (data_inicio) e check-out (data_fim), AAAA-MM-DD. */

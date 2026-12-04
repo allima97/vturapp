@@ -16,7 +16,7 @@ import { diasLivresParaParques, linhasParques } from '$lib/roteiroIA/estilos';
  * altere o resultado: entra na chave do cache de resultados
  * (roteiro_ia_cache), então gerações antigas deixam de ser reaproveitadas.
  */
-export const VERSAO_PROMPT = 7;
+export const VERSAO_PROMPT = 8;
 
 /** Item da lista de referência enviada à IA (catálogo da agência ou biblioteca). */
 export type ReferenciaOpcional = {
@@ -81,7 +81,7 @@ Geral
 - Siga as regras gerais: equilíbrio entre pontos turísticos, cultura e tempo livre.
 
 Fly & Drive (aéreo + hotel + carro alugado; o viajante faz os passeios por conta)
-- Todo o dia a dia é sugestão, porque de carro o viajante pode mudar ou adaptar: escreva as atividades como "Sugestão: …" e nunca como passeio incluído (só os ITENS JÁ CONTRATADOS, como ingressos, são incluídos).
+- Todo o dia a dia é sugestão, porque de carro o viajante pode mudar ou adaptar: escreva as atividades como "Sugestão: …" (com passeios "sugerir": "Sugerimos uma visita…") e nunca como passeio incluído (só os ITENS JÁ CONTRATADOS, como ingressos, são incluídos).
 - Todo dia em que há deslocamento de carro (retirada do carro, troca de cidade, bate-volta ou devolução) termina com UMA linha neste formato exato: "Trajeto: Lisboa → Óbidos · aprox. 85 km · cerca de 1h10 · via A8." Distância por estrada arredondada para a dezena de km, tempo de direção sem paradas arredondado para 10 min, rota pelas estradas principais (com o código da rodovia quando você souber). Bate-volta: o trajeto de ida, terminando com "(ida)".
 - Trajetos com mais de 4h de direção: sugira uma parada interessante no caminho, citada antes da linha Trajeto.
 - Sem carro em ITENS JÁ CONTRATADOS: considere a retirada no aeroporto de chegada (no dia da chegada) e a devolução no aeroporto de partida (no último dia).
@@ -122,6 +122,7 @@ SERVIÇOS INFORMADOS PELO CONSULTOR (seção OPÇÕES do pedido; o que não vier
 - Regime, nas cidades indicadas: Café da manhã → "Café da manhã."; Meia pensão → comece com "Café da manhã." e termine com "Jantar no hotel."; Pensão completa → "Café da manhã.", cite almoço e termine com "Jantar no hotel."; All inclusive → comece com "Regime all inclusive."; Só hospedagem → não cite refeições incluídas.
 - Traslados, nas cidades indicadas: chegada → no dia de chegada, "Traslado do aeroporto (ou estação) ao hotel."; saída → no dia de partida, "Traslado do hotel ao aeroporto (ou estação)."; Sem traslados → não cite traslados.
 - Passeios incluídos, nas cidades indicadas: descreva as atividades do dia como passeios incluídos (ex.: "Passeio guiado pelo centro histórico."). Não incluídos: descreva como dia livre com sugestões (ex.: "Dia livre. Sugestão: visitar…"), sem dizer que estão incluídos.
+- Passeios "sugerir", nas cidades indicadas: as atividades são recomendações da agência, sempre com "Sugerimos uma visita ao/à/aos/às …" ou "Sugerimos um passeio pelo/pela/por …". Nunca comece uma atividade com "Visita a/ao…", "Passeio a/pelo…", "Dia livre. Sugestão:" nem diga que está incluída. Ex.: "Sugerimos uma visita ao Coliseu, ao Fórum Romano e ao Monte Palatino, em sequência pelo centro arqueológico. Reserva antecipada recomendada para o Coliseu." / "Sugerimos uma visita aos Museus Vaticanos, à Capela Sistina e à Basílica de São Pedro. Reserva antecipada recomendada. Tarde livre para a Fontana di Trevi e a Piazza di Spagna." Em nao_inclui: "Passeios sugeridos".
 - inclui / nao_inclui devem refletir esses serviços (ex.: "Traslados de chegada e saída", "Meia pensão em Cusco", "Passeios mencionados no roteiro" ou "Passeios").
 
 BLOCOS DE DIAS PRONTOS
@@ -190,7 +191,7 @@ export function linhasOpcoes(pedido: PedidoRoteiroIA) {
     );
   if (pedido.passeios)
     linhas.push(
-      `Passeios: ${PASSEIOS_IA[pedido.passeios.tipo].toLowerCase()} ${onde(pedido.passeios)}`
+      `Passeios: ${pedido.passeios.tipo === 'sugerir' ? '"sugerir"' : PASSEIOS_IA[pedido.passeios.tipo].toLowerCase()} ${onde(pedido.passeios)}`
     );
   return linhas.join('\n');
 }

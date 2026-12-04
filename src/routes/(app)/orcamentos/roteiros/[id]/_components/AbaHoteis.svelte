@@ -8,7 +8,15 @@
   } from '$lib/components/ui';
   import Button from '$lib/components/ui/Button.svelte';
   import Card from '$lib/components/ui/Card.svelte';
-  import { type RotHotel, addItem, moveDown, moveUp, newHotel, removeItem } from './tipos';
+  import {
+    type RotHotel,
+    addItem,
+    moveDown,
+    moveUp,
+    newHotel,
+    opcoesApto,
+    removeItem
+  } from './tipos';
   import { ChevronDown, ChevronUp, Trash2, Upload } from '$lib/icons';
   import CidadeRoteiro from './CidadeRoteiro.svelte';
 
@@ -179,10 +187,10 @@
                 />
               </div>
               <div>
-                <FieldInput
+                <FieldSelect
                   label="Apto (tipo)"
                   bind:value={hotel.apto}
-                  placeholder="Ex: Duplo"
+                  options={opcoesApto(hotel.apto)}
                   class_name="w-full"
                 />
               </div>

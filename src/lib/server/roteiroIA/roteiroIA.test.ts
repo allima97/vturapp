@@ -10,7 +10,12 @@ import {
   modeloIA
 } from './provedores';
 import { FERRAMENTA_ROTEIRO, type SaidaNormalizada } from './esquema';
-import { normalizarSaidaIA, posProcessarRoteiroIA, validarPedidoRoteiroIA } from './posProcessar';
+import {
+  comoSugestao,
+  normalizarSaidaIA,
+  posProcessarRoteiroIA,
+  validarPedidoRoteiroIA
+} from './posProcessar';
 import {
   PROMPT_SISTEMA_ROTEIRO,
   linhasOpcoes,
@@ -814,5 +819,59 @@ describe('gerar uma versão nova', () => {
     expect(consultas.some((q) => q.includes('roteiro_ia_opcionais'))).toBe(false);
     await carregarReferencias(db, [{ nome: 'Lisboa', id: null }]);
     expect(consultas.some((q) => q.includes('roteiro_ia_opcionais'))).toBe(true);
+  });
+});
+
+describe('passeios "Sugerir"', () => {
+  it('vira opção do pedido, linha da mensagem e regra no prompt', () => {
+    const p = validarPedidoRoteiroIA({
+      ...pedido,
+      passeios: { tipo: 'sugerir', cidades: ['Roma'] }
+    }) as PedidoRoteiroIA;
+    expect(p.passeios).toEqual({ tipo: 'sugerir', cidades: ['Roma'] });
+    expect(linhasOpcoes(p)).toContain('Passeios: "sugerir" em Roma');
+    expect(PROMPT_SISTEMA_ROTEIRO).toContain('Sugerimos uma visita ao Coliseu');
+    expect(PROMPT_SISTEMA_ROTEIRO).toContain('"Passeios sugeridos"');
+  });
+
+  it('corrige "Visita ao…", "Passeio pelo…" e "Sugestão:" para "Sugerimos…"', () => {
+    expect(
+      comoSugestao(
+        'Café da manhã. Visita ao Coliseu e ao Fórum Romano. Passeio pelo Trastevere. Dia livre. Sugestão: visitar a Fontana di Trevi.'
+      )
+    ).toBe(
+      'Café da manhã. Sugerimos uma visita ao Coliseu e ao Fórum Romano. Sugerimos um passeio pelo Trastevere. Dia livre. Sugerimos visitar a Fontana di Trevi.'
+    );
+    expect(comoSugestao('Dia livre. Sugestão: visita ao Louvre.')).toBe(
+      'Dia livre. Sugerimos uma visita ao Louvre.'
+    );
+    // Texto já certo e nomes próprios não mudam.
+    const ok = 'Sugerimos uma visita aos Museus Vaticanos. Passeio Público de Lisboa.';
+    expect(comoSugestao(ok)).toBe(ok);
+  });
+
+  it('só nas cidades marcadas', async () => {
+    const p = validarPedidoRoteiroIA({
+      ...pedido,
+      passeios: { tipo: 'sugerir', cidades: ['Roma'] }
+    }) as PedidoRoteiroIA;
+    const r = await posProcessarRoteiroIA(
+      {
+        dias: [
+          { dia: 2, cidade: 'Roma', percurso: '', descricao: 'Visita ao Coliseu.' },
+          { dia: 3, cidade: 'Barcelona', percurso: '', descricao: 'Visita à Sagrada Família.' }
+        ],
+        opcionais: [],
+        inclui: [],
+        nao_inclui: []
+      },
+      p,
+      async (nome) => ({ cidade: nome, cidade_id: null, geografica: false }),
+      'm'
+    );
+    expect(r.dias.map((d) => d.descricao)).toEqual([
+      'Sugerimos uma visita ao Coliseu.',
+      'Visita à Sagrada Família.'
+    ]);
   });
 });

@@ -1236,7 +1236,10 @@
           >· {[
             regime.tipo && REGIMES_IA[regime.tipo],
             traslados.tipo && TRASLADOS_IA[traslados.tipo],
-            servicoPasseios.tipo && `Passeios ${PASSEIOS_IA[servicoPasseios.tipo].toLowerCase()}`
+            servicoPasseios.tipo &&
+              (servicoPasseios.tipo === 'sugerir'
+                ? 'Passeios sugeridos'
+                : `Passeios ${PASSEIOS_IA[servicoPasseios.tipo].toLowerCase()}`)
           ]
             .filter(Boolean)
             .join(' · ') || 'alimentação, traslados e passeios'}</span

@@ -146,6 +146,30 @@ export interface DiaBuscaResult {
 export function newDia(ordem: number): RotDia {
   return { ordem, cidade: '', percurso: '', data: '', descricao: '' };
 }
+/** Tipos de apartamento oferecidos no campo "Apto (tipo)" da aba Hotéis. */
+export const HOTEL_APTO_OPTIONS = [
+  'Individual',
+  'Duplo',
+  'Triplo',
+  'Quádruplo',
+  'Quíntuplo',
+  'Sêxtuplo',
+  '01 Quarto c/ 01 Banheiro',
+  '02 Quartos c/ 01 Banheiro',
+  '02 Quartos c/ 02 Banheiros'
+];
+
+/** Opções do select de apto; um valor antigo fora da lista continua aparecendo. */
+export function opcoesApto(atual: string | null | undefined) {
+  const valor = (atual || '').trim();
+  const lista = HOTEL_APTO_OPTIONS.some((o) => o.toLowerCase() === valor.toLowerCase())
+    ? HOTEL_APTO_OPTIONS
+    : valor
+      ? [...HOTEL_APTO_OPTIONS, valor]
+      : HOTEL_APTO_OPTIONS;
+  return lista.map((o) => ({ value: o, label: o }));
+}
+
 export function newHotel(ordem: number): RotHotel {
   return {
     ordem,
