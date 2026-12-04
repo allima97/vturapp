@@ -4,6 +4,7 @@
   import { get } from 'svelte/store';
   import Sidebar from '$lib/components/layout/Sidebar.svelte';
   import Topbar from '$lib/components/layout/Topbar.svelte';
+  import AjudaGlobal from '$lib/components/ajuda/AjudaGlobal.svelte';
   import AtribuicaoGeoNames from '$lib/components/AtribuicaoGeoNames.svelte';
   import GlobalConfirmDialog from '$lib/components/ui/GlobalConfirmDialog.svelte';
   import LoadingState from '$lib/components/ui/LoadingState.svelte';
@@ -101,6 +102,9 @@
 
 <ToastContainer />
 <GlobalConfirmDialog />
+{#if appReady}
+  <AjudaGlobal />
+{/if}
 
 <div class="vtur-app-shell">
   <a href="#conteudo-principal" class="vtur-skip-link">Pular para o conteúdo</a>

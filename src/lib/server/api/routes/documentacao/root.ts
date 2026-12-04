@@ -91,10 +91,48 @@ async function requireAdmin(event: Parameters<RequestHandler>[0]) {
   return { ok: true as const, client, user };
 }
 
+/**
+ * Ajuda dentro do sistema (?ajuda=1): só seções ativas e que o perfil pode
+ * ler. Seções de administração só para admin; as de master, para master e
+ * admin; o resto (inclusive as de gestor) para todos, porque explicam telas
+ * que qualquer usuário com a permissão do módulo pode abrir.
+ */
+export function secaoVisivelNaAjuda(
+  secao: { role_scope?: string | null; is_active?: boolean | number | null },
+  papel: { isAdmin: boolean; isMaster: boolean }
+) {
+  if (!secao.is_active) return false;
+  if (papel.isAdmin) return true;
+  if (secao.role_scope === 'admin') return false;
+  if (secao.role_scope === 'master') return papel.isMaster;
+  return true;
+}
+
 export const handleDocumentacaoGet = async (event: RequestEvent) => {
   try {
-    await requireAuthenticatedUser(event);
+    const user = await requireAuthenticatedUser(event);
     const client = getAdminClient();
+
+    if (event.url.searchParams.get('ajuda') === '1') {
+      const scope = await resolveUserScope(client, user.id);
+      const { data, error } = await client
+        .from('system_documentation_sections')
+        .select(
+          'id, slug, role_scope, module_key, route_pattern, title, summary, content_markdown, tone, sort_order, is_active'
+        )
+        .eq('slug', 'manual')
+        .order('sort_order', { ascending: true });
+      if (error) throw error;
+      const sections = ((data || []) as Array<Record<string, unknown>>)
+        .filter((secao) =>
+          secaoVisivelNaAjuda(secao as { role_scope?: string; is_active?: boolean }, {
+            isAdmin: scope.isAdmin,
+            isMaster: scope.isMaster
+          })
+        )
+        .map(({ is_active: _ativo, ...resto }) => resto);
+      return json({ sections }, { headers: NO_STORE_HEADERS });
+    }
 
     try {
       const { data: sectionsData, error: sectionsError } = await client

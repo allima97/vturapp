@@ -1,4 +1,5 @@
 <script lang="ts">
+  import AjudaCampo from '$lib/components/ajuda/AjudaCampo.svelte';
   import { Input, Label, Helper } from '../flowbite-legacy';
   import { createEventDispatcher } from 'svelte';
   import type { Component, ComponentType, SvelteComponent } from 'svelte';
@@ -14,6 +15,8 @@
   type IconComponent = Component<IconProps> | ComponentType<SvelteComponent<IconProps>>;
 
   export let label: string | null = null;
+  /** Texto curto do ícone ? ao lado do rótulo (ajuda do campo). */
+  export let ajuda: string | null = null;
   export let srLabel = false;
   export let value: string | number = '';
   export let placeholder: string = '';
@@ -129,7 +132,14 @@
 </script>
 
 <div class={class_name}>
-  {#if label}
+  {#if label && ajuda && !srLabel}
+    <div class="vtur-actions-inline mb-1.5 flex items-center gap-1">
+      <Label for={fieldId} class="block text-sm font-medium text-slate-700">
+        {label}{#if required}<span class="ml-0.5 text-red-500" aria-hidden="true">*</span>{/if}
+      </Label>
+      <AjudaCampo texto={ajuda} rotulo={label} />
+    </div>
+  {:else if label}
     <Label
       for={fieldId}
       class={srLabel ? 'sr-only' : 'mb-1.5 block text-sm font-medium text-slate-700'}

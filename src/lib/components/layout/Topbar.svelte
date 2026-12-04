@@ -4,7 +4,18 @@
   import { Dropdown, DropdownItem, DropdownDivider, Tooltip } from '$lib/components/ui';
   import { auth } from '$lib/stores/auth';
   import { sidebar, isMobile, toast } from '$lib/stores/ui';
-  import { Bell, Calendar, Calculator, LogOut, Search, User, Settings, Shield } from '$lib/icons';
+  import {
+    Bell,
+    Calendar,
+    Calculator,
+    HelpCircle,
+    LogOut,
+    Search,
+    User,
+    Settings,
+    Shield
+  } from '$lib/icons';
+  import { ajudaAberta } from '$lib/ajuda/estado';
   import CommandPalette from './CommandPalette.svelte';
   import { toUserMessage } from '$lib/utils/errors';
 
@@ -141,6 +152,23 @@
             aria-hidden="true">{atalhoBusca}</kbd
           >
         </Button>
+      {/if}
+
+      <!-- Ajuda da tela atual (também abre com F1) -->
+      <Button
+        id="topbar-btn-ajuda"
+        type="button"
+        variant="unstyled"
+        size="sm"
+        class_name="vtur-icon-button h-10! w-10! rounded-xl! p-0!"
+        ariaLabel="Ajuda desta tela (F1)"
+        ariaHaspopup="dialog"
+        on:click={() => ajudaAberta.set(true)}
+      >
+        <HelpCircle size={18} />
+      </Button>
+      {#if !$isMobile}
+        <Tooltip triggeredBy="#topbar-btn-ajuda" placement="bottom">Ajuda desta tela (F1)</Tooltip>
       {/if}
 
       {#if !$isMobile}

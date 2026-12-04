@@ -1362,220 +1362,226 @@
   />
 
   <!-- ─── Cabeçalho do roteiro ──────────────────────────────────────────── -->
-  <Card title="Dados do roteiro" color="clientes" class="mb-4">
-    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-5">
-      <div class="lg:col-span-2">
-        {#if editandoDadosRoteiro}
-          <FieldInput
-            label="Nome"
-            required
-            bind:value={nome}
-            placeholder="Nome do roteiro"
-            id="rot-nome"
-          />
-        {:else}
-          <p class="vtur-label">Nome <span class="text-red-500" aria-hidden="true">*</span></p>
-          <p id="rot-nome" class="min-h-10 px-2.5 py-2.5 text-sm break-words text-slate-900">
-            {nome || '—'}
-          </p>
-        {/if}
-      </div>
-      <div>
-        {#if editandoDadosRoteiro}
-          <FieldInput
-            label="Duração (dias)"
-            type="number"
-            min="1"
-            bind:value={duracao}
-            placeholder="Ex: 7"
-            id="rot-dur"
-          />
-        {:else}
-          <p class="vtur-label">Duração (dias)</p>
-          <p id="rot-dur" class="min-h-10 px-2.5 py-2.5 text-sm break-words text-slate-900">
-            {duracao || '—'}
-          </p>
-        {/if}
-      </div>
-      <div class="lg:col-span-2">
-        {#if editandoDadosRoteiro}
-          <FieldInput
-            id="rot-cidades-visitadas"
-            label="Cidades Visitadas"
-            bind:value={inicioCidade}
-            placeholder="Ex: São Luís • Barreirinhas • Parnaíba • Teresina"
-          />
-        {:else}
-          <p class="vtur-label">Cidades Visitadas</p>
-          <p
-            id="rot-cidades-visitadas"
-            class="min-h-10 px-2.5 py-2.5 text-sm break-words text-slate-900"
-          >
-            {inicioCidade || '—'}
-          </p>
-        {/if}
-      </div>
-    </div>
-
-    <div class="mt-4 border-t border-slate-100 pt-4">
-      <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <div>
+  <div data-tour="roteiro-dados">
+    <Card title="Dados do roteiro" color="clientes" class="mb-4">
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-5">
+        <div class="lg:col-span-2">
           {#if editandoDadosRoteiro}
             <FieldInput
-              label="Nome do cliente"
-              bind:value={clienteNome}
-              placeholder="Digite o nome do cliente"
-              id="rot-cliente-nome"
+              label="Nome"
+              required
+              bind:value={nome}
+              placeholder="Nome do roteiro"
+              id="rot-nome"
             />
           {:else}
-            <p class="vtur-label">Nome do cliente</p>
-            <p
-              id="rot-cliente-nome"
-              class="min-h-10 px-2.5 py-2.5 text-sm break-words text-slate-900"
-            >
-              {clienteNome || '—'}
+            <p class="vtur-label">Nome <span class="text-red-500" aria-hidden="true">*</span></p>
+            <p id="rot-nome" class="min-h-10 px-2.5 py-2.5 text-sm break-words text-slate-900">
+              {nome || '—'}
             </p>
           {/if}
         </div>
         <div>
           {#if editandoDadosRoteiro}
             <FieldInput
-              label="Telefone/WhatsApp"
-              bind:value={clienteTelefone}
-              icon={Whatsapp}
-              placeholder="(00) 00000-0000"
-              mask="phone"
-              id="rot-cliente-telefone"
+              label="Duração (dias)"
+              type="number"
+              min="1"
+              bind:value={duracao}
+              placeholder="Ex: 7"
+              id="rot-dur"
             />
           {:else}
-            <p class="vtur-label">Telefone/WhatsApp</p>
-            <p
-              id="rot-cliente-telefone"
-              class="min-h-10 px-2.5 py-2.5 text-sm break-words text-slate-900"
-            >
-              {clienteTelefone || '—'}
+            <p class="vtur-label">Duração (dias)</p>
+            <p id="rot-dur" class="min-h-10 px-2.5 py-2.5 text-sm break-words text-slate-900">
+              {duracao || '—'}
             </p>
           {/if}
         </div>
-        <div>
+        <div class="lg:col-span-2">
           {#if editandoDadosRoteiro}
             <FieldInput
-              label="E-mail"
-              type="email"
-              bind:value={clienteEmail}
-              placeholder="cliente@email.com"
-              id="rot-cliente-email"
+              id="rot-cidades-visitadas"
+              label="Cidades Visitadas"
+              bind:value={inicioCidade}
+              placeholder="Ex: São Luís • Barreirinhas • Parnaíba • Teresina"
             />
           {:else}
-            <p class="vtur-label">E-mail</p>
+            <p class="vtur-label">Cidades Visitadas</p>
             <p
-              id="rot-cliente-email"
+              id="rot-cidades-visitadas"
               class="min-h-10 px-2.5 py-2.5 text-sm break-words text-slate-900"
             >
-              {clienteEmail || '—'}
+              {inicioCidade || '—'}
             </p>
           {/if}
         </div>
       </div>
 
-      {#if editandoDadosRoteiro}
-        <div class="mt-4">
-          <label for="rot-vinculo-cliente" class="mb-1 block text-sm font-medium text-slate-700">
-            Vincular cliente cadastrado <span class="font-normal text-slate-500">(opcional)</span>
-          </label>
-
-          {#if clienteId}
-            <div class="flex items-center gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3">
-              <div
-                class="bg-clientes-100 flex h-10 w-10 shrink-0 items-center justify-center rounded-full"
-              >
-                <User size={20} class="text-clientes-600" />
-              </div>
-              <div class="min-w-0 flex-1">
-                <p class="truncate font-medium text-slate-900">{clienteNome}</p>
-                <p class="text-sm text-slate-500">Cliente cadastrado selecionado</p>
-              </div>
-              <Button
-                ariaLabel="Remover"
-                variant="ghost"
-                size="sm"
-                type="button"
-                on:click={limparClienteVinculo}
-              >
-                <X size={16} />
-              </Button>
-            </div>
-          {:else}
-            <div class="relative">
+      <div class="mt-4 border-t border-slate-100 pt-4">
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+          <div>
+            {#if editandoDadosRoteiro}
               <FieldInput
-                id="rot-vinculo-cliente"
-                bind:value={vinculoQ}
-                label={null}
-                icon={Search}
-                on:input={() => {
-                  showVinculo = true;
-                }}
-                on:focus={() => {
-                  showVinculo = true;
-                }}
-                on:blur={() => {
-                  setTimeout(() => {
-                    showVinculo = false;
-                  }, 200);
-                }}
-                placeholder="Buscar para vincular por nome, email ou CPF..."
-                class_name="w-full"
-                autocomplete="off"
+                label="Nome do cliente"
+                bind:value={clienteNome}
+                placeholder="Digite o nome do cliente"
+                id="rot-cliente-nome"
               />
-              {#if showVinculo && vinculoQ.length >= 2}
-                <div
-                  class="absolute top-full right-0 left-0 z-50 mt-1 max-h-60 overflow-auto rounded-lg border border-slate-200 bg-white shadow-lg"
-                >
-                  {#if vinculoLoading}
-                    <div class="px-4 py-3 text-sm text-slate-500">Buscando...</div>
-                  {:else if vinculoResults.length > 0}
-                    {#each vinculoResults as cliente}
-                      <Button
-                        type="button"
-                        variant="unstyled"
-                        size="sm"
-                        on:click={() => selecionarClienteVinculo(cliente)}
-                        class_name="block w-full rounded-none border-b border-slate-100 px-4 py-3 text-left transition-colors hover:bg-slate-50"
-                      >
-                        <p class="font-medium text-slate-900">{cliente.nome}</p>
-                        <p class="text-sm text-slate-500">
-                          {cliente.email || 'Sem email'}{cliente.whatsapp
-                            ? ` • ${cliente.whatsapp}`
-                            : ''}
-                        </p>
-                      </Button>
-                    {/each}
-                  {:else}
-                    <div class="px-4 py-3 text-sm text-slate-500">
-                      Nenhum cliente encontrado. Você pode preencher os dados manualmente acima.
-                    </div>
-                  {/if}
-                </div>
-              {/if}
-            </div>
-          {/if}
+            {:else}
+              <p class="vtur-label">Nome do cliente</p>
+              <p
+                id="rot-cliente-nome"
+                class="min-h-10 px-2.5 py-2.5 text-sm break-words text-slate-900"
+              >
+                {clienteNome || '—'}
+              </p>
+            {/if}
+          </div>
+          <div>
+            {#if editandoDadosRoteiro}
+              <FieldInput
+                label="Telefone/WhatsApp"
+                bind:value={clienteTelefone}
+                icon={Whatsapp}
+                placeholder="(00) 00000-0000"
+                mask="phone"
+                id="rot-cliente-telefone"
+              />
+            {:else}
+              <p class="vtur-label">Telefone/WhatsApp</p>
+              <p
+                id="rot-cliente-telefone"
+                class="min-h-10 px-2.5 py-2.5 text-sm break-words text-slate-900"
+              >
+                {clienteTelefone || '—'}
+              </p>
+            {/if}
+          </div>
+          <div>
+            {#if editandoDadosRoteiro}
+              <FieldInput
+                label="E-mail"
+                type="email"
+                bind:value={clienteEmail}
+                placeholder="cliente@email.com"
+                id="rot-cliente-email"
+              />
+            {:else}
+              <p class="vtur-label">E-mail</p>
+              <p
+                id="rot-cliente-email"
+                class="min-h-10 px-2.5 py-2.5 text-sm break-words text-slate-900"
+              >
+                {clienteEmail || '—'}
+              </p>
+            {/if}
+          </div>
         </div>
-      {/if}
-    </div>
-  </Card>
+
+        {#if editandoDadosRoteiro}
+          <div class="mt-4">
+            <label for="rot-vinculo-cliente" class="mb-1 block text-sm font-medium text-slate-700">
+              Vincular cliente cadastrado <span class="font-normal text-slate-500">(opcional)</span>
+            </label>
+
+            {#if clienteId}
+              <div
+                class="flex items-center gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3"
+              >
+                <div
+                  class="bg-clientes-100 flex h-10 w-10 shrink-0 items-center justify-center rounded-full"
+                >
+                  <User size={20} class="text-clientes-600" />
+                </div>
+                <div class="min-w-0 flex-1">
+                  <p class="truncate font-medium text-slate-900">{clienteNome}</p>
+                  <p class="text-sm text-slate-500">Cliente cadastrado selecionado</p>
+                </div>
+                <Button
+                  ariaLabel="Remover"
+                  variant="ghost"
+                  size="sm"
+                  type="button"
+                  on:click={limparClienteVinculo}
+                >
+                  <X size={16} />
+                </Button>
+              </div>
+            {:else}
+              <div class="relative">
+                <FieldInput
+                  id="rot-vinculo-cliente"
+                  bind:value={vinculoQ}
+                  label={null}
+                  icon={Search}
+                  on:input={() => {
+                    showVinculo = true;
+                  }}
+                  on:focus={() => {
+                    showVinculo = true;
+                  }}
+                  on:blur={() => {
+                    setTimeout(() => {
+                      showVinculo = false;
+                    }, 200);
+                  }}
+                  placeholder="Buscar para vincular por nome, email ou CPF..."
+                  class_name="w-full"
+                  autocomplete="off"
+                />
+                {#if showVinculo && vinculoQ.length >= 2}
+                  <div
+                    class="absolute top-full right-0 left-0 z-50 mt-1 max-h-60 overflow-auto rounded-lg border border-slate-200 bg-white shadow-lg"
+                  >
+                    {#if vinculoLoading}
+                      <div class="px-4 py-3 text-sm text-slate-500">Buscando...</div>
+                    {:else if vinculoResults.length > 0}
+                      {#each vinculoResults as cliente}
+                        <Button
+                          type="button"
+                          variant="unstyled"
+                          size="sm"
+                          on:click={() => selecionarClienteVinculo(cliente)}
+                          class_name="block w-full rounded-none border-b border-slate-100 px-4 py-3 text-left transition-colors hover:bg-slate-50"
+                        >
+                          <p class="font-medium text-slate-900">{cliente.nome}</p>
+                          <p class="text-sm text-slate-500">
+                            {cliente.email || 'Sem email'}{cliente.whatsapp
+                              ? ` • ${cliente.whatsapp}`
+                              : ''}
+                          </p>
+                        </Button>
+                      {/each}
+                    {:else}
+                      <div class="px-4 py-3 text-sm text-slate-500">
+                        Nenhum cliente encontrado. Você pode preencher os dados manualmente acima.
+                      </div>
+                    {/if}
+                  </div>
+                {/if}
+              </div>
+            {/if}
+          </div>
+        {/if}
+      </div>
+    </Card>
+  </div>
 
   <!-- ─── Abas ──────────────────────────────────────────────────────────── -->
-  <Tabs
-    className="mb-4"
-    mobileDropdown
-    activeKey={abaAtiva}
-    onSelect={selecionarAba}
-    items={ABAS.map((aba) => ({
-      key: aba.id,
-      label: aba.label,
-      badge: tabCounts[aba.id] > 0 ? tabCounts[aba.id] : null
-    }))}
-  />
+  <div data-tour="roteiro-abas">
+    <Tabs
+      className="mb-4"
+      mobileDropdown
+      activeKey={abaAtiva}
+      onSelect={selecionarAba}
+      items={ABAS.map((aba) => ({
+        key: aba.id,
+        label: aba.label,
+        badge: tabCounts[aba.id] > 0 ? tabCounts[aba.id] : null
+      }))}
+    />
+  </div>
 
   <fieldset
     disabled={!editandoDadosRoteiro}
@@ -1773,7 +1779,10 @@
   </fieldset>
 
   <!-- ─── Ações do roteiro ─────────────────────────────────────────────── -->
-  <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-end [&>*]:w-full sm:[&>*]:w-auto">
+  <div
+    data-tour="roteiro-acoes"
+    class="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-end [&>*]:w-full sm:[&>*]:w-auto"
+  >
     <Button type="button" variant="secondary" on:click={() => goto('/orcamentos/roteiros')}
       >Cancelar</Button
     >

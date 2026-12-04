@@ -54,6 +54,7 @@
       <div>
         <FieldSelect
           label="Vendedor *"
+          ajuda="Quem recebe a venda no ranking, nas metas e na comissão."
           bind:value={venda.vendedor_id}
           options={[
             { value: '', label: 'Selecione uma opção' },
@@ -123,6 +124,7 @@
       <FieldInput
         id="venda-nova-data-lancamento"
         label="Lançada em"
+        ajuda="Dia em que a venda está sendo registrada no sistema. Não pode ser uma data futura."
         type="date"
         bind:value={venda.data_lancamento}
         class_name="w-full"
@@ -132,6 +134,7 @@
       <FieldInput
         id="venda-nova-data-venda"
         label="Data da venda"
+        ajuda="Dia em que o cliente fechou a compra. Não pode ser futura nem posterior à data de lançamento."
         type="date"
         bind:value={venda.data_venda}
         class_name="w-full"
@@ -143,6 +146,7 @@
       <FieldInput
         id="venda-nova-data-embarque"
         label="Data de embarque"
+        ajuda="Início da viagem. Define o status da venda (Confirmada, Em viagem, Concluída) e aparece em Viagens e no Follow-up."
         type="date"
         bind:value={venda.data_embarque}
         class_name="w-full"
@@ -154,6 +158,7 @@
       <FieldInput
         id="venda-nova-data-final"
         label="Data final"
+        ajuda="Último dia da viagem. Depois dela a venda passa para Concluída. Não pode ser antes do embarque."
         type="date"
         bind:value={venda.data_final}
         min={venda.data_embarque || null}

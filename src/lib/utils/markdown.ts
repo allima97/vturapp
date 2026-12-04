@@ -15,6 +15,26 @@ const ESCAPES: Record<string, string> = {
   "'": '&#39;'
 };
 
+/** Âncora de um título: "Gerar o dia a dia com IA" → "gerar-o-dia-a-dia-com-ia". */
+export function slugTitulo(texto: string) {
+  return texto
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[*`]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+/** Títulos ## e ### do texto, para o índice do painel de ajuda. */
+export function titulosDoMarkdown(markdown: string) {
+  return [...String(markdown || '').matchAll(/^(#{2,3})\s+(.+)$/gm)].map((m) => ({
+    nivel: m[1].length,
+    texto: m[2].trim(),
+    id: slugTitulo(m[2].trim())
+  }));
+}
+
 export function escapeHtml(texto: string) {
   return texto.replace(/[&<>"']/g, (c) => ESCAPES[c]);
 }
@@ -65,7 +85,8 @@ const ehSeparadorTabela = (linha: string) =>
   /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$/.test(linha);
 const itemLista = /^(\s*)([-*]|\d+\.)\s+(.*)$/;
 
-export function markdownParaHtml(markdown: string): string {
+/** prefixoId: evita ids repetidos quando duas seções aparecem na mesma página. */
+export function markdownParaHtml(markdown: string, prefixoId = ''): string {
   const linhas = String(markdown || '')
     .replace(/\r\n?/g, '\n')
     .split('\n');
@@ -83,7 +104,10 @@ export function markdownParaHtml(markdown: string): string {
     const titulo = linha.match(/^(#{1,4})\s+(.*)$/);
     if (titulo) {
       const n = titulo[1].length;
-      html.push(`<h${n} class="${H_CLASSES[n]}">${inline(titulo[2])}</h${n}>`);
+      const id = slugTitulo(titulo[2].trim());
+      html.push(
+        `<h${n} id="${prefixoId}${id}" class="scroll-mt-4 ${H_CLASSES[n]}">${inline(titulo[2])}</h${n}>`
+      );
       i++;
       continue;
     }

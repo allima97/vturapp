@@ -1,9 +1,12 @@
 <script lang="ts">
+  import AjudaCampo from '$lib/components/ajuda/AjudaCampo.svelte';
   import { Helper, Label, Textarea } from '../flowbite-legacy';
   import { buildVturInputClasses } from '../inputContract';
   import { uniqueFieldId } from './fieldId';
 
   export let label: string | null = null;
+  /** Texto curto do ícone ? ao lado do rótulo (ajuda do campo). */
+  export let ajuda: string | null = null;
   export let value = '';
   export let placeholder = '';
   export let required = false;
@@ -35,7 +38,14 @@
 </script>
 
 <div class={class_name}>
-  {#if label}
+  {#if label && ajuda}
+    <div class="vtur-actions-inline mb-1.5 flex items-center gap-1">
+      <Label for={fieldId} class="block text-sm font-medium text-slate-700">
+        {label}{#if required}<span class="ml-0.5 text-red-500" aria-hidden="true">*</span>{/if}
+      </Label>
+      <AjudaCampo texto={ajuda} rotulo={label} />
+    </div>
+  {:else if label}
     <Label for={fieldId} class="mb-1.5 block text-sm font-medium text-slate-700">
       {label}{#if required}<span class="ml-0.5 text-red-500" aria-hidden="true">*</span>{/if}
     </Label>

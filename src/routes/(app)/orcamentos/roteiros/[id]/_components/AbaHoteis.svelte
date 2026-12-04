@@ -189,6 +189,7 @@
               <div>
                 <FieldSelect
                   label="Apto (tipo)"
+                  ajuda="Tipo de acomodação como aparece na proposta: Individual, Duplo, Triplo… ou a configuração de quartos e banheiros."
                   bind:value={hotel.apto}
                   options={opcoesApto(hotel.apto)}
                   class_name="w-full"

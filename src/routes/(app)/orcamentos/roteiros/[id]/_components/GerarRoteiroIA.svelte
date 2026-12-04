@@ -626,7 +626,13 @@
 
     <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
       <div class="col-span-2">
-        <FieldInput label="Cidade de origem" required bind:value={origem} placeholder="São Paulo" />
+        <FieldInput
+          label="Cidade de origem"
+          ajuda="De onde o cliente sai. Entra no primeiro e no último dia do roteiro."
+          required
+          bind:value={origem}
+          placeholder="São Paulo"
+        />
       </div>
       <FieldInput label="Adultos" type="number" min="1" bind:value={adultos} />
       <FieldInput label="Crianças" type="number" min="0" bind:value={criancas} />
@@ -999,6 +1005,7 @@
       </div>
       <FieldTextarea
         label="Como é a viagem?"
+        ajuda="Descreva a viagem com suas palavras. Para mais precisão, informe as datas em cada cidade."
         bind:value={textoLivre}
         rows={3}
         placeholder="Ex.: 7 noites em Lisboa, 3 em Fátima e 4 no Porto. Casal, ritmo tranquilo."
@@ -1288,11 +1295,13 @@
     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
       <FieldInput
         label="Perfil da viagem"
+        ajuda="Quem viaja e em que situação. A IA ajusta ritmo e sugestões a esse perfil."
         bind:value={perfil}
         placeholder="Ex.: casal, primeira vez na Europa"
       />
       <FieldTextarea
         label="Preferências para a IA"
+        ajuda="Interesses, ritmo e restrições (ex.: sem trilhas longas, gosta de vinícolas). Cidades e datas vão em Estadias, não aqui."
         bind:value={preferencias}
         rows={2}
         placeholder="Ritmo, interesses, restrições. Cidades e datas vão em Estadias."
@@ -1302,6 +1311,7 @@
     <div class="grid grid-cols-1 items-end gap-3 sm:grid-cols-2">
       <FieldSelect
         label="O que já está preenchido"
+        ajuda="Substituir troca os dias atuais pelos gerados. Juntar mantém os dias existentes e acrescenta os novos."
         bind:value={modo}
         disabled={novaVersao}
         options={[

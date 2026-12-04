@@ -45,7 +45,13 @@
 <Card title="Itinerário dia a dia" color="clientes">
   <div class="mb-3 flex flex-wrap gap-2">
     {#if abrirGeracaoIA}
-      <Button type="button" variant="primary" size="sm" on:click={abrirGeracaoIA}>
+      <Button
+        id="roteiro-btn-gerar-ia"
+        type="button"
+        variant="primary"
+        size="sm"
+        on:click={abrirGeracaoIA}
+      >
         <Star size={13} class="mr-1" />
         Gerar com IA
       </Button>
@@ -92,95 +98,95 @@
     <div class="space-y-2">
       {#each dias as dia, index (dia)}
         <div class="vtur-item-card rounded-xl border border-slate-200 bg-slate-50 p-3">
-            <details class="min-w-0">
-              <summary
-                class="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold"
-              >
-                <span class="flex min-w-0 items-center gap-2">
-                  <span
-                    class="bg-clientes-100 text-clientes-700 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold"
-                  >
-                    {index + 1}
-                  </span>
-                  <span class="truncate">{tituloDia(dia, index)}</span>
-                </span>
-                <span aria-hidden="true" class="text-lg">
-                  <span class="indicador-mais">+</span><span class="indicador-menos">−</span>
-                </span>
-              </summary>
-              <div class="dia-campos mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                <CidadeRoteiro bind:destino={dias[index]} fieldId={`dia-cidade-${index}`} />
-                <FieldInput
-                  label="Percurso"
-                  bind:value={dia.percurso}
-                  placeholder="Ex: São Paulo → Lisboa"
-                  class_name="w-full"
-                />
-                <FieldInput label="Data" type="date" bind:value={dia.data} class_name="w-full" />
-              </div>
-              <div class="mt-3">
-                <FieldTextarea
-                  label="Descrição"
-                  bind:value={dia.descricao}
-                  placeholder="Atividades do dia"
-                  rows={3}
-                />
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  class_name="mt-2"
-                  disabled={!dia.cidade.trim() || Boolean(dia.cidade_pendente)}
-                  on:click={() => buscarDescricoes?.(dia)}
+          <details class="min-w-0">
+            <summary
+              class="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold"
+            >
+              <span class="flex min-w-0 items-center gap-2">
+                <span
+                  class="bg-clientes-100 text-clientes-700 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold"
                 >
-                  <Search size={14} class="mr-1" />
-                  Buscar descrições desta cidade
-                </Button>
-              </div>
-            </details>
-            <div class="vtur-item-acoes">
+                  {index + 1}
+                </span>
+                <span class="truncate">{tituloDia(dia, index)}</span>
+              </span>
+              <span aria-hidden="true" class="text-lg">
+                <span class="indicador-mais">+</span><span class="indicador-menos">−</span>
+              </span>
+            </summary>
+            <div class="dia-campos mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <CidadeRoteiro bind:destino={dias[index]} fieldId={`dia-cidade-${index}`} />
+              <FieldInput
+                label="Percurso"
+                bind:value={dia.percurso}
+                placeholder="Ex: São Paulo → Lisboa"
+                class_name="w-full"
+              />
+              <FieldInput label="Data" type="date" bind:value={dia.data} class_name="w-full" />
+            </div>
+            <div class="mt-3">
+              <FieldTextarea
+                label="Descrição"
+                bind:value={dia.descricao}
+                placeholder="Atividades do dia"
+                rows={3}
+              />
               <Button
                 type="button"
-                variant="ghost"
-                size="xs"
-                class_name="text-slate-400 hover:text-slate-600"
-                disabled={index === 0}
-                ariaLabel="Mover dia para cima"
-                title="Mover dia para cima"
-                on:click={() => {
-                  dias = moveUp(dias, index);
-                }}
+                variant="secondary"
+                size="sm"
+                class_name="mt-2"
+                disabled={!dia.cidade.trim() || Boolean(dia.cidade_pendente)}
+                on:click={() => buscarDescricoes?.(dia)}
               >
-                <ChevronUp size={13} />
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="xs"
-                class_name="text-slate-400 hover:text-slate-600"
-                disabled={index === dias.length - 1}
-                ariaLabel="Mover dia para baixo"
-                title="Mover dia para baixo"
-                on:click={() => {
-                  dias = moveDown(dias, index);
-                }}
-              >
-                <ChevronDown size={13} />
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="xs"
-                class_name="text-slate-400 hover:text-red-600"
-                ariaLabel="Remover dia"
-                title="Remover dia"
-                on:click={() => {
-                  dias = removeItem(dias, index);
-                }}
-              >
-                <Trash2 size={13} />
+                <Search size={14} class="mr-1" />
+                Buscar descrições desta cidade
               </Button>
             </div>
+          </details>
+          <div class="vtur-item-acoes">
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              class_name="text-slate-400 hover:text-slate-600"
+              disabled={index === 0}
+              ariaLabel="Mover dia para cima"
+              title="Mover dia para cima"
+              on:click={() => {
+                dias = moveUp(dias, index);
+              }}
+            >
+              <ChevronUp size={13} />
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              class_name="text-slate-400 hover:text-slate-600"
+              disabled={index === dias.length - 1}
+              ariaLabel="Mover dia para baixo"
+              title="Mover dia para baixo"
+              on:click={() => {
+                dias = moveDown(dias, index);
+              }}
+            >
+              <ChevronDown size={13} />
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              class_name="text-slate-400 hover:text-red-600"
+              ariaLabel="Remover dia"
+              title="Remover dia"
+              on:click={() => {
+                dias = removeItem(dias, index);
+              }}
+            >
+              <Trash2 size={13} />
+            </Button>
+          </div>
         </div>
       {/each}
     </div>

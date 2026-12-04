@@ -64,6 +64,7 @@ export { default as Home } from './Home.svelte';
 export { default as Hotel } from './Hotel.svelte';
 export { default as Image } from './Image.svelte';
 export { default as ImageIcon } from './ImageIcon.svelte';
+export { default as HelpCircle } from './HelpCircle.svelte';
 export { default as Info } from './Info.svelte';
 export { default as KeyRound } from './KeyRound.svelte';
 export { default as Layers3 } from './Layers3.svelte';

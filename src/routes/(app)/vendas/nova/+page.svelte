@@ -770,7 +770,7 @@
 {#if loading}
   <LoadingState />
 {:else}
-  <div class="mb-6 grid grid-cols-1 gap-3 md:grid-cols-3">
+  <div data-tour="venda-etapas" class="mb-6 grid grid-cols-1 gap-3 md:grid-cols-3">
     <Button
       type="button"
       variant="unstyled"
@@ -809,7 +809,7 @@
     </Button>
   </div>
 
-  <form class="space-y-6" on:submit|preventDefault={handleSubmit}>
+  <form data-tour="venda-form" class="space-y-6" on:submit|preventDefault={handleSubmit}>
     {#if currentStep === 0}
       <EtapaDadosVenda
         bind:venda
