@@ -690,7 +690,7 @@
                     <th class="px-3 py-2 font-medium">Até (%)</th>
                     <th class="px-3 py-2 font-medium">Inc. Meta (%)</th>
                     <th class="px-3 py-2 font-medium">Inc. Comissão (%)</th>
-                    <th class="px-3 py-2 text-right font-medium">Ações</th>
+                    <th class="px-3 py-2 text-center font-medium">Ações</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-200 bg-white">

@@ -593,7 +593,7 @@
               </th>
             {/each}
             {#if acoesDesktop}
-              <th class="px-6 py-3 text-right">Ações</th>
+              <th class="vtur-table-acoes-th px-6 py-3 text-center">Ações</th>
             {/if}
           </tr>
         </thead>
@@ -733,7 +733,7 @@
                 {/if}
                 {#if acoesDesktop && !mobile}
                   <td
-                    class="td-actions vtur-table-row-actions px-6 py-3 text-right"
+                    class="td-actions vtur-table-row-actions px-6 py-3 text-center"
                     on:click|stopPropagation
                     use:botoesComRotulo={{ curto: true }}
                     use:iconesComTooltip

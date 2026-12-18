@@ -314,8 +314,7 @@
                 </h3>
               </div>
               <p class="text-sm text-slate-500">
-                Faixas antes (PRE) e depois (POS) da meta, com o percentual de comissão de cada
-                uma.
+                Faixas antes (PRE) e depois (POS) da meta, com o percentual de comissão de cada uma.
               </p>
             </div>
             <div class="flex flex-wrap gap-2">
@@ -355,7 +354,7 @@
                       ><th class="px-3 py-2 font-medium">Até (%)</th><th
                         class="px-3 py-2 font-medium">Inc. Meta (%)</th
                       ><th class="px-3 py-2 font-medium">Inc. Comissão (%)</th><th
-                        class="px-3 py-2 text-right font-medium">Ações</th
+                        class="px-3 py-2 text-center font-medium">Ações</th
                       ></tr
                     ></thead
                   >
@@ -698,7 +697,7 @@
                                 ><th class="px-3 py-2 font-medium">Até (%)</th><th
                                   class="px-3 py-2 font-medium">Inc. Meta (%)</th
                                 ><th class="px-3 py-2 font-medium">Inc. Comissão (%)</th><th
-                                  class="px-3 py-2 text-right font-medium">Ações</th
+                                  class="px-3 py-2 text-center font-medium">Ações</th
                                 ></tr
                               ></thead
                             >

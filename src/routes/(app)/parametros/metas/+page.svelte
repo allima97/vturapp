@@ -547,7 +547,7 @@
             >Status</th
           >
           <th
-            class="px-5 py-3 text-right text-xs font-semibold tracking-wide text-slate-500 uppercase"
+            class="px-5 py-3 text-center text-xs font-semibold tracking-wide text-slate-500 uppercase"
             >Ações</th
           >
         </tr>
