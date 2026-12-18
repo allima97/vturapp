@@ -7,7 +7,7 @@
   import Button from '$lib/components/ui/Button.svelte';
   import DataTable from '$lib/components/ui/DataTable.svelte';
   import Dialog from '$lib/components/ui/Dialog.svelte';
-  import { Plus, Ticket, FileText, ExternalLink, Copy, ImagePlus } from '$lib/icons';
+  import { Plus, Ticket, FileText, ImagePlus, Hotel, Globe, TicketsPlane } from '$lib/icons';
   import { toast } from '$lib/stores/ui';
   import { permissoes } from '$lib/stores/permissoes';
   import { toUserMessage } from '$lib/utils/errors';
@@ -21,6 +21,14 @@
   import { apiDelete, apiFetch, apiGet, apiPost, isCanceledApiError } from '$lib/services/api';
   import { escapeHtml } from '$lib/utils/html';
   import { createLoadGuard } from '$lib/utils/loadGuard';
+  import {
+    CONFIG_SERVICOS,
+    ROTULO_TIPO_VOUCHER,
+    TIPOS_VOUCHER,
+    isTipoServico,
+    rotuloVoucher,
+    tipoDoVoucher
+  } from '$lib/vouchers/servicos';
 
   let vouchers: VoucherRecord[] = [];
   let assets: VoucherAssetRecord[] = [];
@@ -39,15 +47,29 @@
   $: showDeleteDialog = !!deleteConfirmVoucher;
   $: voucherStats = vouchers.reduce(
     (acc, voucher) => {
+      const tipo = tipoDoVoucher(voucher.provider);
       acc.total += 1;
-      if (voucher.provider === 'special_tours') acc.specialTours += 1;
-      if (voucher.provider === 'europamundo') acc.europamundo += 1;
-      if (voucher.provider === 'sato_tours') acc.satoTours += 1;
+      if (tipo === 'circuito') acc.circuitos += 1;
+      else if (tipo === 'hotel') acc.hoteis += 1;
+      else acc.servicos += 1;
       if (voucher.ativo) acc.ativos += 1;
       return acc;
     },
-    { total: 0, specialTours: 0, europamundo: 0, satoTours: 0, ativos: 0 }
+    { total: 0, circuitos: 0, hoteis: 0, servicos: 0, ativos: 0 }
   );
+
+  // Passagem Aérea tem lista própria; o filtro cobre os tipos guardados aqui.
+  const filtrosTipo = [
+    {
+      key: 'tipo',
+      label: 'Tipo',
+      type: 'select' as const,
+      options: TIPOS_VOUCHER.filter((t) => t !== 'passagem').map((t) => ({
+        value: t,
+        label: ROTULO_TIPO_VOUCHER[t]
+      }))
+    }
+  ];
 
   // Primeiro passageiro + quantos mais ("Maria Silva +2"); é o que o consultor procura primeiro.
   function resumoPassageiros(texto: string | null | undefined) {
@@ -72,6 +94,7 @@
   })();
   $: linhasVouchers = vouchers.map((v) => ({
     ...v,
+    tipo: tipoDoVoucher(v.provider),
     passageiros_resumo: resumoPassageiros(v.passageiros)
   }));
 
@@ -80,21 +103,20 @@
     { key: 'passageiros_resumo', label: 'Passageiros', sortable: true },
     {
       key: 'provider',
-      label: 'Fornecedor',
+      label: 'Tipo',
       sortable: true,
-      width: '140px',
-      formatter: (v: VoucherProvider) => {
-        const labels: Record<VoucherProvider, string> = {
-          special_tours: 'Special Tours',
-          europamundo: 'Europamundo',
-          sato_tours: 'Sato Tours'
-        };
+      width: '150px',
+      formatter: (v: string) => {
+        // Circuitos mostram a operadora; os demais, o tipo do serviço.
         const colors: Record<VoucherProvider, string> = {
           special_tours: 'bg-blue-100 text-blue-700',
           europamundo: 'bg-orange-100 text-orange-700',
           sato_tours: 'bg-emerald-100 text-emerald-700'
         };
-        return `<span class="inline-flex px-2 py-1 text-xs font-medium rounded-full ${colors[v] || 'bg-slate-100 text-slate-700'}">${escapeHtml(labels[v] || v || '-')}</span>`;
+        const cor = isTipoServico(v)
+          ? CONFIG_SERVICOS[v].selo
+          : colors[v as VoucherProvider] || 'bg-slate-100 text-slate-700';
+        return `<span class="inline-flex px-2 py-1 text-xs font-medium rounded-full ${cor}">${escapeHtml(rotuloVoucher(v))}</span>`;
       }
     },
     {
@@ -186,6 +208,11 @@
   }
 
   async function handleRowClick(row: VoucherRecord) {
+    // Hotel, trem, passeios, ingressos e seguro abrem o comprovante (como Passagem).
+    if (isTipoServico(row.provider)) {
+      await goto(`/operacao/vouchers/servico/comprovante?id=${encodeURIComponent(row.id)}`);
+      return;
+    }
     previewVoucher = row;
     try {
       if (await loadPreviewDependencies()) {
@@ -313,7 +340,7 @@
 
 <PageHeader
   title="Vouchers"
-  subtitle="Gerenciamento de vouchers Special Tours, Europamundo e Sato Tours"
+  subtitle="Hotel, circuito, passagem aérea, trem, passeios, ingressos e seguro viagem"
   color="clientes"
   breadcrumbs={[{ label: 'Vouchers' }]}
   actions={[
@@ -329,71 +356,29 @@
           }
         ]
       : []),
+    {
+      label: 'Passagens aéreas',
+      href: '/operacao/passagens',
+      variant: 'outline' as const,
+      icon: TicketsPlane
+    },
     { label: 'Novo Voucher', onClick: handleNew, variant: 'primary', icon: Plus }
   ]}
 />
 
 <!-- Resumo -->
 <div class="vtur-kpi-grid vtur-kpi-grid-5 mb-6">
-  <div class="vtur-kpi-card">
-    <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-50 text-teal-500">
-      <Ticket size={20} />
+  {#each [{ titulo: 'Total', valor: voucherStats.total, icone: Ticket, cor: 'bg-teal-50 text-teal-500' }, { titulo: 'Circuitos', valor: voucherStats.circuitos, icone: Globe, cor: 'bg-blue-50 text-blue-500' }, { titulo: 'Hotéis', valor: voucherStats.hoteis, icone: Hotel, cor: 'bg-sky-50 text-sky-500' }, { titulo: 'Outros serviços', valor: voucherStats.servicos, icone: Ticket, cor: 'bg-amber-50 text-amber-500' }, { titulo: 'Ativos', valor: voucherStats.ativos, icone: FileText, cor: 'bg-green-50 text-green-500' }] as kpi (kpi.titulo)}
+    <div class="vtur-kpi-card">
+      <div class={`flex h-10 w-10 items-center justify-center rounded-xl ${kpi.cor}`}>
+        <svelte:component this={kpi.icone} size={20} />
+      </div>
+      <div>
+        <p class="text-sm font-medium text-slate-500">{kpi.titulo}</p>
+        <p class="text-2xl font-bold text-slate-900">{kpi.valor}</p>
+      </div>
     </div>
-    <div>
-      <p class="text-sm font-medium text-slate-500">Total</p>
-      <p class="text-2xl font-bold text-slate-900">{voucherStats.total}</p>
-    </div>
-  </div>
-
-  <div class="vtur-kpi-card">
-    <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-500">
-      <Ticket size={20} />
-    </div>
-    <div>
-      <p class="text-sm font-medium text-slate-500">Special Tours</p>
-      <p class="text-2xl font-bold text-slate-900">
-        {voucherStats.specialTours}
-      </p>
-    </div>
-  </div>
-
-  <div class="vtur-kpi-card">
-    <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-50 text-orange-500">
-      <Ticket size={20} />
-    </div>
-    <div>
-      <p class="text-sm font-medium text-slate-500">Europamundo</p>
-      <p class="text-2xl font-bold text-slate-900">
-        {voucherStats.europamundo}
-      </p>
-    </div>
-  </div>
-
-  <div class="vtur-kpi-card">
-    <div
-      class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-500"
-    >
-      <Ticket size={20} />
-    </div>
-    <div>
-      <p class="text-sm font-medium text-slate-500">Sato Tours</p>
-      <p class="text-2xl font-bold text-slate-900">
-        {voucherStats.satoTours}
-      </p>
-    </div>
-  </div>
-
-  <div class="vtur-kpi-card">
-    <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-green-50 text-green-500">
-      <FileText size={20} />
-    </div>
-    <div>
-      <p class="text-sm font-medium text-slate-500">Ativos</p>
-      <p class="text-2xl font-bold text-slate-900">
-        {voucherStats.ativos}
-      </p>
-    </div>
-  </div>
+  {/each}
 </div>
 
 <!-- Tabela -->
@@ -404,7 +389,9 @@
   {loading}
   title="Lista de Vouchers"
   searchable={true}
-  extraSearchKeys={['codigo_sistema', 'passageiros']}
+  extraSearchKeys={['codigo_sistema', 'passageiros', 'operador', 'resumo']}
+  filters={filtrosTipo}
+  filterable={true}
   onRowClick={handleRowClick}
   emptyMessage="Nenhum voucher encontrado"
 />

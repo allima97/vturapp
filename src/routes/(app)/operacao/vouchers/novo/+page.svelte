@@ -18,6 +18,8 @@
   import { toast } from '$lib/stores/ui';
   import { fade } from 'svelte/transition';
   import SelecaoFornecedor from './_components/SelecaoFornecedor.svelte';
+  import SelecaoTipoVoucher from './_components/SelecaoTipoVoucher.svelte';
+  import { isTipoServico, type TipoVoucher } from '$lib/vouchers/servicos';
   import WizardEtapas from './_components/WizardEtapas.svelte';
   import type { WizardForm } from './_components/types';
   import EtapaDadosViagem from './_components/EtapaDadosViagem.svelte';
@@ -51,6 +53,24 @@
   // (botão "Adicionar Voucher"), a viagem chega via query param e o voucher
   // deve ser vinculado a ela (vouchers.viagem_id).
   const viagemId: string | null = $page.url.searchParams.get('viagem_id') || null;
+
+  // Tipo do voucher. O assistente abaixo é o do Circuito; os outros tipos têm tela própria.
+  let tipoVoucher: TipoVoucher | null =
+    $page.url.searchParams.get('tipo') === 'circuito' ? 'circuito' : null;
+
+  function escolherTipo(tipo: TipoVoucher) {
+    const viagem = viagemId ? `viagem_id=${encodeURIComponent(viagemId)}` : '';
+    if (tipo === 'circuito') {
+      tipoVoucher = 'circuito';
+      return;
+    }
+    if (tipo === 'passagem') {
+      void goto('/operacao/passagens?nova=1');
+      return;
+    }
+    if (isTipoServico(tipo))
+      void goto(`/operacao/vouchers/servico?tipo=${tipo}${viagem ? `&${viagem}` : ''}`);
+  }
 
   // Textos de importação
   let travelPasteText = '';
@@ -554,7 +574,7 @@
 
 <PageHeader
   title="Novo Voucher"
-  subtitle="Crie um voucher completo em 4 etapas"
+  subtitle="Escolha o tipo e preencha os dados do voucher"
   color="clientes"
   breadcrumbs={[{ label: 'Vouchers', href: '/operacao/vouchers' }, { label: 'Novo' }]}
   actions={[
@@ -571,125 +591,128 @@
   <LoadingState />
 {:else}
   <div class="w-full pb-20">
-    <SelecaoFornecedor {providers} provider={form.provider} {setVoucherProvider} />
+    <SelecaoTipoVoucher tipo={tipoVoucher} escolher={escolherTipo} />
+    {#if tipoVoucher === 'circuito'}
+      <SelecaoFornecedor {providers} provider={form.provider} {setVoucherProvider} />
 
-    <WizardEtapas {steps} {goToStep} {getStepStatus} />
+      <WizardEtapas {steps} {goToStep} {getStepStatus} />
 
-    <!-- Conteúdo do Wizard -->
-    <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-xs md:p-8">
-      <!-- ETAPA 1: DADOS DA VIAGEM -->
-      {#if currentStep === 0}
-        <div in:fade={{ duration: 200 }}>
-          <EtapaDadosViagem
-            bind:form
-            bind:circuitPasteText
-            bind:hotelPasteText
-            bind:travelPasteText
-            {validationErrors}
-            {acomodacaoSelectOptions}
-            {passengerTypeOptions}
-            {importAccordion}
-            {importedFileName}
-            {importingCircuit}
-            {importingFile}
-            {importingHotels}
-            {importingTravel}
-            {addPassenger}
-            {removePassenger}
-            {updatePassenger}
-            {syncDaysWithStartDate}
-            {toggleImportAccordion}
-            {importFromFile}
-            {importHotelsFromPasteUnified}
-            {importItineraryFromPaste}
-            {importTravelFromPaste}
-          />
-        </div>
+      <!-- Conteúdo do Wizard -->
+      <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-xs md:p-8">
+        <!-- ETAPA 1: DADOS DA VIAGEM -->
+        {#if currentStep === 0}
+          <div in:fade={{ duration: 200 }}>
+            <EtapaDadosViagem
+              bind:form
+              bind:circuitPasteText
+              bind:hotelPasteText
+              bind:travelPasteText
+              {validationErrors}
+              {acomodacaoSelectOptions}
+              {passengerTypeOptions}
+              {importAccordion}
+              {importedFileName}
+              {importingCircuit}
+              {importingFile}
+              {importingHotels}
+              {importingTravel}
+              {addPassenger}
+              {removePassenger}
+              {updatePassenger}
+              {syncDaysWithStartDate}
+              {toggleImportAccordion}
+              {importFromFile}
+              {importHotelsFromPasteUnified}
+              {importItineraryFromPaste}
+              {importTravelFromPaste}
+            />
+          </div>
 
-        <!-- ETAPA 2: DIA A DIA -->
-      {:else if currentStep === 1}
-        <div in:fade={{ duration: 200 }}>
-          <EtapaDiaADia
-            bind:form
-            {activeDayIndexes}
-            {addDay}
-            {moveDay}
-            {removeDay}
-            {toggleDayAccordion}
-          />
-        </div>
+          <!-- ETAPA 2: DIA A DIA -->
+        {:else if currentStep === 1}
+          <div in:fade={{ duration: 200 }}>
+            <EtapaDiaADia
+              bind:form
+              {activeDayIndexes}
+              {addDay}
+              {moveDay}
+              {removeDay}
+              {toggleDayAccordion}
+            />
+          </div>
 
-        <!-- ETAPA 3: HOTÉIS -->
-      {:else if currentStep === 2}
-        <div in:fade={{ duration: 200 }}>
-          <EtapaHoteis
-            bind:form
-            {activeHotelIndexes}
-            {hotelStatusOptions}
-            {addHotel}
-            {moveHotel}
-            {removeHotel}
-            {toggleHotelAccordion}
-            {updateHotelDates}
-          />
-        </div>
+          <!-- ETAPA 3: HOTÉIS -->
+        {:else if currentStep === 2}
+          <div in:fade={{ duration: 200 }}>
+            <EtapaHoteis
+              bind:form
+              {activeHotelIndexes}
+              {hotelStatusOptions}
+              {addHotel}
+              {moveHotel}
+              {removeHotel}
+              {toggleHotelAccordion}
+              {updateHotelDates}
+            />
+          </div>
 
-        <!-- ETAPA 4: EXTRA DATA -->
-      {:else if currentStep === 3}
-        <div in:fade={{ duration: 200 }}>
-          <EtapaExtras bind:form {addApp} {removeApp} {updateApp} />
-        </div>
-      {/if}
+          <!-- ETAPA 4: EXTRA DATA -->
+        {:else if currentStep === 3}
+          <div in:fade={{ duration: 200 }}>
+            <EtapaExtras bind:form {addApp} {removeApp} {updateApp} />
+          </div>
+        {/if}
 
-      <!-- Navegação -->
-      <div class="mt-8 flex items-center justify-between border-t border-slate-200 pt-6">
-        <div>
-          {#if currentStep > 0}
-            <Button variant="secondary" on:click={prevStep}>
-              <ChevronLeft size={18} class="mr-1" />
-              Etapa Anterior
-            </Button>
-          {:else}
-            <Button variant="secondary" href="/operacao/vouchers">
-              <ArrowLeft size={18} class="mr-1" />
-              Voltar
-            </Button>
-          {/if}
-        </div>
+        <!-- Navegação -->
+        <div class="mt-8 flex items-center justify-between border-t border-slate-200 pt-6">
+          <div>
+            {#if currentStep > 0}
+              <Button variant="secondary" on:click={prevStep}>
+                <ChevronLeft size={18} class="mr-1" />
+                Etapa Anterior
+              </Button>
+            {:else}
+              <Button variant="secondary" href="/operacao/vouchers">
+                <ArrowLeft size={18} class="mr-1" />
+                Voltar
+              </Button>
+            {/if}
+          </div>
 
-        <div class="flex items-center gap-2">
-          <span class="hidden text-sm text-slate-500 sm:inline">
-            Etapa {currentStep + 1} de {steps.length}
-          </span>
-        </div>
+          <div class="flex items-center gap-2">
+            <span class="hidden text-sm text-slate-500 sm:inline">
+              Etapa {currentStep + 1} de {steps.length}
+            </span>
+          </div>
 
-        <div class="flex gap-3">
-          {#if currentStep < steps.length - 1}
-            <Button variant="primary" on:click={nextStep}>
-              Próxima Etapa
-              <ChevronRight size={18} class="ml-1" />
-            </Button>
-          {:else}
-            <Button variant="secondary" on:click={() => saveVoucher(false)} disabled={saving}>
-              {#if saving}
-                <Loader2 size={18} class="mr-2 animate-spin" />
-              {:else}
-                <Save size={18} class="mr-2" />
-              {/if}
-              Salvar Rascunho
-            </Button>
+          <div class="flex gap-3">
+            {#if currentStep < steps.length - 1}
+              <Button variant="primary" on:click={nextStep}>
+                Próxima Etapa
+                <ChevronRight size={18} class="ml-1" />
+              </Button>
+            {:else}
+              <Button variant="secondary" on:click={() => saveVoucher(false)} disabled={saving}>
+                {#if saving}
+                  <Loader2 size={18} class="mr-2 animate-spin" />
+                {:else}
+                  <Save size={18} class="mr-2" />
+                {/if}
+                Salvar Rascunho
+              </Button>
 
-            <Button variant="primary" on:click={() => saveVoucher(true)} disabled={saving}>
-              {#if saving}
-                <Loader2 size={18} class="mr-2 animate-spin" />
-              {:else}
-                <CheckCircle size={18} class="mr-2" />
-              {/if}
-              Finalizar Voucher
-            </Button>
-          {/if}
+              <Button variant="primary" on:click={() => saveVoucher(true)} disabled={saving}>
+                {#if saving}
+                  <Loader2 size={18} class="mr-2 animate-spin" />
+                {:else}
+                  <CheckCircle size={18} class="mr-2" />
+                {/if}
+                Finalizar Voucher
+              </Button>
+            {/if}
+          </div>
         </div>
       </div>
-    </div>
+    {/if}
   </div>
 {/if}

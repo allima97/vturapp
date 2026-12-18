@@ -1,0 +1,635 @@
+/* Comprovantes imprimíveis (Passagem e vouchers de serviço): modelos Padrão e Moderno.
+   Usado dentro de um elemento .comprovante. */
+.comprovante {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 24px;
+  color: #1f2937;
+  background: white;
+  font-family: Arial, sans-serif;
+  font-size: 13px;
+}
+.comprovante .acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.comprovante .acoes p {
+  color: #92400e;
+}
+.comprovante .cabecalho {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  border-bottom: 2px solid #243aa3;
+  padding-bottom: 14px;
+}
+.comprovante .cabecalho strong {
+  color: #243aa3;
+  font-size: 22px;
+  text-transform: uppercase;
+}
+.comprovante .cabecalho span {
+  color: #6b7280;
+  font-size: 14px;
+  font-weight: bold;
+  text-align: right;
+}
+.comprovante .reserva {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  background: #eef2f7;
+  border: 1px solid #c5ced9;
+  border-left: 4px solid #243aa3;
+  border-radius: 4px;
+  padding: 14px 18px;
+  margin-top: 18px;
+}
+.comprovante .rotulo {
+  display: block;
+  color: #6b7280;
+  font-size: 10px;
+  font-weight: bold;
+}
+.comprovante .localizador {
+  display: block;
+  font-size: 26px;
+  letter-spacing: 1px;
+}
+.comprovante .resumo {
+  text-align: right;
+}
+.comprovante p {
+  margin: 3px 0;
+}
+.comprovante h2 {
+  font-size: 15px;
+  border-bottom: 1px solid #c5ced9;
+  padding-bottom: 7px;
+  margin: 20px 0 10px;
+}
+.comprovante .trecho {
+  border: 1px solid #c5ced9;
+  border-radius: 5px;
+  margin-bottom: 12px;
+  break-inside: avoid;
+  overflow: hidden;
+}
+.comprovante .trecho-cabecalho {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 14px;
+  background: #d0daea;
+  color: #1b2c80;
+}
+.comprovante .trecho-corpo {
+  padding: 12px 14px;
+}
+.comprovante .trajeto {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 12px;
+  align-items: center;
+}
+.comprovante .local > strong {
+  display: block;
+}
+.comprovante .codigo {
+  color: #243aa3;
+  font-size: 22px;
+}
+.comprovante .local p {
+  margin-top: 5px;
+  color: #6b7280;
+}
+.comprovante .destino {
+  text-align: right;
+}
+.comprovante .duracao {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: #6b7280;
+  font-size: 10px;
+  text-align: center;
+}
+.comprovante .duracao span {
+  display: flex;
+  align-items: center;
+  width: 110px;
+  max-width: 100%;
+  color: #243aa3;
+  font-size: 18px;
+}
+.comprovante .duracao span::before,
+.comprovante .duracao span::after {
+  content: '';
+  flex: 1;
+  height: 2px;
+  background: #243aa3;
+}
+.comprovante .aviso-chegada {
+  color: #92400e;
+  font-size: 10px;
+  font-weight: 700;
+  border: 1px solid #b45309;
+  border-radius: 4px;
+  padding: 3px 6px;
+  margin-top: 4px;
+}
+.comprovante .detalhes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  gap: 10px;
+  border-top: 1px dashed #c5ced9;
+  margin-top: 12px;
+  padding-top: 10px;
+}
+.comprovante .detalhes strong {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.comprovante table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.comprovante th,
+.comprovante td {
+  padding: 9px 10px;
+  text-align: left;
+  border-bottom: 1px solid #c5ced9;
+  overflow-wrap: anywhere;
+}
+.comprovante th {
+  background: #d0daea;
+  color: #1b2c80;
+  font-size: 10px;
+  text-transform: uppercase;
+}
+.comprovante tr {
+  break-inside: avoid;
+}
+.comprovante tbody tr:last-child td {
+  border-bottom: 0;
+}
+.comprovante .aviso-embarque {
+  background: #eef2f7;
+  border: 1px solid #c5ced9;
+  border-radius: 4px;
+  margin-top: 16px;
+  padding: 14px 18px;
+  break-inside: avoid;
+}
+.comprovante footer {
+  margin-top: 24px;
+  color: #6b7280;
+  font-size: 11px;
+}
+.comprovante .modelo-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #4b5563;
+}
+.comprovante .modelo-select select {
+  border: 1px solid #c5ced9;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 13px;
+  background: #fff;
+  color: #1f2937;
+}
+@media (max-width: 600px) {
+  .comprovante .cabecalho,
+  .comprovante .reserva {
+    flex-wrap: wrap;
+  }
+  .comprovante .resumo {
+    text-align: left;
+  }
+  .comprovante .detalhes {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media print {
+  /* Só quando há um comprovante na página: o CSS continua carregado após navegar. */
+  body:has(.comprovante) * {
+    visibility: hidden;
+  }
+  .comprovante,
+  .comprovante * {
+    visibility: visible;
+  }
+  .comprovante .acoes {
+    display: none;
+  }
+  .comprovante {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    padding: 0;
+    max-width: none;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
+/* ─── Modelo Moderno (canônico — mesmos tokens de Orçamento/Roteiro) ───── */
+.comprovante .mod-doc {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 13px;
+  color: #1f2937;
+}
+.comprovante .mod-doc,
+.comprovante .mod-doc * {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.comprovante .mod-kicker-bar {
+  display: flex;
+  width: 210px;
+  height: 3px;
+  margin: 0 auto 12px;
+  overflow: hidden;
+}
+.comprovante .mod-kicker-bar span {
+  flex: 1;
+}
+.comprovante .mod-kicker-bar span:nth-child(1) {
+  background: #1b2c80;
+}
+.comprovante .mod-kicker-bar span:nth-child(2) {
+  background: #4472c4;
+}
+.comprovante .mod-kicker-bar span:nth-child(3) {
+  background: #9aaac2;
+}
+.comprovante .mod-cabecalho {
+  text-align: center;
+  margin-bottom: 22px;
+}
+.comprovante .mod-cia-linha {
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 3px;
+  color: #4472c4;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.comprovante .mod-titulo {
+  font-size: 32px;
+  font-weight: bold;
+  color: #1b2c80;
+  margin: 0 0 10px;
+  line-height: 1.15;
+  letter-spacing: 0.3px;
+}
+.comprovante .mod-meta-linha {
+  font-size: 13px;
+  color: #4b5563;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  justify-content: center;
+  align-items: center;
+}
+.comprovante .mod-meta-linha b {
+  color: #1f2937;
+}
+.comprovante .mod-meta-linha > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.comprovante .mod-ico {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.comprovante .mod-resumo {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  background: #eef2f7;
+  border: 1px solid #9aaac2;
+  border-radius: 10px;
+  padding: 18px 22px;
+  margin-bottom: 16px;
+  break-inside: avoid;
+}
+.comprovante .mod-resumo-rota {
+  flex: 1;
+  min-width: 0;
+}
+.comprovante .mod-card-label {
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+  color: #4472c4;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.comprovante .mod-rota-valor {
+  font-size: 18px;
+  font-weight: bold;
+  color: #1b2c80;
+  line-height: 1.35;
+}
+.comprovante .mod-rota-data {
+  font-size: 12.5px;
+  color: #4b5563;
+  margin-top: 6px;
+  line-height: 1.5;
+}
+.comprovante .mod-pnr-card {
+  flex: 0 0 225px;
+  background: #fff;
+  border: 1.5px solid #4472c4;
+  border-radius: 8px;
+  padding: 12px 14px;
+  text-align: center;
+}
+.comprovante .mod-pnr-card .mod-card-label {
+  margin-bottom: 4px;
+}
+.comprovante .mod-pnr-codigo {
+  display: block;
+  font-size: 28px;
+  font-weight: bold;
+  color: #1b2c80;
+  letter-spacing: 2px;
+  line-height: 1.2;
+}
+.comprovante .mod-sec-titulo {
+  font-size: 18px;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: #1b2c80;
+  text-align: center;
+  border-bottom: 3px solid #d0daea;
+  padding-bottom: 10px;
+  margin: 20px 0 12px;
+  break-after: avoid;
+  page-break-after: avoid;
+}
+.comprovante .mod-trecho {
+  border: 1px solid #9aaac2;
+  border-radius: 10px;
+  margin-bottom: 18px;
+  overflow: hidden;
+  background: #fff;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+.comprovante .mod-trecho-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 9px 16px;
+  background: #eef2f7;
+  border-bottom: 1px solid #9aaac2;
+}
+.comprovante .mod-trecho-badge {
+  background: #1b2c80;
+  color: #fff;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  padding: 3px 10px;
+  border-radius: 4px;
+  text-transform: uppercase;
+}
+.comprovante .mod-trecho-data {
+  font-size: 13.5px;
+  color: #1b2c80;
+  font-weight: bold;
+}
+.comprovante .mod-trecho-cia {
+  font-size: 13.5px;
+  color: #1b2c80;
+  font-weight: bold;
+  margin-left: auto;
+}
+.comprovante .mod-trajeto {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  align-items: stretch;
+}
+.comprovante .mod-local {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+}
+.comprovante .mod-local-destino {
+  text-align: right;
+  align-items: flex-end;
+}
+.comprovante .mod-iata {
+  font-size: 32px;
+  font-weight: bold;
+  color: #1b2c80;
+  letter-spacing: 1px;
+  line-height: 1.05;
+}
+.comprovante .mod-cidade-nome {
+  font-size: 14px;
+  color: #4472c4;
+  font-weight: bold;
+}
+.comprovante .mod-horario {
+  font-size: 13.5px;
+  color: #1f2937;
+  font-weight: bold;
+  margin-top: 4px;
+}
+.comprovante .mod-centro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 26px 10px 14px;
+  border-left: 1px dashed #c5ced9;
+  border-right: 1px dashed #c5ced9;
+}
+.comprovante .mod-voo-pill {
+  background: #eef2f7;
+  border: 1px solid #9aaac2;
+  border-radius: 4px;
+  padding: 5px 10px;
+  font-size: 14px;
+  font-weight: bold;
+  color: #1b2c80;
+}
+.comprovante .mod-duracao {
+  font-size: 13px;
+  font-weight: bold;
+  color: #4b5563;
+}
+.comprovante .mod-grade {
+  display: grid;
+  grid-template-columns: 1.45fr 1.1fr 0.9fr 1.5fr 1.05fr;
+  gap: 0 14px;
+  align-items: start;
+  border-top: 1px solid #c5ced9;
+  padding: 10px 14px;
+  background: #f7f9fc;
+}
+.comprovante .mod-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.comprovante .mod-rotulo {
+  display: block;
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: 0.8px;
+  color: #4b5563;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.comprovante .mod-campo strong {
+  font-size: 11.5px;
+  color: #1f2937;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.comprovante .mod-tabela {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 14px;
+  margin-bottom: 18px;
+}
+.comprovante .mod-tabela thead th {
+  background: #eef2f7;
+  color: #1b2c80;
+  font-weight: bold;
+  text-align: left;
+  padding: 12px 14px;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+.comprovante .mod-tabela thead th:first-child {
+  border-top-left-radius: 8px;
+}
+.comprovante .mod-tabela thead th:last-child {
+  border-top-right-radius: 8px;
+}
+.comprovante .mod-tabela tbody td {
+  padding: 12px 14px;
+  border-bottom: 1px solid #eef2f7;
+  color: #1f2937;
+  vertical-align: middle;
+}
+.comprovante .mod-tabela tbody tr:nth-child(even) td {
+  background: #f7f9fc;
+}
+.comprovante .mod-tabela tbody tr {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+.comprovante .mod-pax-nome,
+.comprovante .mod-pax-status {
+  font-weight: bold;
+}
+.comprovante .mod-bilhete {
+  font-family: 'Courier New', Courier, monospace;
+  font-weight: bold;
+  letter-spacing: 0.5px;
+}
+.comprovante .mod-atencao {
+  background: #f7f9fc;
+  border: 1px solid #c5ced9;
+  border-left: 4px solid #1b2c80;
+  border-radius: 8px;
+  padding: 14px 18px;
+  margin: 16px 0;
+  font-size: 13.5px;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+.comprovante .mod-atencao-titulo {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: bold;
+  letter-spacing: 0.8px;
+  color: #1b2c80;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.comprovante .mod-atencao ul {
+  margin: 0;
+  padding-left: 20px;
+}
+.comprovante .mod-atencao li {
+  color: #1f2937;
+  line-height: 1.55;
+  margin-bottom: 4px;
+}
+.comprovante .mod-atencao b {
+  color: #1f2937;
+}
+.comprovante .mod-rodape {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #6b7280;
+  font-size: 12px;
+  border-top: 1px solid #c5ced9;
+  padding-top: 8px;
+  margin-top: 24px;
+}
+@media print {
+  .comprovante .mod-trecho,
+  .comprovante .mod-atencao,
+  .comprovante .mod-resumo {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
+
+/* Grade de campos do Moderno com quantidade livre de colunas (vouchers de serviço). */
+.comprovante .mod-grade.mod-grade--auto {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px 14px;
+}
+.comprovante .mod-grade--auto .mod-rotulo {
+  white-space: normal;
+}
+/* Nomes longos (estações, CHECK-IN) no lugar dos códigos de aeroporto. */
+.comprovante .mod-iata.mod-iata--texto {
+  font-size: 22px;
+  letter-spacing: 0.3px;
+}
+.comprovante .codigo.codigo--texto {
+  font-size: 18px;
+}
+.comprovante .mod-campo--cheio,
+.comprovante .detalhes .campo-cheio {
+  grid-column: 1 / -1;
+}
+.comprovante .texto-livre {
+  white-space: pre-line;
+}

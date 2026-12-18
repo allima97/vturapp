@@ -12,6 +12,7 @@
   import { createEventDispatcher } from 'svelte';
   import { isMobile } from '$lib/stores/ui';
   import { onMount } from 'svelte';
+  import { rotuloVoucher } from '../../vouchers/servicos';
 
   export let open = false;
   export let voucher: VoucherRecord | null = null;
@@ -143,11 +144,7 @@
       <div class="voucher-preview__meta min-w-0">
         <h2 class="voucher-preview__title truncate">{voucher.nome}</h2>
         <p class="voucher-preview__subtitle">
-          {voucher.provider === 'special_tours'
-            ? 'Special Tours'
-            : voucher.provider === 'europamundo'
-              ? 'Europamundo'
-              : 'Sato Tours'}
+          {rotuloVoucher(voucher.provider)}
           {#if voucher.codigo_fornecedor}
             <span class="hidden sm:inline"> • Código: {voucher.codigo_fornecedor}</span>
           {/if}

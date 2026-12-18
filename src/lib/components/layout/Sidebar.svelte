@@ -79,7 +79,6 @@
     Tag,
     Target,
     Ticket,
-    TicketsPlane,
     Trophy,
     TrendingUp,
     Truck,
@@ -136,7 +135,10 @@
 
   $: hiddenMenuSet = new Set(menuPrefsHidden);
 
-  $: currentPath = $page.url.pathname;
+  // Passagem Aérea faz parte de Vouchers: destaca o item Vouchers no menu.
+  $: currentPath = $page.url.pathname.startsWith('/operacao/passagens')
+    ? '/operacao/vouchers'
+    : $page.url.pathname;
   $: currentUser = $auth.user ?? ($page.data?.user as typeof $auth.user | undefined) ?? null;
   $: dashboardHref = $permissoes.isSystemAdmin
     ? '/dashboard/admin'
@@ -185,7 +187,6 @@
         },
         { key: 'clientes', name: 'Clientes', href: '/clientes', icon: Users },
         { key: 'viagens', name: 'Viagens', href: '/operacao/viagens', icon: Plane },
-        { key: 'passagens', name: 'Passagens', href: '/operacao/passagens', icon: TicketsPlane },
         { key: 'orcamentos', name: 'Orçamentos', href: '/orcamentos', icon: FileSpreadsheet },
         { key: 'roteiros', name: 'Roteiros', href: '/orcamentos/roteiros', icon: Route },
         { key: 'vouchers', name: 'Vouchers', href: '/operacao/vouchers', icon: Ticket },
@@ -727,7 +728,6 @@
           { key: 'orcamentos', name: 'Orçamentos', href: '/orcamentos', icon: FileSpreadsheet },
           { key: 'roteiros', name: 'Roteiros', href: '/orcamentos/roteiros', icon: Route },
           { key: 'viagens', name: 'Viagens', href: '/operacao/viagens', icon: Plane },
-          { key: 'passagens', name: 'Passagens', href: '/operacao/passagens', icon: TicketsPlane },
           { key: 'vouchers', name: 'Vouchers', href: '/operacao/vouchers', icon: Ticket },
           { key: 'tarefas', name: 'Tarefas', href: '/operacao/tarefas', icon: SquareCheckBig },
           { key: 'agenda', name: 'Agenda', href: '/operacao/agenda', icon: Calendar },

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { rotuloVoucher } from '$lib/vouchers/servicos';
   import { construirLinkWhatsApp } from '$lib/whatsapp';
   import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import { onMount } from 'svelte';
@@ -204,12 +205,6 @@
     },
     { value: 'cancelada', label: 'Cancelada', color: 'red', icon: AlertCircle }
   ];
-
-  const providerVoucherLabels: Record<string, string> = {
-    special_tours: 'Special Tours',
-    europamundo: 'Europamundo',
-    sato_tours: 'Sato Tours'
-  };
 
   onMount(() => {
     loadViagem();
@@ -659,7 +654,7 @@
                       {voucher.nome}
                     </p>
                     <p class="text-sm text-slate-500">
-                      {providerVoucherLabels[voucher.provider] || voucher.provider}
+                      {rotuloVoucher(voucher.provider)}
                       {#if voucher.codigo_fornecedor}
                         • {voucher.codigo_fornecedor}
                       {/if}

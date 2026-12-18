@@ -3,7 +3,7 @@ import { flushSync, mount, unmount } from 'svelte';
 import { readable } from 'svelte/store';
 
 vi.mock('$app/stores', () => ({
-  page: readable({ url: new URL('https://example.test/operacao/vouchers/novo') })
+  page: readable({ url: new URL('https://example.test/operacao/vouchers/novo?tipo=circuito') })
 }));
 vi.mock('$app/navigation', () => ({ goto: vi.fn() }));
 vi.mock('svelte/transition', async (importOriginal) => ({

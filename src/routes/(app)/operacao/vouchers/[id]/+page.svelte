@@ -3,6 +3,7 @@
   import type { ComponentType } from 'svelte';
   import { confirmAction } from '$lib/stores/confirm';
   import { goto } from '$app/navigation';
+  import { isTipoServico } from '$lib/vouchers/servicos';
   import { page } from '$app/stores';
   import PageHeader from '$lib/components/ui/PageHeader.svelte';
   import Card from '$lib/components/ui/Card.svelte';
@@ -107,6 +108,13 @@
         request.signal
       );
       if (!voucherGuard.isCurrent(request.seq)) return;
+      // Hotel, trem, passeios, ingressos e seguro têm formulário próprio.
+      if (isTipoServico(data.item?.provider)) {
+        await goto(`/operacao/vouchers/servico?id=${encodeURIComponent(id)}`, {
+          replaceState: true
+        });
+        return;
+      }
       voucher = data.item || null;
       if (!voucher) {
         toast.error('Voucher não encontrado');

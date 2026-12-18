@@ -520,10 +520,10 @@
 </script>
 
 <PageHeader
-  title="Passagens"
+  title="Passagem Aérea"
   subtitle="Importe e revise os dados da reserva antes de gerar o comprovante."
   color="operacao"
-  breadcrumbs={[{ label: 'Passagens' }]}
+  breadcrumbs={[{ label: 'Vouchers', href: '/operacao/vouchers' }, { label: 'Passagem Aérea' }]}
   actions={modoLista && !error
     ? [
         {
