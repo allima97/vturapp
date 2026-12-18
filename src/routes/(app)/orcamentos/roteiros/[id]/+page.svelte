@@ -1853,11 +1853,14 @@
     {:else}
       <span class="text-sm text-emerald-700 sm:mr-auto">✓ Roteiro pronto para orçamento</span>
     {/if}
-    <label class="flex items-center gap-2 text-sm text-slate-600">
+    <!-- Mobile: rótulo e seletor na mesma linha, ocupando a largura dos botões abaixo. -->
+    <label
+      class="flex w-full items-center gap-3 text-sm font-medium whitespace-nowrap text-slate-600 sm:w-auto sm:gap-2 sm:font-normal"
+    >
       Modelo PDF
       <select
         bind:value={modeloPdfRoteiro}
-        class="rounded-lg border border-slate-300 bg-white px-2 py-2 text-sm text-slate-700"
+        class="vtur-select-acao min-h-[2.75rem] min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-700 sm:min-h-0 sm:flex-none sm:rounded-lg sm:px-2 sm:py-2"
       >
         <option value="completo">Padrão</option>
         <option value="moderno">Moderno</option>
