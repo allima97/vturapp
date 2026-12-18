@@ -58,6 +58,10 @@ export type Trajeto = {
   centroIcone: string;
 };
 
+export type SecaoComprovante = 'dados' | 'listas' | 'itens' | 'passageiros';
+
+export const SECOES_PADRAO: SecaoComprovante[] = ['dados', 'listas', 'itens', 'passageiros'];
+
 export type ConfigServico = {
   tipo: TipoServico;
   rotulo: string;
@@ -83,6 +87,12 @@ export type ConfigServico = {
   destaque?: (dados: ServicoDados) => Trajeto | null;
   /** Campos gerais que já aparecem no cabeçalho/destaque e não se repetem nos dados. */
   ocultarNosDados?: string[];
+  /** Quando informado, só estes campos aparecem no quadro de dados, nesta ordem. */
+  ordemDados?: string[];
+  /** Observações para o cliente dentro do quadro de dados (e não nas informações importantes). */
+  observacoesNosDados?: boolean;
+  /** Ordem das seções do comprovante depois do quadro da reserva e do destaque. */
+  secoes?: SecaoComprovante[];
   tituloDados: string;
   avisos: (dados: ServicoDados) => string[];
   periodo: (dados: ServicoDados) => { inicio: string; fim: string };
@@ -180,6 +190,14 @@ export function formatarDataHora(value: string) {
   return [formatarDataCurta(value), horaDe(value)].filter(Boolean).join(' • ');
 }
 
+/** Colunas da grade para os campos ficarem distribuídos por igual (até 5 numa linha; 6 = 3 × 2). */
+export function colunasGrade(quantidade: number) {
+  if (quantidade <= 5) return Math.max(quantidade, 1);
+  if (quantidade % 3 === 0) return 3;
+  if (quantidade % 4 === 0) return 4;
+  return quantidade % 3 >= quantidade % 4 ? 3 : 4;
+}
+
 /** Escolhas de um campo `opcoes`. */
 export function listaOpcoes(valor: string | undefined) {
   return String(valor || '')
@@ -210,9 +228,20 @@ export const CONFIG_SERVICOS: Record<TipoServico, ConfigServico> = {
     descricao: 'Hospedagem com check-in, check-out e quartos',
     tituloDocumento: 'VOUCHER DE HOSPEDAGEM',
     campoMarca: 'hotel',
-    contatoMarca: ['endereco', 'telefone', 'email'],
+    contatoMarca: ['endereco', 'cidade', 'telefone', 'email'],
     selo: 'bg-sky-100 text-sky-700',
-    tituloDados: 'DADOS DO HOTEL',
+    tituloDados: 'DADOS DA CONFIRMAÇÃO',
+    secoes: ['passageiros', 'itens', 'dados', 'listas'],
+    ordemDados: [
+      'pago',
+      'a_pagar',
+      'fornecedor',
+      'confirmacao_fornecedor',
+      'status',
+      'emissao',
+      'cancelamento'
+    ],
+    observacoesNosDados: true,
     campos: [
       { chave: 'hotel', rotulo: 'Nome do hotel', obrigatorio: true },
       { chave: 'cidade', rotulo: 'Cidade' },
@@ -257,15 +286,13 @@ export const CONFIG_SERVICOS: Record<TipoServico, ConfigServico> = {
       CONTATO_24H,
       {
         chave: 'pago',
-        rotulo: 'Já pago pela agência',
-        cheia: true,
+        rotulo: 'Pago pela agência',
         placeholder: 'Ex.: Diárias e café da manhã'
       },
       {
         chave: 'a_pagar',
-        rotulo: 'A pagar pelo hóspede no hotel',
-        cheia: true,
-        placeholder: 'Ex.: Taxa de turismo, caução, extras'
+        rotulo: 'A pagar pelo hóspede',
+        placeholder: 'Ex.: Taxa de turismo, caução'
       },
       { chave: 'cancelamento', rotulo: 'Política de cancelamento', tipo: 'textarea', cheia: true }
     ],
@@ -355,7 +382,8 @@ export const CONFIG_SERVICOS: Record<TipoServico, ConfigServico> = {
         centroIcone: '☾'
       };
     },
-    avisos: () => [
+    avisos: (d) => [
+      ...(d.campos.contato_24h ? [`Contato de emergência 24h: ${d.campos.contato_24h}.`] : []),
       'Apresente este voucher e um documento com foto na recepção do hotel no momento do check-in.',
       'Despesas extras (frigobar, lavanderia, taxas locais e de turismo) são pagas diretamente ao hotel, salvo indicação em contrário.',
       'Tipo de cama e solicitações especiais estão sujeitos à disponibilidade do hotel.'

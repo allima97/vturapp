@@ -252,9 +252,7 @@
           </div>
         {/if}
         <section class="space-y-3">
-          <h3 class="font-semibold text-slate-900">
-            {config.tituloDados.charAt(0) + config.tituloDados.slice(1).toLowerCase()}
-          </h3>
+          <h3 class="font-semibold text-slate-900">Dados gerais</h3>
           <fieldset
             disabled={!modoEdicao || saving}
             class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"

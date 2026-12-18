@@ -9,7 +9,8 @@ import {
   rotuloVoucher,
   servicoVazio,
   tipoDoVoucher,
-  valorExibicao
+  valorExibicao,
+  colunasGrade
 } from './servicos';
 
 describe('vouchers de serviço', () => {
@@ -114,5 +115,11 @@ describe('vouchers de serviço', () => {
     const destaque = CONFIG_SERVICOS.hotel.destaque?.(dados);
     expect(destaque?.centro).toBe('2 NOITES');
     expect(destaque?.origem.quando).toBe('A partir das 14:00');
+  });
+});
+
+describe('grade do comprovante', () => {
+  it('distribui os campos por igual', () => {
+    expect([1, 3, 5, 6, 7, 8, 9].map(colunasGrade)).toEqual([1, 3, 5, 3, 4, 4, 3]);
   });
 });

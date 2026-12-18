@@ -10,6 +10,8 @@
   import type { VoucherRecord } from '$lib/vouchers/types';
   import {
     CONFIG_SERVICOS,
+    SECOES_PADRAO,
+    colunasGrade,
     detalheDoTitulo,
     formatarDataCurta,
     listaOpcoes,
@@ -86,7 +88,44 @@
 
   /** Linhas abaixo da marca no cabeçalho (endereço, telefone e e-mail do hotel). */
   function contatoDe(c: ConfigServico, d: ServicoDados) {
-    return (c.contatoMarca || []).map((chave) => d.campos[chave]).filter(Boolean);
+    const linhas: string[] = [];
+    for (const chave of c.contatoMarca || []) {
+      const valor = d.campos[chave];
+      if (!valor) continue;
+      // A cidade vai na linha do endereço, quando o endereço ainda não a menciona.
+      if (chave === 'cidade' && d.campos.endereco) {
+        if (!d.campos.endereco.toLowerCase().includes(valor.toLowerCase()))
+          linhas[0] = `${linhas[0]} — ${valor}`;
+        continue;
+      }
+      linhas.push(valor);
+    }
+    return linhas;
+  }
+
+  /** Campos do quadro de dados, na ordem da configuração, com as observações quando couber. */
+  function dadosDe(c: ConfigServico, d: ServicoDados) {
+    const campos = c.ordemDados
+      ? c.ordemDados
+          .map((chave) => c.campos.find((campo) => campo.chave === chave))
+          .filter((campo): campo is CampoServico => Boolean(campo))
+      : c.campos.filter(
+          (campo) =>
+            campo.chave !== 'localizador' && !(c.ocultarNosDados || []).includes(campo.chave)
+        );
+    const linhas = preenchidos(campos, d.campos);
+    if (c.observacoesNosDados && d.observacoes)
+      linhas.push({
+        campo: { chave: 'observacoes', rotulo: 'Observações', tipo: 'textarea', cheia: true },
+        valor: d.observacoes
+      });
+    return linhas;
+  }
+
+  /** Colunas iguais para a quantidade de campos (os de linha inteira ficam de fora da conta). */
+  function estiloGrade(linhas: Array<{ campo: CampoServico }>) {
+    const colunas = colunasGrade(linhas.filter((l) => !l.campo.cheia).length);
+    return `grid-template-columns: repeat(${colunas}, minmax(0, 1fr));`;
   }
 
   /** Campos de múltipla escolha preenchidos (ex.: comodidades do hotel). */
@@ -163,10 +202,8 @@
       dados.campos[config.campoMarca] || dados.campos.fornecedor || config.rotulo}
     {@const periodo = periodoTexto(config, dados)}
     {@const destaque = config.destaque?.(dados) || null}
-    {@const dadosGerais = preenchidos(config.campos, dados.campos, [
-      'localizador',
-      ...(config.ocultarNosDados || [])
-    ])}
+    {@const dadosGerais = dadosDe(config, dados)}
+    {@const ordemSecoes = config.secoes || SECOES_PADRAO}
     {@const avisos = config.avisos(dados)}
     {@const contato = contatoDe(config, dados)}
     {@const listas = listasDe(config, dados)}
@@ -233,65 +270,17 @@
           </div>
         </section>
       {/if}
-      {#if dadosGerais.length}
-        <h2>{config.tituloDados}</h2>
-        <section class="trecho">
-          <div class="trecho-corpo">
-            <div class="detalhes" style="border-top: 0; margin-top: 0; padding-top: 0;">
-              {#each dadosGerais as { campo, valor }}
-                <div class:campo-cheio={campo.cheia}>
-                  <span class="rotulo">{campo.rotulo.toUpperCase()}</span><strong
-                    class:texto-livre={campo.tipo === 'textarea'}>{valor}</strong
-                  >
-                </div>
-              {/each}
-            </div>
-          </div>
-        </section>
-      {/if}
-      {#each listas as { campo, opcoes }}
-        <h2>{campo.rotulo.toUpperCase()}</h2>
-        <ul class="comodidades">
-          {#each opcoes as opcao}<li>✓ {opcao}</li>{/each}
-        </ul>
-      {/each}
-      {#if dados.itens.length}
-        <h2>{config.item.secao}</h2>
-        {#each dados.itens as item, i}
-          {@const trajeto = config.item.trajeto?.(item) || null}
-          {@const campos = camposDoItem(config, item, i, dados.itens)}
-          <section class="trecho">
-            <div class="trecho-cabecalho">
-              <strong>{config.item.titulo(item, i, dados.itens)}</strong>
-            </div>
-            <div class="trecho-corpo">
-              {#if trajeto}
-                <div class="trajeto">
-                  <div class="local">
-                    <strong class="codigo" class:codigo--texto={trajeto.origem.codigo.length > 12}
-                      >{trajeto.origem.codigo}</strong
-                    >
-                    {#if trajeto.origem.nome}<strong>{trajeto.origem.nome}</strong>{/if}
-                    {#if trajeto.origem.quando}<p>{trajeto.origem.quando}</p>{/if}
-                  </div>
-                  <div class="duracao">
-                    <strong>{trajeto.centro}</strong><span>{trajeto.centroIcone}</span>
-                  </div>
-                  <div class="local destino">
-                    <strong class="codigo" class:codigo--texto={trajeto.destino.codigo.length > 12}
-                      >{trajeto.destino.codigo}</strong
-                    >
-                    {#if trajeto.destino.nome}<strong>{trajeto.destino.nome}</strong>{/if}
-                    {#if trajeto.destino.quando}<p>{trajeto.destino.quando}</p>{/if}
-                  </div>
-                </div>
-              {/if}
-              {#if campos.length}
+      {#each ordemSecoes as secao (secao)}
+        {#if secao === 'dados'}
+          {#if dadosGerais.length}
+            <h2>{config.tituloDados}</h2>
+            <section class="trecho">
+              <div class="trecho-corpo">
                 <div
                   class="detalhes"
-                  style={trajeto ? '' : 'border-top: 0; margin-top: 0; padding-top: 0;'}
+                  style={`border-top: 0; margin-top: 0; padding-top: 0; ${estiloGrade(dadosGerais)}`}
                 >
-                  {#each campos as { campo, valor }}
+                  {#each dadosGerais as { campo, valor }}
                     <div class:campo-cheio={campo.cheia}>
                       <span class="rotulo">{campo.rotulo.toUpperCase()}</span><strong
                         class:texto-livre={campo.tipo === 'textarea'}>{valor}</strong
@@ -299,37 +288,102 @@
                     </div>
                   {/each}
                 </div>
-              {/if}
-            </div>
-          </section>
-        {/each}
-      {/if}
-      {#if dados.passageiros.length}
-        <h2>{config.passageiros.secao}</h2>
-        <table>
-          <thead>
-            <tr>
-              {#each colunasPax as campo}<th>{campo.rotulo}</th>{/each}
-            </tr>
-          </thead>
-          <tbody>
-            {#each dados.passageiros as passageiro}
-              <tr>
-                {#each colunasPax as campo, j}
-                  <td
-                    >{#if j === 0}<strong>{nomePassageiroMaiusculo(passageiro[campo.chave])}</strong
-                      >{:else}{valorExibicao(campo, passageiro[campo.chave]) || '—'}{/if}</td
-                  >
-                {/each}
-              </tr>
+              </div>
+            </section>
+          {/if}
+        {:else if secao === 'listas'}
+          {#each listas as { campo, opcoes }}
+            <h2>{campo.rotulo.toUpperCase()}</h2>
+            <ul class="comodidades">
+              {#each opcoes as opcao}<li>✓ {opcao}</li>{/each}
+            </ul>
+          {/each}
+        {:else if secao === 'itens'}
+          {#if dados.itens.length}
+            <h2>{config.item.secao}</h2>
+            {#each dados.itens as item, i}
+              {@const trajeto = config.item.trajeto?.(item) || null}
+              {@const campos = camposDoItem(config, item, i, dados.itens)}
+              <section class="trecho">
+                <div class="trecho-cabecalho">
+                  <strong>{config.item.titulo(item, i, dados.itens)}</strong>
+                </div>
+                <div class="trecho-corpo">
+                  {#if trajeto}
+                    <div class="trajeto">
+                      <div class="local">
+                        <strong
+                          class="codigo"
+                          class:codigo--texto={trajeto.origem.codigo.length > 12}
+                          >{trajeto.origem.codigo}</strong
+                        >
+                        {#if trajeto.origem.nome}<strong>{trajeto.origem.nome}</strong>{/if}
+                        {#if trajeto.origem.quando}<p>{trajeto.origem.quando}</p>{/if}
+                      </div>
+                      <div class="duracao">
+                        <strong>{trajeto.centro}</strong><span>{trajeto.centroIcone}</span>
+                      </div>
+                      <div class="local destino">
+                        <strong
+                          class="codigo"
+                          class:codigo--texto={trajeto.destino.codigo.length > 12}
+                          >{trajeto.destino.codigo}</strong
+                        >
+                        {#if trajeto.destino.nome}<strong>{trajeto.destino.nome}</strong>{/if}
+                        {#if trajeto.destino.quando}<p>{trajeto.destino.quando}</p>{/if}
+                      </div>
+                    </div>
+                  {/if}
+                  {#if campos.length}
+                    <div
+                      class="detalhes"
+                      style={`${trajeto ? '' : 'border-top: 0; margin-top: 0; padding-top: 0;'} ${estiloGrade(campos)}`}
+                    >
+                      {#each campos as { campo, valor }}
+                        <div class:campo-cheio={campo.cheia}>
+                          <span class="rotulo">{campo.rotulo.toUpperCase()}</span><strong
+                            class:texto-livre={campo.tipo === 'textarea'}>{valor}</strong
+                          >
+                        </div>
+                      {/each}
+                    </div>
+                  {/if}
+                </div>
+              </section>
             {/each}
-          </tbody>
-        </table>
-      {/if}
+          {/if}
+        {:else if secao === 'passageiros'}
+          {#if dados.passageiros.length}
+            <h2>{config.passageiros.secao}</h2>
+            <table>
+              <thead>
+                <tr>
+                  {#each colunasPax as campo}<th>{campo.rotulo}</th>{/each}
+                </tr>
+              </thead>
+              <tbody>
+                {#each dados.passageiros as passageiro}
+                  <tr>
+                    {#each colunasPax as campo, j}
+                      <td
+                        >{#if j === 0}<strong
+                            >{nomePassageiroMaiusculo(passageiro[campo.chave])}</strong
+                          >{:else}{valorExibicao(campo, passageiro[campo.chave]) || '—'}{/if}</td
+                      >
+                    {/each}
+                  </tr>
+                {/each}
+              </tbody>
+            </table>
+          {/if}
+        {/if}
+      {/each}
       <aside class="aviso-embarque" aria-label="Informações importantes">
         <strong>Informações importantes</strong>
         {#each avisos as aviso}<p>{aviso}</p>{/each}
-        {#if dados.observacoes}<p class="texto-livre"><strong>{dados.observacoes}</strong></p>{/if}
+        {#if dados.observacoes && !config.observacoesNosDados}<p class="texto-livre">
+            <strong>{dados.observacoes}</strong>
+          </p>{/if}
       </aside>
       <footer>
         {fornecedor} — {config.rotulo}{dados.campos.localizador
@@ -418,74 +472,16 @@
             </div>
           </section>
         {/if}
-        {#if dadosGerais.length}
-          <h2 class="mod-sec-titulo">{config.tituloDados}</h2>
-          <section class="mod-trecho">
-            <div class="mod-grade mod-grade--auto" style="border-top: 0;">
-              {#each dadosGerais as { campo, valor }}
-                <div class="mod-campo" class:mod-campo--cheio={campo.cheia}>
-                  <span class="mod-rotulo">{campo.rotulo}</span><strong
-                    class:texto-livre={campo.tipo === 'textarea'}>{valor}</strong
-                  >
-                </div>
-              {/each}
-            </div>
-          </section>
-        {/if}
-        {#each listas as { campo, opcoes }}
-          <h2 class="mod-sec-titulo">{campo.rotulo}</h2>
-          <ul class="comodidades comodidades--moderno">
-            {#each opcoes as opcao}<li>✓ {opcao}</li>{/each}
-          </ul>
-        {/each}
-        {#if dados.itens.length}
-          <h2 class="mod-sec-titulo">{config.item.secao}</h2>
-          {#each dados.itens as item, i}
-            {@const trajeto = config.item.trajeto?.(item) || null}
-            {@const campos = camposDoItem(config, item, i, dados.itens)}
-            <section class="mod-trecho">
-              <div class="mod-trecho-header">
-                <span class="mod-trecho-badge">{config.item.singular} {i + 1}</span>
-                <span class="mod-trecho-data"
-                  >{detalheDoTitulo(config.item.titulo(item, i, dados.itens))}</span
+        {#each ordemSecoes as secao (secao)}
+          {#if secao === 'dados'}
+            {#if dadosGerais.length}
+              <h2 class="mod-sec-titulo">{config.tituloDados}</h2>
+              <section class="mod-trecho">
+                <div
+                  class="mod-grade mod-grade--auto"
+                  style={`border-top: 0; ${estiloGrade(dadosGerais)}`}
                 >
-              </div>
-              {#if trajeto}
-                <div class="mod-trajeto">
-                  <div class="mod-local">
-                    <strong
-                      class="mod-iata"
-                      class:mod-iata--texto={trajeto.origem.codigo.length > 4}
-                      >{trajeto.origem.codigo}</strong
-                    >
-                    {#if trajeto.origem.nome}<span class="mod-cidade-nome"
-                        >{trajeto.origem.nome}</span
-                      >{/if}
-                    {#if trajeto.origem.quando}<span class="mod-horario"
-                        >{trajeto.origem.quando}</span
-                      >{/if}
-                  </div>
-                  <div class="mod-centro">
-                    {#if trajeto.centro}<span class="mod-voo-pill">{trajeto.centro}</span>{/if}
-                  </div>
-                  <div class="mod-local mod-local-destino">
-                    <strong
-                      class="mod-iata"
-                      class:mod-iata--texto={trajeto.destino.codigo.length > 4}
-                      >{trajeto.destino.codigo}</strong
-                    >
-                    {#if trajeto.destino.nome}<span class="mod-cidade-nome"
-                        >{trajeto.destino.nome}</span
-                      >{/if}
-                    {#if trajeto.destino.quando}<span class="mod-horario"
-                        >{trajeto.destino.quando}</span
-                      >{/if}
-                  </div>
-                </div>
-              {/if}
-              {#if campos.length}
-                <div class="mod-grade mod-grade--auto" style={trajeto ? '' : 'border-top: 0;'}>
-                  {#each campos as { campo, valor }}
+                  {#each dadosGerais as { campo, valor }}
                     <div class="mod-campo" class:mod-campo--cheio={campo.cheia}>
                       <span class="mod-rotulo">{campo.rotulo}</span><strong
                         class:texto-livre={campo.tipo === 'textarea'}>{valor}</strong
@@ -493,35 +489,106 @@
                     </div>
                   {/each}
                 </div>
-              {/if}
-            </section>
-          {/each}
-        {/if}
-        {#if dados.passageiros.length}
-          <h2 class="mod-sec-titulo">{config.passageiros.secao}</h2>
-          <table class="mod-tabela">
-            <thead>
-              <tr>
-                {#each colunasPax as campo}<th>{campo.rotulo}</th>{/each}
-              </tr>
-            </thead>
-            <tbody>
-              {#each dados.passageiros as passageiro}
-                <tr>
-                  {#each colunasPax as campo, j}
-                    {#if j === 0}
-                      <td class="mod-pax-nome"
-                        >{nomePassageiroMaiusculo(passageiro[campo.chave])}</td
-                      >
-                    {:else}
-                      <td>{valorExibicao(campo, passageiro[campo.chave]) || '—'}</td>
-                    {/if}
-                  {/each}
-                </tr>
+              </section>
+            {/if}
+          {:else if secao === 'listas'}
+            {#each listas as { campo, opcoes }}
+              <h2 class="mod-sec-titulo">{campo.rotulo}</h2>
+              <ul class="comodidades comodidades--moderno">
+                {#each opcoes as opcao}<li>✓ {opcao}</li>{/each}
+              </ul>
+            {/each}
+          {:else if secao === 'itens'}
+            {#if dados.itens.length}
+              <h2 class="mod-sec-titulo">{config.item.secao}</h2>
+              {#each dados.itens as item, i}
+                {@const trajeto = config.item.trajeto?.(item) || null}
+                {@const campos = camposDoItem(config, item, i, dados.itens)}
+                <section class="mod-trecho">
+                  <div class="mod-trecho-header">
+                    <span class="mod-trecho-badge">{config.item.singular} {i + 1}</span>
+                    <span class="mod-trecho-data"
+                      >{detalheDoTitulo(config.item.titulo(item, i, dados.itens))}</span
+                    >
+                  </div>
+                  {#if trajeto}
+                    <div class="mod-trajeto">
+                      <div class="mod-local">
+                        <strong
+                          class="mod-iata"
+                          class:mod-iata--texto={trajeto.origem.codigo.length > 4}
+                          >{trajeto.origem.codigo}</strong
+                        >
+                        {#if trajeto.origem.nome}<span class="mod-cidade-nome"
+                            >{trajeto.origem.nome}</span
+                          >{/if}
+                        {#if trajeto.origem.quando}<span class="mod-horario"
+                            >{trajeto.origem.quando}</span
+                          >{/if}
+                      </div>
+                      <div class="mod-centro">
+                        {#if trajeto.centro}<span class="mod-voo-pill">{trajeto.centro}</span>{/if}
+                      </div>
+                      <div class="mod-local mod-local-destino">
+                        <strong
+                          class="mod-iata"
+                          class:mod-iata--texto={trajeto.destino.codigo.length > 4}
+                          >{trajeto.destino.codigo}</strong
+                        >
+                        {#if trajeto.destino.nome}<span class="mod-cidade-nome"
+                            >{trajeto.destino.nome}</span
+                          >{/if}
+                        {#if trajeto.destino.quando}<span class="mod-horario"
+                            >{trajeto.destino.quando}</span
+                          >{/if}
+                      </div>
+                    </div>
+                  {/if}
+                  {#if campos.length}
+                    <div
+                      class="mod-grade mod-grade--auto"
+                      style={`${trajeto ? '' : 'border-top: 0;'} ${estiloGrade(campos)}`}
+                    >
+                      {#each campos as { campo, valor }}
+                        <div class="mod-campo" class:mod-campo--cheio={campo.cheia}>
+                          <span class="mod-rotulo">{campo.rotulo}</span><strong
+                            class:texto-livre={campo.tipo === 'textarea'}>{valor}</strong
+                          >
+                        </div>
+                      {/each}
+                    </div>
+                  {/if}
+                </section>
               {/each}
-            </tbody>
-          </table>
-        {/if}
+            {/if}
+          {:else if secao === 'passageiros'}
+            {#if dados.passageiros.length}
+              <h2 class="mod-sec-titulo">{config.passageiros.secao}</h2>
+              <table class="mod-tabela">
+                <thead>
+                  <tr>
+                    {#each colunasPax as campo}<th>{campo.rotulo}</th>{/each}
+                  </tr>
+                </thead>
+                <tbody>
+                  {#each dados.passageiros as passageiro}
+                    <tr>
+                      {#each colunasPax as campo, j}
+                        {#if j === 0}
+                          <td class="mod-pax-nome"
+                            >{nomePassageiroMaiusculo(passageiro[campo.chave])}</td
+                          >
+                        {:else}
+                          <td>{valorExibicao(campo, passageiro[campo.chave]) || '—'}</td>
+                        {/if}
+                      {/each}
+                    </tr>
+                  {/each}
+                </tbody>
+              </table>
+            {/if}
+          {/if}
+        {/each}
         <aside class="mod-atencao">
           <div class="mod-atencao-titulo">
             <svg class="mod-ico" viewBox="0 0 24 24" aria-hidden="true"
@@ -536,7 +603,9 @@
           </div>
           <ul>
             {#each avisos as aviso}<li>{aviso}</li>{/each}
-            {#if dados.observacoes}<li class="texto-livre"><b>{dados.observacoes}</b></li>{/if}
+            {#if dados.observacoes && !config.observacoesNosDados}<li class="texto-livre">
+                <b>{dados.observacoes}</b>
+              </li>{/if}
           </ul>
         </aside>
         <footer class="mod-rodape">
