@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import { marcarBotoes } from './iconesComTooltip';
+import { marcarBotoes, rotularBotoesSoIcone } from './iconesComTooltip';
 
 describe('marcarBotoes', () => {
   it('põe tooltip e classe só em botões com ícone e texto', () => {
@@ -27,5 +27,18 @@ describe('marcarBotoes', () => {
     raiz.querySelector('button')!.lastChild!.textContent = ' Salvando...';
     marcarBotoes(raiz);
     expect(raiz.querySelector('button')!.getAttribute('title')).toBe('Salvando...');
+  });
+});
+
+describe('rotularBotoesSoIcone', () => {
+  it('escreve o nome ao lado do ícone, uma vez só', () => {
+    const raiz = document.createElement('div');
+    raiz.innerHTML =
+      '<button aria-label="Excluir roteiro"><svg></svg></button><button><svg></svg> Abrir</button>';
+    rotularBotoesSoIcone(raiz);
+    rotularBotoesSoIcone(raiz);
+    const [excluir, abrir] = raiz.querySelectorAll('button');
+    expect(excluir.textContent?.trim()).toBe('Excluir roteiro');
+    expect(abrir.textContent?.trim()).toBe('Abrir');
   });
 });

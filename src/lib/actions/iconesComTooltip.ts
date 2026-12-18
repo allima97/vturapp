@@ -45,3 +45,27 @@ export function iconesComTooltip(node: HTMLElement) {
     }
   };
 }
+
+/**
+ * O inverso, para o painel de opções do mobile: botão só com ícone ganha o nome
+ * (aria-label/title) escrito ao lado, para ficar no padrão "ícone + texto" em largura total.
+ */
+export function rotularBotoesSoIcone(raiz: HTMLElement) {
+  for (const el of raiz.querySelectorAll<HTMLElement>(SELETOR)) {
+    if (textoDoBotao(el) || el.querySelector('[data-rotulo-auto]')) continue;
+    const nome = (el.getAttribute('aria-label') || el.getAttribute('title') || '').trim();
+    if (!nome) continue;
+    const span = document.createElement('span');
+    span.dataset.rotuloAuto = '1';
+    span.className = 'ml-2';
+    span.textContent = nome;
+    el.appendChild(span);
+  }
+}
+
+export function botoesComRotulo(node: HTMLElement) {
+  rotularBotoesSoIcone(node);
+  const observer = new MutationObserver(() => rotularBotoesSoIcone(node));
+  observer.observe(node, { childList: true, subtree: true });
+  return { destroy: () => observer.disconnect() };
+}

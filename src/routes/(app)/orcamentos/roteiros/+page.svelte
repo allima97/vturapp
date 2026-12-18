@@ -13,7 +13,7 @@
   import { FieldInput } from '$lib/components/ui';
   import { toUserMessage } from '$lib/utils/errors';
   import { toast } from '$lib/stores/ui';
-  import { Plus, Trash2, RefreshCw, Map as MapIcon, Calendar, Eye } from '$lib/icons';
+  import { Plus, Trash2, RefreshCw, Map as MapIcon, Calendar } from '$lib/icons';
   import { formatDate } from '$lib/utils/formatters';
 
   import { confirmAction } from '$lib/stores/confirm';
@@ -235,37 +235,23 @@
   onRowClick={(row) => goto(`/orcamentos/roteiros/${row.id}`)}
 >
   <svelte:fragment slot="row-actions" let:row>
-    <!-- Ação principal à vista; excluir fica discreto (ícone), com confirmação. -->
-    <div class="vtur-actions-inline flex items-center justify-end gap-1">
-      <Button
-        type="button"
-        variant="secondary"
-        size="sm"
-        on:click={(event) => {
-          event.stopPropagation();
-          goto(`/orcamentos/roteiros/${row.id}`);
-        }}
-      >
-        <Eye size={16} class="mr-1.5" />
-        Abrir roteiro
-      </Button>
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        ariaLabel="Excluir roteiro"
-        title="Excluir roteiro"
-        class_name="text-slate-400 hover:bg-red-50! hover:text-red-600!"
-        loading={deletingId === row.id}
-        disabled={deletingId === row.id}
-        on:click={(event) => {
-          event.stopPropagation();
-          deleteRoteiro(row);
-        }}
-      >
-        <Trash2 size={16} />
-      </Button>
-    </div>
+    <!-- Abrir é o clique na linha (desktop) ou o "Abrir" do painel de opções (mobile). -->
+    <Button
+      type="button"
+      variant="ghost"
+      size="sm"
+      class_name="p-1.5"
+      ariaLabel="Excluir roteiro"
+      title="Excluir roteiro"
+      loading={deletingId === row.id}
+      disabled={deletingId === row.id}
+      on:click={(event) => {
+        event.stopPropagation();
+        deleteRoteiro(row);
+      }}
+    >
+      <Trash2 size={15} />
+    </Button>
   </svelte:fragment>
 </DataTable>
 

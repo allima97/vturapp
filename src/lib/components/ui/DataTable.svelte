@@ -18,7 +18,7 @@
   import FieldSelect from './form/FieldSelect.svelte';
   import SanitizedHtml from './SanitizedHtml.svelte';
   import EmptyState from './EmptyState.svelte';
-  import { iconesComTooltip } from '$lib/actions/iconesComTooltip';
+  import { botoesComRotulo, iconesComTooltip } from '$lib/actions/iconesComTooltip';
   import type { ComponentProps } from 'svelte';
   import { uniqueFieldId } from './form/fieldId';
   import type { ModuleColor } from '$lib/theme/colors';
@@ -770,7 +770,7 @@
       {#if opcoesRow}
         {@const linhaOpcoes = opcoesRow}
         <!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
-        <div class="vtur-row-options grid gap-2" on:click={fecharAposAcao}>
+        <div class="vtur-row-options grid gap-2" on:click={fecharAposAcao} use:botoesComRotulo>
           {#if onRowClick}
             <Button variant="secondary" on:click={() => onRowClick?.(linhaOpcoes)}>Abrir</Button>
           {/if}

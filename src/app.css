@@ -3011,6 +3011,26 @@ thead.bg-slate-50 td {
   }
 }
 
+/* Painel de opções do mobile (DataTable): todas as ações no mesmo formato,
+   largura total, ícone + texto, mesmo quando a tela usa um botão "ghost" compacto. */
+.vtur-row-options :is(button, a.vtur-button) {
+  width: 100% !important;
+  justify-content: center !important;
+  min-height: 2.75rem;
+  padding: 0.65rem 1rem !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 0.75rem !important;
+  background: #fff !important;
+  color: #334155 !important;
+  font-size: 0.9rem !important;
+  font-weight: 600;
+}
+.vtur-row-options :is(button, a.vtur-button)[aria-label^='Excluir'],
+.vtur-row-options :is(button, a.vtur-button)[title^='Excluir'] {
+  color: #dc2626 !important;
+  border-color: #fecaca !important;
+}
+
 /* Abas que quebram linha em vez de rolar (telas com muitas abas, ex.: roteiro). */
 @media (min-width: 768px) {
   .vtur-tabs.vtur-tabs--wrap {
