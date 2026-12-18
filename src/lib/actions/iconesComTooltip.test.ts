@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { marcarBotoes, rotularBotoesSoIcone } from './iconesComTooltip';
 
 describe('marcarBotoes', () => {
-  it('põe tooltip e classe só em botões com ícone e texto', () => {
+  it('põe tooltip e aria-label em botões com ícone e texto (sem esconder o texto)', () => {
     const raiz = document.createElement('div');
     raiz.innerHTML = `
       <button id="a"><svg></svg> Excluir</button>
@@ -14,11 +14,10 @@ describe('marcarBotoes', () => {
     const a = raiz.querySelector('#a')!;
     expect(a.getAttribute('title')).toBe('Excluir');
     expect(a.getAttribute('aria-label')).toBe('Excluir');
-    expect(a.classList.contains('vtur-icon-only')).toBe(true);
-    expect(raiz.querySelector('#b')!.classList.contains('vtur-icon-only')).toBe(false);
+    expect(raiz.querySelector('#b')!.getAttribute('title')).toBeNull();
     expect(raiz.querySelector('#c')!.getAttribute('title')).toBe('Já tinha');
-    expect(raiz.querySelector('#c')!.classList.contains('vtur-icon-only')).toBe(true);
-    expect(raiz.querySelector('#d')!.classList.contains('vtur-icon-only')).toBe(false);
+    expect(raiz.querySelector('#c')!.getAttribute('aria-label')).toBe('Já tinha');
+    expect(raiz.querySelector('#d')!.getAttribute('title')).toBeNull();
   });
 
   it('atualiza o tooltip quando o texto muda', () => {

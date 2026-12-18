@@ -2,7 +2,7 @@
   /**
    * Barra de ações de formulários em etapas, fixa no rodapé.
    * Cancelar · Voltar · Avançar (ou Salvar na última etapa).
-   * Desktop: só ícones, com o texto no tooltip; mobile: ícone + texto em largura total.
+   * Padrão do sistema: ícone + texto também no desktop.
    */
   import Button from './Button.svelte';
   import { iconesComTooltip } from '$lib/actions/iconesComTooltip';

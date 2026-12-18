@@ -1,11 +1,10 @@
 /**
- * Botões de ação só com ícone no desktop (o texto vai para o tooltip).
+ * Tooltip e aria-label em botões de ação com ícone + texto.
  *
  * Aplique em um contêiner (`use:iconesComTooltip`): todo botão ou link-botão dentro dele
- * que tenha ícone (svg) e texto ganha `title`/`aria-label` com o texto e a classe
- * `vtur-icon-only`, que esconde o texto a partir de 641px (ver app.css). No mobile o
- * texto continua visível (regra dos botões em largura total). Botões sem ícone ficam
- * como estão. Acompanha linhas e botões que entram depois (MutationObserver).
+ * que tenha ícone (svg) e texto ganha `title`/`aria-label` com o texto. O padrão do
+ * sistema no desktop é ícone + texto visíveis — o texto nunca é escondido.
+ * Acompanha linhas e botões que entram depois (MutationObserver).
  */
 const SELETOR = 'button, a.vtur-button';
 
@@ -18,7 +17,6 @@ export function marcarBotoes(raiz: HTMLElement) {
     if (!el.querySelector('svg')) continue;
     const texto = textoDoBotao(el);
     if (!texto) continue;
-    el.classList.add('vtur-icon-only');
     // Botão que já veio com tooltip próprio (title da tela): mantém o dele, só garante o aria-label.
     if (!el.dataset.tooltipAuto && el.getAttribute('title')) {
       if (!el.getAttribute('aria-label')) el.setAttribute('aria-label', el.getAttribute('title')!);
