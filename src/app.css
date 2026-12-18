@@ -3457,6 +3457,7 @@ summary.quote-item-head > .quote-item-actions {
     border-bottom: 0 !important;
   }
 
+  /* Mobile: cartões sem botões. Tocar abre o painel de opções (DataTable / mobileCardActions). */
   .table-mobile-cards
     tbody
     > tr
@@ -3471,17 +3472,23 @@ summary.quote-item-head > .quote-item-actions {
     display: grid !important;
   }
 
-  .table-mobile-cards tbody > tr.vtur-table-row-expandable::after {
-    content: 'Ver ações';
-    display: block;
-    padding: 0.75rem 1.25rem;
-    color: #475569;
-    font-size: 0.8rem;
-    font-weight: 600;
+  .table-mobile-cards tbody > tr.vtur-table-row-expandable,
+  .table-mobile-cards tbody > tr[data-opcoes='true'] {
+    position: relative;
   }
 
-  .table-mobile-cards tbody > tr.vtur-table-row-expandable[aria-expanded='true']::after {
-    content: 'Ocultar ações';
+  /* Indicador discreto de que o cartão abre opções/edição (não é botão). */
+  .table-mobile-cards tbody > tr[data-opcoes='true']::after,
+  .table-mobile-cards tbody > tr.vtur-table-row-expandable[aria-expanded='false']::after {
+    content: '›';
+    position: absolute;
+    top: 50%;
+    right: 1rem;
+    transform: translateY(-50%);
+    color: #94a3b8;
+    font-size: 1.4rem;
+    line-height: 1;
+    pointer-events: none;
   }
 
   .table-mobile-cards tbody > tr > td::before {

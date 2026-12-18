@@ -135,7 +135,6 @@
   let currentPage = 1;
   let currentPageSize = pageSize;
   let viewportWidth = 1024;
-  let expandedRowKey: RowKey | null = null;
   let sortKey: string | null = null;
   let sortDirection: SortDirection = null;
   let selectedRows: Set<string> = new Set();
@@ -149,13 +148,33 @@
     $$slots['row-actions'] || $$slots.actions || $$slots['row-actions-cell']
   );
 
+  // Mobile: o cartão não tem botões. Tocar nele abre o painel de opções do registro
+  // (abrir, editar, excluir…), com as mesmas ações que o desktop mostra na linha.
+  let opcoesRow: T | null = null;
+  let opcoesAberto = false;
+  $: if (!opcoesAberto) opcoesRow = null;
+
   function activateRow(row: T) {
     if (mobile && hasRowActions && rowActionsAvailable?.(row) !== false) {
-      const key = keyExtractor(row);
-      expandedRowKey = expandedRowKey === key ? null : key;
+      opcoesRow = row;
+      opcoesAberto = true;
       return;
     }
     onRowClick?.(row);
+  }
+
+  function tituloOpcoes(row: T | null) {
+    if (!row || !columns.length) return 'Opções';
+    const valor = getRowRecord(row)[columns[0].key];
+    const texto = String(valor ?? '').trim();
+    return texto && !texto.startsWith('<') ? texto : 'Opções';
+  }
+
+  // Ao tocar numa ação do painel, ele fecha (a ação roda antes).
+  function fecharAposAcao(event: MouseEvent) {
+    if (event.target instanceof Element && event.target.closest('button, a')) {
+      setTimeout(() => (opcoesAberto = false), 0);
+    }
   }
 
   $: if (serverSide && page !== currentPage) {
@@ -598,7 +617,7 @@
                 class:cursor-pointer={onRowClick || canExpand}
                 class:vtur-table-row-expandable={canExpand}
                 tabindex={onRowClick || canExpand ? 0 : undefined}
-                aria-expanded={canExpand ? expandedRowKey === keyExtractor(row) : undefined}
+                data-opcoes={canExpand ? 'true' : undefined}
                 on:click={(event) => {
                   if (
                     canExpand &&
@@ -648,18 +667,12 @@
                     {/if}
                   </td>
                 {/each}
-                {#if hasRowActions}
+                {#if hasRowActions && !mobile}
                   <td
                     class="td-actions vtur-table-row-actions px-6 py-3 text-right"
-                    class:vtur-table-row-actions--expanded={expandedRowKey === keyExtractor(row)}
                     on:click|stopPropagation
                     use:iconesComTooltip
                   >
-                    {#if canExpand && onRowClick}
-                      <Button variant="secondary" size="sm" on:click={() => onRowClick?.(row)}>
-                        Abrir detalhes
-                      </Button>
-                    {/if}
                     <slot name="row-actions" {row} />
                     <slot name="actions" {row} />
                     <slot name="row-actions-cell" {row} />
@@ -752,4 +765,20 @@
       </div>
     {/if}
   </div>
+  {#if mobile && hasRowActions}
+    <BottomSheet bind:open={opcoesAberto} title={tituloOpcoes(opcoesRow)} cancelText="Fechar">
+      {#if opcoesRow}
+        {@const linhaOpcoes = opcoesRow}
+        <!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
+        <div class="vtur-row-options grid gap-2" on:click={fecharAposAcao}>
+          {#if onRowClick}
+            <Button variant="secondary" on:click={() => onRowClick?.(linhaOpcoes)}>Abrir</Button>
+          {/if}
+          <slot name="row-actions" row={linhaOpcoes} />
+          <slot name="actions" row={linhaOpcoes} />
+          <slot name="row-actions-cell" row={linhaOpcoes} />
+        </div>
+      {/if}
+    </BottomSheet>
+  {/if}
 </Card>

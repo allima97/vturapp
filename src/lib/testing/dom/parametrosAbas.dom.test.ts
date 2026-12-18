@@ -24,6 +24,13 @@ import RegrasFinanceiro from '../../../routes/(app)/financeiro/regras/+page.svel
 import Lgpd from '../../../routes/(app)/admin/lgpd/+page.svelte';
 import TabsHarness from './harness/RoteiroTabsHarness.svelte';
 
+// O painel de opções (bottom sheet) usa ResizeObserver, que o jsdom não tem.
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+} as unknown as typeof ResizeObserver;
+
 afterEach(() => {
   vi.resetAllMocks();
   vi.unstubAllGlobals();
@@ -86,12 +93,16 @@ it('abre as ações de solicitações pendentes no mobile sem alterar as conclu�
   try {
     await vi.waitFor(() => expect(target.querySelectorAll('tbody tr')).toHaveLength(2));
     const [pending, completed] = target.querySelectorAll<HTMLTableRowElement>('tbody tr');
-    expect(pending.getAttribute('aria-expanded')).toBe('false');
-    expect(completed.hasAttribute('aria-expanded')).toBe(false);
+    // Mobile: cartão sem botões; tocar abre o painel de opções do registro.
+    expect(pending.querySelectorAll('button')).toHaveLength(0);
+    expect(pending.getAttribute('data-opcoes')).toBe('true');
+    expect(completed.hasAttribute('data-opcoes')).toBe(false);
     pending.click();
     flushSync();
-    expect(pending.getAttribute('aria-expanded')).toBe('true');
-    pending.querySelector('button')!.click();
+    await vi.waitFor(() =>
+      expect(document.querySelector('.vtur-row-options button')).not.toBeNull()
+    );
+    document.querySelector<HTMLButtonElement>('.vtur-row-options button')!.click();
     flushSync();
     expect(target.textContent).toContain('Responder Solicitação');
     // O selo de status é HTML sanitizado de forma assíncrona (DOMPurify).

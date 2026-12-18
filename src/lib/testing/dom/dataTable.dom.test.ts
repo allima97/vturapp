@@ -4,6 +4,13 @@ import { flushSync, mount, tick, unmount } from 'svelte';
 import DataTable from '$lib/components/ui/DataTable.svelte';
 import DataTableActionsHarness from './harness/DataTableActionsHarness.svelte';
 
+// O painel de opções (bottom sheet) usa ResizeObserver, que o jsdom não tem.
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+} as unknown as typeof ResizeObserver;
+
 let app: ReturnType<typeof mount> | null = null;
 let target: HTMLElement | null = null;
 
@@ -49,7 +56,14 @@ describe('DataTable: acessibilidade', () => {
   });
 
   describe('DataTable: ações dos cartões', () => {
-    it('revela ações no mobile sem executar a abertura e permite acioná-las por teclado', () => {
+    // Mobile: cartão sem botões; tocar (ou Enter) abre o painel de opções do registro.
+    const painel = () => document.querySelector<HTMLElement>('.vtur-row-options');
+    const botaoNoPainel = (texto: string) =>
+      [...(painel()?.querySelectorAll('button') ?? [])].find(
+        (b) => b.textContent?.trim() === texto
+      ) as HTMLButtonElement | undefined;
+
+    it('no mobile o cartão não tem botões e abre o painel de opções', async () => {
       vi.stubGlobal('innerWidth', 375);
       const onOpen = vi.fn();
       const onDelete = vi.fn();
@@ -59,20 +73,20 @@ describe('DataTable: acessibilidade', () => {
       flushSync();
 
       const [first, second] = target.querySelectorAll<HTMLTableRowElement>('tbody tr');
-      expect(first.getAttribute('aria-expanded')).toBe('false');
+      expect(first.querySelectorAll('button')).toHaveLength(0);
+      expect(first.getAttribute('data-opcoes')).toBe('true');
       first.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
       flushSync();
-      expect(first.getAttribute('aria-expanded')).toBe('true');
+      await vi.waitFor(() => expect(painel()).not.toBeNull());
       expect(onOpen).not.toHaveBeenCalled();
-      (first.querySelector('button') as HTMLButtonElement).click();
+      botaoNoPainel('Abrir')!.click();
       expect(onOpen).toHaveBeenCalledWith({ id: 'a', nome: 'Ana' });
-      (first.querySelectorAll('button')[1] as HTMLButtonElement).click();
-      expect(onDelete).toHaveBeenCalledWith({ id: 'a', nome: 'Ana' });
 
       second.click();
       flushSync();
-      expect(first.getAttribute('aria-expanded')).toBe('false');
-      expect(second.getAttribute('aria-expanded')).toBe('true');
+      await vi.waitFor(() => expect(botaoNoPainel('Excluir')).toBeTruthy());
+      botaoNoPainel('Excluir')!.click();
+      expect(onDelete).toHaveBeenCalledWith({ id: 'b', nome: 'Bruno' });
     });
 
     it('mantém a abertura direta da linha no desktop', () => {
@@ -91,7 +105,7 @@ describe('DataTable: acessibilidade', () => {
       expect(row.hasAttribute('aria-expanded')).toBe(false);
     });
 
-    it('permite revelar ações mesmo quando a linha não tem página de detalhes', () => {
+    it('abre o painel mesmo quando a linha não tem página de detalhes', async () => {
       vi.stubGlobal('innerWidth', 375);
       const onDelete = vi.fn();
       target = document.createElement('div');
@@ -105,9 +119,9 @@ describe('DataTable: acessibilidade', () => {
       const row = target.querySelector<HTMLTableRowElement>('tbody tr')!;
       row.click();
       flushSync();
-      expect(row.getAttribute('aria-expanded')).toBe('true');
-      expect(row.querySelectorAll('button')).toHaveLength(1);
-      row.querySelector('button')!.click();
+      await vi.waitFor(() => expect(painel()).not.toBeNull());
+      expect(botaoNoPainel('Abrir')).toBeUndefined();
+      botaoNoPainel('Excluir')!.click();
       expect(onDelete).toHaveBeenCalledWith({ id: 'a', nome: 'Ana' });
     });
 
@@ -122,8 +136,8 @@ describe('DataTable: acessibilidade', () => {
       });
       flushSync();
       const [first, second] = target.querySelectorAll<HTMLTableRowElement>('tbody tr');
-      expect(first.getAttribute('aria-expanded')).toBe('false');
-      expect(second.hasAttribute('aria-expanded')).toBe(false);
+      expect(first.getAttribute('data-opcoes')).toBe('true');
+      expect(second.hasAttribute('data-opcoes')).toBe(false);
       second.click();
       expect(onOpen).toHaveBeenCalledWith({ id: 'b', nome: 'Bruno' });
     });
@@ -138,10 +152,11 @@ describe('DataTable: acessibilidade', () => {
       });
       flushSync();
       const row = target.querySelector<HTMLTableRowElement>('tbody tr')!;
-      expect(row.hasAttribute('aria-expanded')).toBe(false);
+      expect(row.hasAttribute('data-opcoes')).toBe(false);
       expect(row.hasAttribute('tabindex')).toBe(false);
       row.click();
-      expect(row.hasAttribute('aria-expanded')).toBe(false);
+      flushSync();
+      expect(painel()).toBeNull();
     });
   });
 
