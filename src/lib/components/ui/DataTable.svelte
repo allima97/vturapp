@@ -46,6 +46,8 @@
 
   type SeloCartao = { texto: string; classe?: string };
   type CartaoMobile = {
+    // Linha simples acima do título (ex.: número do documento).
+    sobretitulo?: string | null;
     titulo: string;
     selo?: SeloCartao | null;
     // Cada linha: partes unidas por " · ", ou um selo em linha própria ({ selo }).
@@ -689,6 +691,9 @@
                 {#if mobile && mobileCard}
                   {@const cartao = mobileCard(row)}
                   <td colspan={columns.length} class="vtur-cartao-mobile">
+                    {#if cartao.sobretitulo}
+                      <span class="vtur-cartao-mobile__linha">{cartao.sobretitulo}</span>
+                    {/if}
                     <div class="vtur-cartao-mobile__topo">
                       <span class="vtur-cartao-mobile__titulo">{cartao.titulo || '-'}</span>
                       {#if cartao.selo?.texto}

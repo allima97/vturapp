@@ -51,16 +51,16 @@
     fechado: 'Convertido em Venda'
   };
 
-  // Card do mobile, um dado por linha: cliente, número, situação, descrição, valor e validade.
+  // Card do mobile, um dado por linha: número, cliente, descrição, valor, validade e situação.
   function cartaoOrcamento(o: Orcamento) {
     return {
+      sobretitulo: o.codigo,
       titulo: o.cliente || 'Cliente não informado',
       linhas: [
-        [o.codigo],
-        { selo: { texto: STATUS_ROTULO[o.status] || o.status, classe: STATUS_ESTILO[o.status] } },
         [o.destino],
         [formatCurrency(o.valor_total)],
-        [o.data_validade ? `Validade ${formatDate(o.data_validade)}` : null]
+        [o.data_validade ? `Validade ${formatDate(o.data_validade)}` : null],
+        { selo: { texto: STATUS_ROTULO[o.status] || o.status, classe: STATUS_ESTILO[o.status] } }
       ]
     };
   }
