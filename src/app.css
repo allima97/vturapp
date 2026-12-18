@@ -1426,6 +1426,33 @@ body {
   box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.02);
 }
 
+/* Campo com ícone (à esquerda) ou ação (à direita): o espaço reservado ao ícone precisa
+   vencer o px-4 acima — sem isso o texto começava por baixo do ícone em todo o sistema. */
+.vtur-input:is(input, select, textarea):is(.pl-9, .ps-9) {
+  padding-left: 2.25rem;
+  padding-inline-start: 2.25rem;
+}
+.vtur-input:is(input, select, textarea):is(.pl-10, .ps-10, .vtur-input--search) {
+  padding-left: 2.5rem;
+  padding-inline-start: 2.5rem;
+}
+.vtur-input:is(input, select, textarea):is(.pl-11, .ps-11) {
+  padding-left: 2.75rem;
+  padding-inline-start: 2.75rem;
+}
+.vtur-input:is(input, select, textarea):is(.pr-9, .pe-9) {
+  padding-right: 2.25rem;
+  padding-inline-end: 2.25rem;
+}
+.vtur-input:is(input, select, textarea):is(.pr-10, .pe-10) {
+  padding-right: 2.5rem;
+  padding-inline-end: 2.5rem;
+}
+.vtur-input:is(input, select, textarea):is(.pr-11, .pe-11) {
+  padding-right: 2.75rem;
+  padding-inline-end: 2.75rem;
+}
+
 /* Select estilizado */
 select.vtur-input {
   @apply appearance-none bg-no-repeat pr-10;
