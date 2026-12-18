@@ -42,3 +42,16 @@ describe('rotularBotoesSoIcone', () => {
     expect(abrir.textContent?.trim()).toBe('Abrir');
   });
 });
+
+describe('ações destrutivas no painel', () => {
+  it('marca Excluir/Remover para ficarem em vermelho', () => {
+    const raiz = document.createElement('div');
+    raiz.innerHTML =
+      '<button aria-label="Excluir roteiro"><svg></svg></button><button><svg></svg> Editar</button><button>Remover item</button>';
+    rotularBotoesSoIcone(raiz);
+    const [excluir, editar, remover] = raiz.querySelectorAll('button');
+    expect(excluir.dataset.acao).toBe('perigo');
+    expect(editar.dataset.acao).toBeUndefined();
+    expect(remover.dataset.acao).toBe('perigo');
+  });
+});

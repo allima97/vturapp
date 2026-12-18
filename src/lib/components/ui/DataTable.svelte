@@ -9,7 +9,9 @@
     Download,
     ArrowUpDown,
     ArrowUp,
-    ArrowDown
+    ArrowDown,
+    Eye,
+    X
   } from '$lib/icons';
   import Button from './Button.svelte';
   import Checkbox from './Checkbox.svelte';
@@ -792,12 +794,22 @@
         <!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
         <div class="vtur-row-options grid gap-2" on:click={fecharAposAcao} use:botoesComRotulo>
           {#if onRowClick}
-            <Button variant="secondary" on:click={() => onRowClick?.(linhaOpcoes)}>Abrir</Button>
+            <Button
+              variant="secondary"
+              class_name="vtur-row-options__abrir"
+              on:click={() => onRowClick?.(linhaOpcoes)}
+            >
+              <Eye size={16} class="mr-2" />
+              Abrir
+            </Button>
           {/if}
           <slot name="row-actions" row={linhaOpcoes} />
           <slot name="actions" row={linhaOpcoes} />
           <slot name="row-actions-cell" row={linhaOpcoes} />
-          <Button variant="secondary" class_name="vtur-row-options__fechar">Fechar</Button>
+          <Button variant="secondary" class_name="vtur-row-options__fechar">
+            <X size={16} class="mr-2" />
+            Fechar
+          </Button>
         </div>
       {/if}
     </BottomSheet>

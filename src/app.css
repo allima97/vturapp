@@ -3030,14 +3030,27 @@ thead.bg-slate-50 td {
   outline: none !important;
   box-shadow: none !important;
 }
-.vtur-row-options .vtur-row-options__fechar {
-  margin-top: 0.25rem;
-  color: #64748b !important;
+.vtur-row-options :is(button, a.vtur-button) svg {
+  flex-shrink: 0;
 }
-.vtur-row-options :is(button, a.vtur-button)[aria-label^='Excluir'],
-.vtur-row-options :is(button, a.vtur-button)[title^='Excluir'] {
-  color: #dc2626 !important;
+/* Abrir: ação principal, na cor do sistema. */
+.vtur-row-options :is(button, a.vtur-button).vtur-row-options__abrir {
+  background: var(--vtur-primary-600, #4f46e5) !important;
+  border-color: var(--vtur-primary-600, #4f46e5) !important;
+  color: #fff !important;
+}
+/* Ações destrutivas (Excluir, Remover…): vermelho. */
+.vtur-row-options :is(button, a.vtur-button)[data-acao='perigo'] {
+  background: #fef2f2 !important;
   border-color: #fecaca !important;
+  color: #dc2626 !important;
+}
+/* Fechar: discreto, separado das ações por um respiro (sem linha). */
+.vtur-row-options :is(button, a.vtur-button).vtur-row-options__fechar {
+  margin-top: 0.25rem;
+  background: #f1f5f9 !important;
+  border-color: #f1f5f9 !important;
+  color: #64748b !important;
 }
 
 /* Estado vazio: ícone sempre centralizado no box, em qualquer contexto (inclusive dentro

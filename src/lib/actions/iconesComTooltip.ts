@@ -50,8 +50,14 @@ export function iconesComTooltip(node: HTMLElement) {
  * O inverso, para o painel de opções do mobile: botão só com ícone ganha o nome
  * (aria-label/title) escrito ao lado, para ficar no padrão "ícone + texto" em largura total.
  */
+const ACAO_DESTRUTIVA = /^(excluir|remover|apagar|deletar|cancelar venda|inativar)/i;
+
 export function rotularBotoesSoIcone(raiz: HTMLElement) {
   for (const el of raiz.querySelectorAll<HTMLElement>(SELETOR)) {
+    // Marca ações destrutivas (Excluir, Remover…) para o painel pintá-las de vermelho.
+    const rotulo =
+      textoDoBotao(el) || el.getAttribute('aria-label') || el.getAttribute('title') || '';
+    if (ACAO_DESTRUTIVA.test(rotulo.trim())) el.dataset.acao = 'perigo';
     if (textoDoBotao(el) || el.querySelector('[data-rotulo-auto]')) continue;
     const nome = (el.getAttribute('aria-label') || el.getAttribute('title') || '').trim();
     if (!nome) continue;
