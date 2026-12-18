@@ -1346,7 +1346,13 @@
       {#if loading}
         <LoadingState />
       {:else if vendasAgg.timeline.length === 0}
-        <EmptyState size="sm" title="Nenhuma venda no período" />
+        <EmptyState
+          size="sm"
+          icon={ShoppingCart}
+          title="Nenhuma venda no período"
+          actionLabel="Lançar venda"
+          onAction={() => goto('/vendas/nova')}
+        />
       {:else}
         <ChartJS type="line" data={timelineChartData} height={200} />
       {/if}
@@ -1367,7 +1373,7 @@
           {#if loading}
             <LoadingState />
           {:else if vendasAgg.topDestinos.length === 0}
-            <EmptyState size="sm" title="Nenhum destino no período" />
+            <EmptyState size="sm" icon={MapPin} title="Nenhum destino no período" />
           {:else}
             <div class="divide-y divide-slate-100">
               {#each vendasAgg.topDestinos.slice(0, 5) as destino, i}
@@ -1401,7 +1407,7 @@
           {#if loading}
             <LoadingState />
           {:else if vendasAgg.porProduto.length === 0}
-            <EmptyState size="sm" title="Nenhum produto no período" />
+            <EmptyState size="sm" icon={BarChart2} title="Nenhum produto no período" />
           {:else}
             <ChartJS type="bar" data={produtoChartData} height={220} />
           {/if}
@@ -1430,7 +1436,7 @@
           </div>
           <a
             href="/operacao/viagens"
-            class="flex items-center gap-1 text-sm font-medium text-indigo-600 transition-colors hover:text-indigo-800"
+            class="flex shrink-0 items-center gap-1 text-sm font-medium whitespace-nowrap text-indigo-600 transition-colors hover:text-indigo-800"
           >
             Ver todas <span class="text-base">→</span>
           </a>
@@ -1439,7 +1445,7 @@
           {#if loading}
             <LoadingState />
           {:else if viagens.length === 0}
-            <EmptyState size="sm" title="Nenhuma viagem próxima" />
+            <EmptyState size="sm" icon={Plane} title="Nenhuma viagem próxima" />
           {:else}
             <div class="space-y-3">
               {#each viagens.slice(0, 5) as v}
@@ -1510,7 +1516,7 @@
           </div>
           <a
             href="/operacao/acompanhamento"
-            class="flex items-center gap-1 text-sm font-medium text-indigo-600 transition-colors hover:text-indigo-800"
+            class="flex shrink-0 items-center gap-1 text-sm font-medium whitespace-nowrap text-indigo-600 transition-colors hover:text-indigo-800"
           >
             Ver todas <span class="text-base">→</span>
           </a>
@@ -1519,7 +1525,7 @@
           {#if loading}
             <LoadingState />
           {:else if followUps.length === 0}
-            <EmptyState size="sm" title="Nenhum follow-up pendente" />
+            <EmptyState size="sm" icon={MessageCircle} title="Nenhum follow-up pendente" />
           {:else}
             <div class="space-y-3">
               {#each followUps.slice(0, 5) as fu, i}
@@ -1610,7 +1616,7 @@
           {#if loading}
             <LoadingState />
           {:else if aniversariantes.length === 0}
-            <EmptyState size="sm" title="Nenhum aniversariante este mês" />
+            <EmptyState size="sm" icon={Gift} title="Nenhum aniversariante este mês" />
           {:else}
             <div class="space-y-1">
               {#each aniversariantes.slice(0, 5) as aniv}
@@ -1688,7 +1694,7 @@
         {#if loading}
           <LoadingState />
         {:else if activityFeed.length === 0}
-          <EmptyState size="sm" title="Nenhuma atividade recente" />
+          <EmptyState size="sm" icon={Clock} title="Nenhuma atividade recente" />
         {:else}
           <div class="space-y-0">
             {#each activityFeed as item, idx}
@@ -1743,7 +1749,7 @@
           </div>
           <a
             href="/orcamentos"
-            class="flex items-center gap-1 text-sm font-medium text-indigo-600 transition-colors hover:text-indigo-800"
+            class="flex shrink-0 items-center gap-1 text-sm font-medium whitespace-nowrap text-indigo-600 transition-colors hover:text-indigo-800"
           >
             Ver todos <span class="text-base">→</span>
           </a>
@@ -1752,7 +1758,13 @@
           {#if loading}
             <LoadingState />
           {:else if orcamentos.length === 0}
-            <EmptyState size="sm" title="Nenhum orçamento no período" />
+            <EmptyState
+              size="sm"
+              icon={FileText}
+              title="Nenhum orçamento no período"
+              actionLabel="Criar orçamento"
+              onAction={() => goto('/orcamentos/novo')}
+            />
           {:else}
             <div class="space-y-2">
               {#each orcamentos.slice(0, 5) as orc}
@@ -1819,7 +1831,13 @@
           {#if loading}
             <LoadingState />
           {:else if consultorias.length === 0}
-            <EmptyState size="sm" title="Nenhuma consultoria agendada" />
+            <EmptyState
+              size="sm"
+              icon={Calendar}
+              title="Nenhuma consultoria agendada"
+              actionLabel="Agendar consultoria"
+              onAction={() => goto('/consultoria-online')}
+            />
           {:else}
             <div class="grid grid-cols-1 gap-3">
               {#each consultorias.slice(0, 6) as c}

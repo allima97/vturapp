@@ -387,15 +387,6 @@
   ]}
 />
 
-<div class="mb-6 flex flex-wrap items-center justify-between gap-3">
-  <div>
-    <p class="text-sm text-slate-500">
-      Seus clientes por situação. <strong>Ativo</strong> é quem comprou nos últimos 12 meses;
-      <strong>em negociação</strong>, quem tem orçamento em aberto e ainda não comprou.
-    </p>
-  </div>
-</div>
-
 {#if errorMessage}
   <div
     role="alert"
@@ -415,6 +406,7 @@
   />
   <KPICard
     title="Clientes ativos"
+    hint="Comprou nos últimos 12 meses."
     value={statusAtivos}
     color="operacao"
     icon={Users}
@@ -422,6 +414,7 @@
   />
   <KPICard
     title="Em negociação"
+    hint="Tem orçamento em aberto e ainda não comprou."
     value={clientesEmNegociacao}
     color="financeiro"
     icon={Clock}

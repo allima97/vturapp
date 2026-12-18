@@ -40,6 +40,7 @@
   let filtroPeriodo = '';
   let somenteCriticos = false;
   let somenteProntosVenda = false;
+  let somenteVencidos = false;
 
   let abortController: AbortController | null = null;
   const STATUS_SEM_FOLLOW_UP = new Set(['fechado', 'rejeitado', 'expirado']);
@@ -53,6 +54,14 @@
   function getDiasParaValidade(value: string | null | undefined) {
     if (!value) return Number.POSITIVE_INFINITY;
     return diffDaysISODate(todayISODateLocal(), value) ?? Number.POSITIVE_INFINITY;
+  }
+
+  // Proposta em aberto com a validade vencida passa a aparecer como "Expirado" sozinha.
+  const STATUS_EM_ABERTO = new Set(['novo', 'pendente', 'enviado']);
+  function aplicarExpiracao(item: Orcamento): Orcamento {
+    if (!STATUS_EM_ABERTO.has(item.status)) return item;
+    if (!item.data_validade || getDiasParaValidade(item.data_validade) >= 0) return item;
+    return { ...item, status: 'expirado' };
   }
 
   function isExpirando(item: Orcamento) {
@@ -126,7 +135,9 @@
   );
   $: criticosCount = orcamentosAgregados.criticos;
   $: prontosVendaCount = orcamentosAgregados.prontosVenda;
+  $: vencidosCount = orcamentosFiltrados.filter((o) => o.status === 'expirado').length;
   $: orcamentosVisiveis = orcamentosFiltrados.filter((o) => {
+    if (somenteVencidos && o.status !== 'expirado') return false;
     if (somenteCriticos && !isCritico(o)) return false;
     if (somenteProntosVenda && !isProntoParaVenda(o)) return false;
     return true;
@@ -160,16 +171,21 @@
     errorMessage = null;
 
     try {
+      // "Expirado" também é calculado aqui (validade vencida), então o filtro desses
+      // status é feito na tela depois de aplicar a expiração.
+      const filtroLocal = ['expirado', 'novo', 'pendente', 'enviado'].includes(filtroStatus);
       const payload = await apiGet<Orcamento[]>(
         '/api/v1/orcamentos/list',
         {
-          status: filtroStatus,
+          status: filtroLocal ? '' : filtroStatus,
           periodo: filtroPeriodo
         },
         abortController.signal
       );
-      const items = Array.isArray(payload) ? payload : [];
-      orcamentosFiltrados = sortOrcamentosPorCriacao(items);
+      const items = (Array.isArray(payload) ? payload : []).map(aplicarExpiracao);
+      orcamentosFiltrados = sortOrcamentosPorCriacao(
+        filtroLocal ? items.filter((o) => o.status === filtroStatus) : items
+      );
     } catch (err: unknown) {
       if (err instanceof DOMException && err.name === 'AbortError') return;
       const msg = toUserMessage(err, 'Erro ao carregar orçamentos.');
@@ -367,7 +383,7 @@
 
 <PageHeader
   title="Orçamentos"
-  subtitle="Acompanhe o pipeline de propostas com uma leitura mais limpa, profissional e orientada à decisão."
+  subtitle="Acompanhe as propostas: follow-up, vencimento e conversão em venda."
   color="orcamentos"
   breadcrumbs={[{ label: 'Orçamentos' }]}
   actions={[
@@ -379,15 +395,6 @@
     }
   ]}
 />
-
-<div class="mb-6 flex flex-wrap items-center justify-between gap-3">
-  <div>
-    <p class="text-xs font-semibold tracking-[0.14em] text-slate-400 uppercase">Painel executivo</p>
-    <p class="text-sm text-slate-500">
-      Resumo do pipeline com foco em follow-up, vencimento e conversão em venda.
-    </p>
-  </div>
-</div>
 
 {#if errorMessage}
   <div
@@ -447,7 +454,10 @@
     class_name="rounded-full"
     on:click={() => {
       somenteCriticos = !somenteCriticos;
-      if (somenteCriticos) somenteProntosVenda = false;
+      if (somenteCriticos) {
+        somenteProntosVenda = false;
+        somenteVencidos = false;
+      }
     }}
   >
     {#if somenteCriticos}
@@ -464,7 +474,10 @@
     class_name="rounded-full"
     on:click={() => {
       somenteProntosVenda = !somenteProntosVenda;
-      if (somenteProntosVenda) somenteCriticos = false;
+      if (somenteProntosVenda) {
+        somenteCriticos = false;
+        somenteVencidos = false;
+      }
     }}
   >
     {#if somenteProntosVenda}
@@ -474,7 +487,27 @@
     {/if}
   </Button>
 
-  {#if somenteCriticos || somenteProntosVenda}
+  <Button
+    variant={somenteVencidos ? 'selected' : 'secondary'}
+    size="sm"
+    color="red"
+    class_name="rounded-full"
+    on:click={() => {
+      somenteVencidos = !somenteVencidos;
+      if (somenteVencidos) {
+        somenteCriticos = false;
+        somenteProntosVenda = false;
+      }
+    }}
+  >
+    {#if somenteVencidos}
+      Mostrando vencidos ({vencidosCount})
+    {:else}
+      Ver vencidos ({vencidosCount})
+    {/if}
+  </Button>
+
+  {#if somenteCriticos || somenteProntosVenda || somenteVencidos}
     <Button
       variant="secondary"
       size="sm"
@@ -482,18 +515,12 @@
       on:click={() => {
         somenteCriticos = false;
         somenteProntosVenda = false;
+        somenteVencidos = false;
       }}
     >
       Limpar filtro rápido
     </Button>
   {/if}
-</div>
-
-<div
-  class="rounded-vtur-xl shadow-vtur-lg mb-6 border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-800"
->
-  A lista exibe os orçamentos <strong>mais recentes primeiro</strong>. Use os filtros rápidos para
-  ver apenas críticos ou prontos para venda.
 </div>
 
 <DataTable

@@ -5,6 +5,8 @@
   export let title: string;
   export let value: string | number = '';
   export let subtitle: string = '';
+  /** Explicação curta do indicador, mostrada num (?) com tooltip ao lado do título. */
+  export let hint: string = '';
   export let loading: boolean = false;
   export let icon: ComponentType | null = null;
   export let color:
@@ -72,14 +74,19 @@
 
     <!-- Texto -->
     <div class="min-w-0 flex-1">
-      <p
-        class="mb-1 text-[0.68rem] font-semibold tracking-widest text-slate-500 uppercase sm:text-[0.72rem]"
-      >
-        {title}
+      <!-- Mesmo formato de rótulo em todas as telas: título normal, sem caixa alta. -->
+      <p class="mb-1 flex items-center gap-1 text-sm font-medium text-slate-500">
+        <span class="truncate">{title}</span>
+        {#if hint}
+          <span
+            class="inline-flex h-4 w-4 shrink-0 cursor-help items-center justify-center rounded-full bg-slate-100 text-[10px] font-bold text-slate-500"
+            title={hint}
+            aria-label={hint}
+            role="img">?</span
+          >
+        {/if}
       </p>
-      <p
-        class="truncate text-lg leading-none font-bold tracking-tight text-slate-900 sm:text-[1.6rem]"
-      >
+      <p class="truncate text-2xl leading-tight font-bold tracking-tight text-slate-900">
         {value}
       </p>
       {#if subtitle}

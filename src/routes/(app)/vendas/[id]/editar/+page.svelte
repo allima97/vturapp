@@ -7,13 +7,13 @@
   import EtapaPagamentos from './_components/EtapaPagamentos.svelte';
   import EtapaRecibos from './_components/EtapaRecibos.svelte';
   import EtapaResumo from './_components/EtapaResumo.svelte';
-  import EtapasNavegacao from './_components/EtapasNavegacao.svelte';
+  import Stepper from '$lib/components/ui/Stepper.svelte';
+  import EtapasAcoes from '$lib/components/ui/EtapasAcoes.svelte';
   import { vendasGeograficasAtivas } from '$lib/config/destinosGeograficos';
   import { criarEstadoCidadeGeografica } from '$lib/features/vendas/cidadeGeograficaEstado';
   import { toast } from '$lib/stores/ui';
   import { toUserMessage } from '$lib/utils/errors';
   import { todayISODateLocal } from '$lib/date';
-  import { ArrowLeft, Save } from '$lib/icons';
   import {
     adicionarParcela,
     createPagamento,
@@ -1039,7 +1039,12 @@
 {#if loading}
   <LoadingState />
 {:else}
-  <EtapasNavegacao {currentStep} {goStep} />
+  <Stepper
+    steps={['Dados da venda', 'Recibos', 'Forma de pagamento']}
+    current={currentStep}
+    onSelect={goStep}
+    ariaLabel="Etapas da edição da venda"
+  />
 
   <form class="space-y-6" on:submit|preventDefault={handleSubmit}>
     {#if currentStep === 0}
@@ -1100,31 +1105,14 @@
       />
     {/if}
 
-    <div class="flex items-center justify-between gap-3">
-      <div class="flex gap-3">
-        <Button type="button" variant="secondary" on:click={() => goto('/vendas')}>
-          <ArrowLeft size={16} class="mr-2" />Voltar
-        </Button>
-      </div>
-      <div class="flex items-center gap-3">
-        {#if currentStep > 0}
-          <Button type="button" variant="secondary" on:click={() => goStep(currentStep - 1)}
-            >Etapa anterior</Button
-          >
-        {/if}
-        {#if currentStep < 2}
-          <Button
-            type="button"
-            variant="primary"
-            color="vendas"
-            on:click={() => goStep(currentStep + 1)}>Próxima etapa</Button
-          >
-        {:else}
-          <Button type="submit" variant="primary" color="vendas" loading={saving}
-            ><Save size={16} class="mr-2" /> Salvar alterações</Button
-          >
-        {/if}
-      </div>
-    </div>
+    <EtapasAcoes
+      current={currentStep}
+      total={3}
+      {saving}
+      submitLabel="Salvar alterações"
+      onCancel={() => goto('/vendas')}
+      onBack={() => goStep(currentStep - 1)}
+      onNext={() => goStep(currentStep + 1)}
+    />
   </form>
 {/if}

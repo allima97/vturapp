@@ -9,9 +9,8 @@
     FieldTextarea,
     FormPanel
   } from '$lib/components/ui';
-  import { ArrowLeft, CreditCard, Plus, Save, Trash2 } from '$lib/icons';
+  import { CreditCard, Plus, Trash2 } from '$lib/icons';
   import { formatMoney } from '$lib/features/vendas/form';
-  import { goto } from '$app/navigation';
   import type { criarEstadoCidadeGeografica } from '$lib/features/vendas/cidadeGeograficaEstado';
   import type { Cliente, Option, PagamentoForm, ReciboForm, VendaForm } from './tipos';
 
@@ -19,8 +18,6 @@
   export let venda: VendaForm;
   export let errors: Record<string, string>;
   export let formasPagamento: Option[];
-  export let saving: boolean;
-  export let currentStep: number;
   export let totalPagamentos: number;
   export let totalRecibos: number;
   export let totalTaxas: number;
@@ -29,7 +26,6 @@
   export let vendaStatusOptions: Array<{ value: string; label: string }>;
   export let addPagamento: () => void;
   export let addParcela: (index: number) => void;
-  export let goStep: (nextStep: number) => void;
   export let rebuildParcelas: (index: number) => void;
   export let removePagamento: (index: number) => void;
   export let removeParcela: (index: number, parcelaIndex: number) => void;
@@ -309,23 +305,3 @@
     placeholder="Observações internas da venda"
   />
 </FormPanel>
-
-<div class="flex items-center gap-3">
-  <Button type="button" variant="secondary" on:click={() => goto('/vendas')}>
-    <ArrowLeft size={16} class="mr-2" />Voltar
-  </Button>
-  {#if currentStep > 0}
-    <Button type="button" variant="secondary" on:click={() => goStep(currentStep - 1)}
-      >Etapa anterior</Button
-    >
-  {/if}
-  {#if currentStep < 2}
-    <Button type="button" variant="primary" color="vendas" on:click={() => goStep(currentStep + 1)}
-      >Próxima etapa</Button
-    >
-  {:else}
-    <Button type="submit" variant="primary" color="vendas" loading={saving}
-      ><Save size={16} class="mr-2" /> Salvar venda</Button
-    >
-  {/if}
-</div>

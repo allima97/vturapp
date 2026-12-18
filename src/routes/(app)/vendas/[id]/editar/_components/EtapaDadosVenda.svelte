@@ -64,9 +64,6 @@
             'Cliente selecionado'}
         </p>
       {/if}
-      {#if errors.cliente_id}<p role="alert" class="mt-1 text-xs text-red-600">
-          {errors.cliente_id}
-        </p>{/if}
     </div>
 
     <div>
