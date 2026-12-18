@@ -3200,9 +3200,11 @@ thead.bg-slate-50 td {
    ícone + texto, mesmo tamanho e borda; ações destrutivas em vermelho.
    Vale também para telas que usam botão "ghost" compacto ou só ícone. */
 @media (min-width: 641px) {
-  /* Coluna Ações centralizada (título e botões). */
+  /* Coluna Ações centralizada (título e botões) e só da largura dos botões,
+     encostada no fim da tabela (width: 1% + nowrap faz a coluna "abraçar" o conteúdo). */
   td.vtur-table-row-actions,
   th.vtur-table-acoes-th {
+    width: 1%;
     white-space: nowrap;
     text-align: center !important;
   }
