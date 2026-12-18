@@ -504,23 +504,26 @@ it('mostra passageiro, quantidade, data e rota na lista sem inventar conexões',
     'ABC123',
     'José Exemplo',
     '4',
-    '27/01/2027 Próximo',
-    'Orlando / São Paulo'
+    '27/01/2027',
+    'Orlando / São Paulo',
+    'Próximo'
   ]);
   expect(cells(1)).toEqual([
     'DEF456',
     'Ana Exemplo',
     '1',
-    '28/01/2027 Próximo',
-    'AAA / BBB e CCC / DDD'
+    '28/01/2027',
+    'AAA / BBB e CCC / DDD',
+    'Próximo'
   ]);
   await vi.waitFor(() =>
     expect(cells(2)).toEqual([
       'GHI789',
       'Maria Exemplo',
       '2',
-      '30/01/2027 Próximo',
-      'Orlando / São Paulo'
+      '30/01/2027',
+      'Orlando / São Paulo',
+      'Próximo'
     ])
   );
   expect(cells(3)).toEqual([
@@ -528,7 +531,8 @@ it('mostra passageiro, quantidade, data e rota na lista sem inventar conexões',
     'Passageiro não informado',
     '0',
     'Data não informada',
-    'Rota não informada'
+    'Rota não informada',
+    '-'
   ]);
   await unmount(app);
 });

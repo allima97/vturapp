@@ -233,12 +233,17 @@
       key: 'data_voo',
       label: 'Data do voo',
       sortable: true,
+      formatter: (_valor: never, linha: LinhaLista) => escapeHtml(linha.data_label)
+    },
+    { key: 'rota', label: 'Rota', sortable: true },
+    {
+      key: 'situacao',
+      label: 'Situação',
       formatter: (_valor: never, linha: LinhaLista) =>
         linha.situacao === 'sem-data'
-          ? escapeHtml(linha.data_label)
-          : `<span>${escapeHtml(linha.data_label)}</span> <span class="ml-1 inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium ${BADGE_SITUACAO[linha.situacao]}">${escapeHtml(ROTULO_SITUACAO[linha.situacao])}</span>`
-    },
-    { key: 'rota', label: 'Rota', sortable: true }
+          ? '-'
+          : `<span class="inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium ${BADGE_SITUACAO[linha.situacao]}">${escapeHtml(ROTULO_SITUACAO[linha.situacao])}</span>`
+    }
   ];
 
   function abrirPassagem(itemId: string) {
