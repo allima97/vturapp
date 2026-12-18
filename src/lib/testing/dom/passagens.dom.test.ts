@@ -106,7 +106,10 @@ it('abre o cartão pelo teclado e permite excluir nos detalhes', async () => {
     const row = target.querySelector<HTMLTableRowElement>('tbody tr[tabindex]')!;
     expect(row.textContent).toContain('Maria Exemplo');
     expect(row.textContent).toContain('27/01/2027');
-    expect(row.querySelector('button')).toBeNull();
+    // Única ação da linha: o "Abrir" padrão das listas.
+    expect([...row.querySelectorAll('button')].map((b) => b.textContent?.trim())).toEqual([
+      'Abrir'
+    ]);
     row.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     flushSync();
     await vi.waitFor(() =>
@@ -492,9 +495,11 @@ it('mostra passageiro, quantidade, data e rota na lista sem inventar conexões',
   const app = mount(Passagens, { target });
   await vi.waitFor(() => expect(target.querySelectorAll('tbody tr[tabindex]')).toHaveLength(4));
   const cells = (index: number) =>
-    [...target.querySelectorAll('tbody tr[tabindex]')[index].querySelectorAll('td')].map((cell) =>
-      cell.textContent?.trim()
-    );
+    [
+      ...target
+        .querySelectorAll('tbody tr[tabindex]')
+        [index].querySelectorAll('td:not(.vtur-table-row-actions)')
+    ].map((cell) => cell.textContent?.trim());
   expect(cells(0)).toEqual([
     'ABC123',
     'José Exemplo',

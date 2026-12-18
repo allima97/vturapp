@@ -54,26 +54,39 @@ export function iconesComTooltip(node: HTMLElement) {
  */
 const ACAO_DESTRUTIVA = /^(excluir|remover|apagar|deletar|cancelar venda|inativar)/i;
 
-export function rotularBotoesSoIcone(raiz: HTMLElement) {
+type OpcoesRotulo = { curto?: boolean };
+
+/**
+ * Botão só com ícone ganha o nome escrito ao lado (vindo do aria-label/title que ele já tem),
+ * para ficar no padrão "ícone + texto". `curto` usa só a 1ª palavra ("Excluir roteiro" →
+ * "Excluir"), para caber na coluna Ações das tabelas; o tooltip continua com o nome completo.
+ */
+export function rotularBotoesSoIcone(raiz: HTMLElement, opcoes: OpcoesRotulo = {}) {
   for (const el of raiz.querySelectorAll<HTMLElement>(SELETOR)) {
-    // Marca ações destrutivas (Excluir, Remover…) para o painel pintá-las de vermelho.
+    // Marca ações destrutivas (Excluir, Remover…) para pintá-las de vermelho.
     const rotulo =
       textoDoBotao(el) || el.getAttribute('aria-label') || el.getAttribute('title') || '';
     if (ACAO_DESTRUTIVA.test(rotulo.trim())) el.dataset.acao = 'perigo';
     if (textoDoBotao(el) || el.querySelector('[data-rotulo-auto]')) continue;
-    const nome = (el.getAttribute('aria-label') || el.getAttribute('title') || '').trim();
+    const nome = (el.getAttribute('title') || el.getAttribute('aria-label') || '').trim();
     if (!nome) continue;
     const span = document.createElement('span');
     span.dataset.rotuloAuto = '1';
-    span.className = 'ml-2';
-    span.textContent = nome;
+    span.className = 'ml-1.5';
+    span.textContent = opcoes.curto ? nome.split(/\s+/)[0] : nome;
     el.appendChild(span);
   }
 }
 
-export function botoesComRotulo(node: HTMLElement) {
-  rotularBotoesSoIcone(node);
-  const observer = new MutationObserver(() => rotularBotoesSoIcone(node));
+export function botoesComRotulo(node: HTMLElement, opcoes: OpcoesRotulo = {}) {
+  let atual = opcoes;
+  rotularBotoesSoIcone(node, atual);
+  const observer = new MutationObserver(() => rotularBotoesSoIcone(node, atual));
   observer.observe(node, { childList: true, subtree: true });
-  return { destroy: () => observer.disconnect() };
+  return {
+    update(novas: OpcoesRotulo = {}) {
+      atual = novas;
+    },
+    destroy: () => observer.disconnect()
+  };
 }

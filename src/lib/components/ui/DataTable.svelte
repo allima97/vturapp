@@ -162,6 +162,9 @@
   $: hasRowActions = Boolean(
     $$slots['row-actions'] || $$slots.actions || $$slots['row-actions-cell']
   );
+  // Desktop: coluna Ações padrão em toda lista com ação — "Abrir" (quando a linha abre o
+  // registro) + as ações da tela, sempre ícone + texto. Espelha o painel de opções do mobile.
+  $: acoesDesktop = hasRowActions || Boolean(onRowClick);
 
   // Mobile: o cartão não tem botões. Tocar nele abre o painel de opções do registro
   // (abrir, editar, excluir…), com as mesmas ações que o desktop mostra na linha.
@@ -395,10 +398,7 @@
     0
   );
   $: skeletonRowCount = Math.max(4, Math.min(Number(currentPageSize) || 6, 8));
-  $: tableColumnCount =
-    columns.length +
-    (selectable ? 1 : 0) +
-    ($$slots['row-actions'] || $$slots.actions || $$slots['row-actions-cell'] ? 1 : 0);
+  $: tableColumnCount = columns.length + (selectable ? 1 : 0) + (acoesDesktop ? 1 : 0);
 </script>
 
 <svelte:window bind:innerWidth={viewportWidth} />
@@ -592,7 +592,7 @@
                 {/if}
               </th>
             {/each}
-            {#if $$slots['row-actions'] || $$slots.actions || $$slots['row-actions-cell']}
+            {#if acoesDesktop}
               <th class="px-6 py-3 text-right">Ações</th>
             {/if}
           </tr>
@@ -616,7 +616,7 @@
                     ></div>
                   </td>
                 {/each}
-                {#if $$slots['row-actions'] || $$slots.actions || $$slots['row-actions-cell']}
+                {#if acoesDesktop}
                   <td class="px-6 py-2">
                     <div class="ml-auto h-8 w-20 rounded-lg bg-slate-100"></div>
                   </td>
@@ -731,12 +731,19 @@
                     </td>
                   {/each}
                 {/if}
-                {#if hasRowActions && !mobile}
+                {#if acoesDesktop && !mobile}
                   <td
                     class="td-actions vtur-table-row-actions px-6 py-3 text-right"
                     on:click|stopPropagation
+                    use:botoesComRotulo={{ curto: true }}
                     use:iconesComTooltip
                   >
+                    {#if onRowClick}
+                      <Button variant="secondary" size="sm" on:click={() => onRowClick?.(row)}>
+                        <Eye size={15} class="mr-1.5" />
+                        Abrir
+                      </Button>
+                    {/if}
                     <slot name="row-actions" {row} />
                     <slot name="actions" {row} />
                     <slot name="row-actions-cell" {row} />
