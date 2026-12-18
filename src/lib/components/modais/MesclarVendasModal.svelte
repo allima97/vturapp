@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import {
     Merge,
     CheckCircle,
@@ -184,15 +185,12 @@
     {:else if erro}
       <AlertMessage variant="error" message={erro} />
     {:else if candidatos.length === 0}
-      <div class="flex flex-col items-center justify-center gap-3 py-12 text-slate-400">
-        <CheckCircle size={32} class="text-slate-300" />
-        <div class="text-center">
-          <p class="text-sm font-medium text-slate-600">Nenhuma venda encontrada</p>
-          <p class="mt-1 text-xs text-slate-400">
-            Não há outras vendas do mesmo cliente e vendedor para mesclar.
-          </p>
-        </div>
-      </div>
+      <EmptyState
+        size="sm"
+        icon={CheckCircle}
+        title="Nenhuma venda encontrada"
+        message="Não há outras vendas do mesmo cliente e vendedor para mesclar."
+      />
     {:else}
       <!-- Filtro e contador -->
       <div class="vtur-modal-grid-compact flex items-center gap-3">
@@ -295,9 +293,7 @@
         {/each}
 
         {#if candidatosFiltrados.length === 0 && filtro}
-          <p class="py-4 text-center text-sm text-slate-400">
-            Nenhuma venda corresponde ao filtro.
-          </p>
+          <EmptyState size="sm" title="Nenhuma venda corresponde ao filtro" />
         {/if}
       </div>
     {/if}

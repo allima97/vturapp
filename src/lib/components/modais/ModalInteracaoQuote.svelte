@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import { MessageCircle, Phone, Mail, Calendar, Send, Clock } from '$lib/icons';
   import Button from '$lib/components/ui/Button.svelte';
   import { Dialog, FieldInput, FieldSelect, FieldTextarea, LoadingState } from '$lib/components/ui';
@@ -240,10 +241,7 @@
       {#if loading}
         <LoadingState compact={true} />
       {:else if interacoes.length === 0}
-        <div class="py-8 text-center text-slate-500">
-          <MessageCircle size={48} class="mx-auto mb-3 opacity-30" />
-          <p>Nenhuma interação registrada</p>
-        </div>
+        <EmptyState size="sm" icon={MessageCircle} title="Nenhuma interação registrada" />
       {:else}
         <div class="space-y-3">
           {#each interacoes as interacao}

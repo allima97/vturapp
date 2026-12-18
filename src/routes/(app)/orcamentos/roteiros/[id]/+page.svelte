@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import { explicitarIdentidadeCidade, VERSAO_ROTEIRO_IDENTIDADE } from '$lib/roteiroProtocolo';
   import { revisaoRoteiroAtiva, roteiroGeograficoAtivo } from '$lib/config/destinosGeograficos';
   import { salvarRoteiroComConfirmacao } from '$lib/features/roteiros/salvarComConfirmacao';
@@ -2036,9 +2037,7 @@
         >
       </div>
     {:else if !diasBuscaLoading && diasBuscaRealizada && diasBuscaChave === chaveDestinoBusca()}
-      <p class="py-4 text-center text-sm text-slate-400">
-        Nenhuma descrição encontrada para esta cidade.
-      </p>
+      <EmptyState size="sm" title="Nenhuma descrição encontrada para esta cidade" />
     {/if}
   </div>
 </Dialog>

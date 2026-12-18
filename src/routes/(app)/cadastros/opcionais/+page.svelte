@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import { onDestroy } from 'svelte';
   import PageHeader from '$lib/components/ui/PageHeader.svelte';
   import Card from '$lib/components/ui/Card.svelte';
@@ -276,7 +277,7 @@
         Digite pelo menos 2 letras da cidade, nome ou descrição para encontrar opcionais.
       </p>
     {:else if erroBusca}<p role="alert" class="text-sm text-red-700">{erroBusca}</p>
-    {:else if items.length === 0}<p class="text-sm text-slate-500">Nenhum opcional encontrado.</p>
+    {:else if items.length === 0}<EmptyState size="sm" title="Nenhum opcional encontrado" />
     {:else}
       <div class="space-y-3">
         {#each items as item (item.id)}

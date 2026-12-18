@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EmptyState from '$lib/components/ui/EmptyState.svelte';
   // Card "Recibos" da tela de detalhes da venda (extraído do +page.svelte).
   import Card from '$lib/components/ui/Card.svelte';
   import { Receipt } from '$lib/icons';
@@ -74,9 +75,6 @@
       </table>
     </div>
   {:else}
-    <div class="py-8 text-center text-slate-500">
-      <Receipt size={48} class="mx-auto mb-3 opacity-30" />
-      <p>Nenhum recibo cadastrado</p>
-    </div>
+    <EmptyState size="sm" icon={Receipt} title="Nenhum recibo cadastrado" />
   {/if}
 </Card>

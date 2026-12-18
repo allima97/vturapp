@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import {
     AddItemMenuButton,
     FieldDatalistInput,
@@ -65,7 +66,7 @@
   </div>
 
   {#if hoteis.length === 0}
-    <p class="py-6 text-center text-sm text-slate-400">Nenhum hotel adicionado.</p>
+    <EmptyState size="sm" title="Nenhum hotel adicionado" />
   {:else}
     <div class="space-y-3">
       {#each hoteis as hotel, index (hotel)}

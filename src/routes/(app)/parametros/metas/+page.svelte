@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import { mobileCardActions } from '$lib/actions/mobileCardActions';
   import { onMount } from 'svelte';
   import PageHeader from '$lib/components/ui/PageHeader.svelte';
@@ -560,9 +561,9 @@
           </tr>
         {:else if rows.length === 0}
           <tr>
-            <td colspan="5" class="px-5 py-8 text-center text-sm text-slate-500"
-              >Nenhum vendedor no escopo atual.</td
-            >
+            <td colspan="5" class="vtur-empty-cell p-0">
+              <EmptyState size="sm" title="Nenhum vendedor encontrado" />
+            </td>
           </tr>
         {:else}
           {#each rows as row}
@@ -719,7 +720,7 @@
 
       <div class="space-y-3 p-4">
         {#if produtos.length === 0}
-          <p class="text-sm text-slate-500">Nenhum produto diferenciado ativo encontrado.</p>
+          <EmptyState size="sm" title="Nenhum produto diferenciado ativo encontrado" />
         {:else if form.meta_produtos.length === 0}
           <p class="text-sm text-slate-500">Sem meta de produto para este vendedor.</p>
         {:else}

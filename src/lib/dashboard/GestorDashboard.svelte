@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import { mobileCardActions } from '$lib/actions/mobileCardActions';
   import { dev } from '$app/environment';
   import { onDestroy, onMount } from 'svelte';
@@ -1437,9 +1438,7 @@
                 Sem dados por empresa no período.
               </p>
             {:else if empresasComparativo.every((e) => e.totalMeta === 0)}
-              <p class="py-8 text-center text-sm text-slate-400">
-                Nenhuma empresa com meta cadastrada.
-              </p>
+              <EmptyState size="sm" title="Nenhuma empresa com meta cadastrada" />
             {:else}
               <!-- Mini badges de atingimento -->
               <div class="mb-3 flex flex-wrap gap-2">

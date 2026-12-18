@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EmptyState from '$lib/components/ui/EmptyState.svelte';
   // Etapa "Dados da Viagem" do voucher novo (extraída do +page.svelte).
   import { Button, FieldInput, FieldSelect, FieldTextarea } from '$lib/components/ui';
   import { Plus, MapPin, Users, Trash2 } from '$lib/icons';
@@ -227,16 +228,13 @@
         {/each}
       </div>
     {:else}
-      <div
-        class="rounded-lg border-2 border-dashed border-slate-300 py-8 text-center text-slate-400"
-      >
-        <Users size={32} class="mx-auto mb-2 opacity-50" />
-        <p class="text-sm">Nenhum passageiro adicionado</p>
-        <Button variant="ghost" size="sm" class_name="mt-2" on:click={addPassenger}>
-          <Plus size={14} class="mr-1" />
-          Adicionar Passageiro
-        </Button>
-      </div>
+      <EmptyState
+        size="sm"
+        icon={Users}
+        title="Nenhum passageiro adicionado"
+        actionLabel="Adicionar Passageiro"
+        onAction={addPassenger}
+      />
     {/if}
   </div>
 

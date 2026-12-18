@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import {
     AddItemMenuButton,
     FieldDatalistInput,
@@ -291,7 +292,7 @@
     Gerenciar catálogo de opcionais
   </a>
   {#if opcionais.length === 0}
-    <p class="py-6 text-center text-sm text-slate-400">Nenhuma cidade adicionada aos opcionais.</p>
+    <EmptyState size="sm" title="Nenhuma cidade adicionada aos opcionais" />
   {/if}
   <div class="mt-4 space-y-4">
     {#each opcionais as cidade, index (cidade)}
@@ -471,7 +472,7 @@
             {:else if catalogos[chaveCidadeCatalogo(cidade)]?.estado !== 'pronto'}
               <p class="mt-2 text-sm text-slate-500">Buscando opcionais do catálogo...</p>
             {:else if naoAdicionados(cidade).length === 0}
-              <p class="mt-2 text-sm text-slate-500">Nenhum passeio disponível para adicionar.</p>
+              <EmptyState size="sm" title="Nenhum passeio disponível para adicionar" />
             {:else}
               <div class="mt-2 space-y-3">
                 {#each naoAdicionados(cidade) as item (item.id)}

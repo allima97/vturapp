@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import { onDestroy, onMount } from 'svelte';
   import { goto } from '$app/navigation';
   import PageHeader from '$lib/components/ui/PageHeader.svelte';
@@ -717,10 +718,7 @@
         </div>
       {:else}
         <div class="flex h-64 items-center justify-center text-slate-500">
-          <div class="text-center">
-            <CreditCard size={48} class="mx-auto mb-2 opacity-30" />
-            <p>Nenhum dado disponível</p>
-          </div>
+          <EmptyState size="sm" icon={CreditCard} title="Nenhum dado disponível" />
         </div>
       {/if}
     </Card>

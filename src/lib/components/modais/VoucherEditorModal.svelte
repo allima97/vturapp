@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import { onMount, tick } from 'svelte';
   import { createEventDispatcher } from 'svelte';
   import { fade, slide } from 'svelte/transition';
@@ -1131,13 +1132,12 @@
                 {/each}
               </div>
             {:else}
-              <div
-                class="vtur-modal-notice rounded-lg border border-dashed border-slate-300 bg-slate-50 py-8 text-center text-slate-400"
-              >
-                <Users size={32} class="mx-auto mb-2 opacity-50" />
-                <p>Nenhum passageiro adicionado</p>
-                <p class="text-sm">Clique em "Adicionar Passageiro" para incluir</p>
-              </div>
+              <EmptyState
+                size="sm"
+                icon={Users}
+                title="Nenhum passageiro adicionado"
+                message="Clique em &quot;Adicionar Passageiro&quot; para incluir"
+              />
             {/if}
           </div>
 
@@ -1174,13 +1174,12 @@
             </div>
 
             {#if form.dias.length === 0}
-              <div
-                class="vtur-modal-notice rounded-lg border border-dashed border-slate-300 bg-slate-50 py-12 text-center text-slate-400"
-              >
-                <Calendar size={40} class="mx-auto mb-3 opacity-50" />
-                <p class="font-medium">Nenhum dia adicionado</p>
-                <p class="mt-1 text-sm">Importe ou adicione manualmente os dias do circuito</p>
-              </div>
+              <EmptyState
+                size="sm"
+                icon={Calendar}
+                title="Nenhum dia adicionado"
+                message="Importe ou adicione manualmente os dias do circuito"
+              />
             {:else}
               <div class="space-y-3">
                 {#each form.dias as dia, i}
@@ -1218,9 +1217,7 @@
                           class="ml-auto text-slate-400"
                         />
                       </Button>
-                      <div
-                        class="vtur-item-acoes vtur-modal-accordion-actions px-4"
-                      >
+                      <div class="vtur-item-acoes vtur-modal-accordion-actions px-4">
                         <Button
                           type="button"
                           variant="ghost"
@@ -1313,13 +1310,12 @@
             </div>
 
             {#if form.hoteis.length === 0}
-              <div
-                class="vtur-modal-notice rounded-lg border border-dashed border-slate-300 bg-slate-50 py-12 text-center text-slate-400"
-              >
-                <Hotel size={40} class="mx-auto mb-3 opacity-50" />
-                <p class="font-medium">Nenhum hotel adicionado</p>
-                <p class="mt-1 text-sm">Importe ou adicione manualmente os hotéis</p>
-              </div>
+              <EmptyState
+                size="sm"
+                icon={Hotel}
+                title="Nenhum hotel adicionado"
+                message="Importe ou adicione manualmente os hotéis"
+              />
             {:else}
               <div class="space-y-3">
                 {#each form.hoteis as hotel, i}
@@ -1353,9 +1349,7 @@
                           class="ml-auto text-slate-400"
                         />
                       </Button>
-                      <div
-                        class="vtur-item-acoes vtur-modal-accordion-actions px-4"
-                      >
+                      <div class="vtur-item-acoes vtur-modal-accordion-actions px-4">
                         <Button
                           type="button"
                           variant="ghost"
@@ -1696,13 +1690,12 @@
                 {/each}
               </div>
             {:else}
-              <div
-                class="vtur-modal-notice rounded-lg border border-dashed border-slate-300 bg-slate-50 py-8 text-center text-slate-400"
-              >
-                <Smartphone size={32} class="mx-auto mb-2 opacity-50" />
-                <p>Nenhum app adicionado</p>
-                <p class="text-sm">Adicione apps úteis para a viagem</p>
-              </div>
+              <EmptyState
+                size="sm"
+                icon={Smartphone}
+                title="Nenhum app adicionado"
+                message="Adicione apps úteis para a viagem"
+              />
             {/if}
           </div>
 

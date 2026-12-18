@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import { onDestroy, onMount } from 'svelte';
   import { goto, replaceState } from '$app/navigation';
   import type { ChartData } from 'chart.js';
@@ -1345,7 +1346,7 @@
       {#if loading}
         <LoadingState />
       {:else if vendasAgg.timeline.length === 0}
-        <p class="py-12 text-center text-sm text-slate-400">Nenhuma venda no período.</p>
+        <EmptyState size="sm" title="Nenhuma venda no período" />
       {:else}
         <ChartJS type="line" data={timelineChartData} height={200} />
       {/if}
@@ -1366,7 +1367,7 @@
           {#if loading}
             <LoadingState />
           {:else if vendasAgg.topDestinos.length === 0}
-            <p class="py-8 text-center text-sm text-slate-400">Nenhum destino no período.</p>
+            <EmptyState size="sm" title="Nenhum destino no período" />
           {:else}
             <div class="divide-y divide-slate-100">
               {#each vendasAgg.topDestinos.slice(0, 5) as destino, i}
@@ -1400,7 +1401,7 @@
           {#if loading}
             <LoadingState />
           {:else if vendasAgg.porProduto.length === 0}
-            <p class="py-8 text-center text-sm text-slate-400">Nenhum produto no período.</p>
+            <EmptyState size="sm" title="Nenhum produto no período" />
           {:else}
             <ChartJS type="bar" data={produtoChartData} height={220} />
           {/if}
@@ -1438,7 +1439,7 @@
           {#if loading}
             <LoadingState />
           {:else if viagens.length === 0}
-            <p class="py-8 text-center text-sm text-slate-400">Nenhuma viagem próxima.</p>
+            <EmptyState size="sm" title="Nenhuma viagem próxima" />
           {:else}
             <div class="space-y-3">
               {#each viagens.slice(0, 5) as v}
@@ -1518,7 +1519,7 @@
           {#if loading}
             <LoadingState />
           {:else if followUps.length === 0}
-            <p class="py-8 text-center text-sm text-slate-400">Nenhum follow-up pendente.</p>
+            <EmptyState size="sm" title="Nenhum follow-up pendente" />
           {:else}
             <div class="space-y-3">
               {#each followUps.slice(0, 5) as fu, i}
@@ -1609,7 +1610,7 @@
           {#if loading}
             <LoadingState />
           {:else if aniversariantes.length === 0}
-            <p class="py-8 text-center text-sm text-slate-400">Nenhum aniversariante este mês.</p>
+            <EmptyState size="sm" title="Nenhum aniversariante este mês" />
           {:else}
             <div class="space-y-1">
               {#each aniversariantes.slice(0, 5) as aniv}
@@ -1687,7 +1688,7 @@
         {#if loading}
           <LoadingState />
         {:else if activityFeed.length === 0}
-          <p class="py-6 text-center text-sm text-slate-400">Nenhuma atividade recente.</p>
+          <EmptyState size="sm" title="Nenhuma atividade recente" />
         {:else}
           <div class="space-y-0">
             {#each activityFeed as item, idx}
@@ -1751,7 +1752,7 @@
           {#if loading}
             <LoadingState />
           {:else if orcamentos.length === 0}
-            <p class="py-8 text-center text-sm text-slate-400">Nenhum orçamento no período.</p>
+            <EmptyState size="sm" title="Nenhum orçamento no período" />
           {:else}
             <div class="space-y-2">
               {#each orcamentos.slice(0, 5) as orc}
@@ -1818,7 +1819,7 @@
           {#if loading}
             <LoadingState />
           {:else if consultorias.length === 0}
-            <p class="py-6 text-center text-sm text-slate-400">Nenhuma consultoria agendada.</p>
+            <EmptyState size="sm" title="Nenhuma consultoria agendada" />
           {:else}
             <div class="grid grid-cols-1 gap-3">
               {#each consultorias.slice(0, 6) as c}

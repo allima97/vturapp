@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import { page } from '$app/stores';
   import { goto } from '$app/navigation';
   import { browser } from '$app/environment';
@@ -818,10 +819,7 @@
             </span>
           </div>
         {:else}
-          <div class="py-8 text-center text-slate-500">
-            <FileText size={48} class="mx-auto mb-3 opacity-30" />
-            <p>Nenhum item no orçamento</p>
-          </div>
+          <EmptyState size="sm" icon={FileText} title="Nenhum item no orçamento" />
         {/if}
         <div class="mt-4 border-t border-slate-200 pt-4">
           <h3 class="mb-3 text-sm font-semibold text-slate-900">Ações</h3>
@@ -989,17 +987,13 @@
         {#if loadingInteracoes}
           <LoadingState compact={true} />
         {:else if interacoes.length === 0}
-          <div class="py-6 text-center text-slate-500">
-            <History size={32} class="mx-auto mb-2 opacity-30" />
-            <p class="text-sm">Nenhuma interação registrada</p>
-            <Button
-              variant="unstyled"
-              on:click={openInteracaoModal}
-              class_name="mt-2 text-sm text-clientes-600 hover:underline"
-            >
-              Registrar primeira interação
-            </Button>
-          </div>
+          <EmptyState
+            size="sm"
+            icon={History}
+            title="Nenhuma interação registrada"
+            actionLabel="Registrar primeira interação"
+            onAction={openInteracaoModal}
+          />
         {:else}
           <div class="max-h-96 space-y-3 overflow-y-auto">
             {#each interacoes as interacao}

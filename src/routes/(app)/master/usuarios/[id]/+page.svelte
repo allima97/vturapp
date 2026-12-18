@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import { dev } from '$app/environment';
   import { goto } from '$app/navigation';
   import { page } from '$app/stores';
@@ -627,7 +628,7 @@
           {/each}
 
           {#if activePermissionsSummary.length === 0}
-            <p class="text-sm text-slate-500">Nenhuma permissao ativa encontrada.</p>
+            <EmptyState size="sm" title="Nenhuma permissão ativa encontrada" />
           {/if}
 
           <Button variant="secondary" href={`/master/permissoes/${currentId}`}

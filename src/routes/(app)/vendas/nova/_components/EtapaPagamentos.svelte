@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EmptyState from '$lib/components/ui/EmptyState.svelte';
   // Etapa 3 do cadastro de venda (extraída do +page.svelte).
   import {
     Button,
@@ -188,7 +189,7 @@
             >
           </div>
           {#if pagamento.parcelas.length === 0}
-            <p class="text-xs text-slate-500">Nenhuma parcela cadastrada.</p>
+            <EmptyState size="sm" title="Nenhuma parcela cadastrada" />
           {:else}
             <div class="space-y-2">
               {#each pagamento.parcelas as parcela, parcelaIndex}

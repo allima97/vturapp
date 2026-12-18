@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import { Button, FieldCheckbox, FieldInput, FieldSelect, FormPanel } from '$lib/components/ui';
   import { CreditCard, Plus, Trash2 } from '$lib/icons';
   import type { Option, PagamentoEditForm } from './types';
@@ -162,7 +163,7 @@
             >
           </div>
           {#if pagamento.parcelas.length === 0}
-            <p class="text-xs text-slate-500">Nenhuma parcela cadastrada.</p>
+            <EmptyState size="sm" title="Nenhuma parcela cadastrada" />
           {:else}
             <div class="space-y-2">
               {#each pagamento.parcelas as parcela, parcelaIndex}

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import { onMount } from 'svelte';
   import PageHeader from '$lib/components/ui/PageHeader.svelte';
   import Card from '$lib/components/ui/Card.svelte';
@@ -144,7 +145,10 @@
   <Card>
     <div class="flex flex-col items-center justify-center py-12 text-slate-500">
       <Users size={48} class="mb-4 opacity-30" />
-      <p>Nenhum colaborador com aniversário em {MESES[Number(mesSelecionado) - 1]}.</p>
+      <EmptyState
+        size="sm"
+        title={`Nenhum colaborador com aniversário em ${MESES[Number(mesSelecionado) - 1]}`}
+      />
     </div>
   </Card>
 {:else}

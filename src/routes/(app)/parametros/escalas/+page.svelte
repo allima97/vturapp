@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import { onMount } from 'svelte';
   import PageHeader from '$lib/components/ui/PageHeader.svelte';
   import Card from '$lib/components/ui/Card.svelte';
@@ -535,10 +536,7 @@
   <LoadingState />
 {:else if usuarios.length === 0}
   <Card color="financeiro">
-    <div class="py-12 text-center text-slate-500">
-      <Calendar size={48} class="mx-auto mb-4 opacity-30" />
-      <p>Nenhum usuário encontrado na equipe.</p>
-    </div>
+    <EmptyState size="sm" icon={Calendar} title="Nenhum usuário encontrado na equipe" />
   </Card>
 {:else}
   <Card color="financeiro" padding="none">

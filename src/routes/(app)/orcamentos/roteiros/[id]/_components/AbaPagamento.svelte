@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import {
     AddItemMenuButton,
     FieldCheckbox,
@@ -55,7 +56,7 @@
   </div>
 
   {#if pagamentos.length === 0}
-    <p class="py-6 text-center text-sm text-slate-400">Nenhuma linha de pagamento adicionada.</p>
+    <EmptyState size="sm" title="Nenhuma linha de pagamento adicionada" />
   {:else}
     <div class="space-y-3">
       {#each pagamentos as pag, index}

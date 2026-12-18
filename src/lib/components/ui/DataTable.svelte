@@ -163,6 +163,20 @@
     onRowClick?.(row);
   }
 
+  $: buscaOuFiltroAtivo = Boolean(searchQuery) || Object.values(activeFilters).some(Boolean);
+  // Sem título próprio, a mensagem vira título; uma 2ª frase ("Nenhum X. Explicação.") vira a descrição.
+  $: vazioPadrao = (() => {
+    if (emptyTitle) return { titulo: emptyTitle, descricao: emptyDescription ?? '' };
+    const texto = String(emptyMessage || '').trim();
+    const corte = texto.indexOf('. ');
+    if (corte > 0)
+      return {
+        titulo: texto.slice(0, corte),
+        descricao: emptyDescription ?? texto.slice(corte + 2)
+      };
+    return { titulo: texto.replace(/\.$/, ''), descricao: emptyDescription ?? '' };
+  })();
+
   function tituloOpcoes(row: T | null) {
     if (!row || !columns.length) return 'Opções';
     const valor = getRowRecord(row)[columns[0].key];
@@ -593,21 +607,26 @@
             {/each}
           {:else if paginatedData.length === 0}
             <tr>
-              {#if emptyTitle && !searchQuery && !Object.values(activeFilters).some(Boolean)}
-                <td colspan={tableColumnCount} class="p-0">
+              <!-- Estado vazio padrão do sistema: ícone, título, explicação e ação. -->
+              <td colspan={tableColumnCount} class="vtur-empty-cell p-0">
+                {#if buscaOuFiltroAtivo}
                   <EmptyState
-                    title={emptyTitle}
-                    message={emptyDescription ?? emptyMessage}
+                    title={emptyMessage}
+                    message="Tente outros termos ou limpe a busca e os filtros."
+                    icon={Search}
+                    actionLabel="Limpar busca e filtros"
+                    onAction={clearFilters}
+                  />
+                {:else}
+                  <EmptyState
+                    title={vazioPadrao.titulo}
+                    message={vazioPadrao.descricao}
                     icon={emptyIcon}
                     actionLabel={emptyActionLabel}
                     onAction={onEmptyAction}
                   />
-                </td>
-              {:else}
-                <td colspan={tableColumnCount} class="px-6 py-12 text-center text-slate-500">
-                  {emptyMessage}
-                </td>
-              {/if}
+                {/if}
+              </td>
             </tr>
           {:else}
             {#each paginatedData as row (keyExtractor(row))}
@@ -766,7 +785,8 @@
     {/if}
   </div>
   {#if mobile && hasRowActions}
-    <BottomSheet bind:open={opcoesAberto} title={tituloOpcoes(opcoesRow)} cancelText="Fechar">
+    <!-- "Fechar" fica junto das ações (mesmo formato, sem a linha do rodapé). -->
+    <BottomSheet bind:open={opcoesAberto} title={tituloOpcoes(opcoesRow)} showCancel={false}>
       {#if opcoesRow}
         {@const linhaOpcoes = opcoesRow}
         <!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
@@ -777,6 +797,7 @@
           <slot name="row-actions" row={linhaOpcoes} />
           <slot name="actions" row={linhaOpcoes} />
           <slot name="row-actions-cell" row={linhaOpcoes} />
+          <Button variant="secondary" class_name="vtur-row-options__fechar">Fechar</Button>
         </div>
       {/if}
     </BottomSheet>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import { onMount } from 'svelte';
   import { page } from '$app/stores';
   import { goto } from '$app/navigation';
@@ -305,7 +306,6 @@
   function formatDateTime(dateString: string | null | undefined): string {
     return formatDateTimeValue(dateString);
   }
-
 
   function getDiasViagem(inicio: string, fim: string): number {
     const diff = diffDaysISODate(inicio, fim);
@@ -680,10 +680,7 @@
             {/each}
           </div>
         {:else}
-          <div class="py-6 text-center text-slate-500">
-            <Ticket size={32} class="mx-auto mb-2 opacity-40" />
-            <p>Nenhum voucher vinculado</p>
-          </div>
+          <EmptyState size="sm" icon={Ticket} title="Nenhum voucher vinculado" />
         {/if}
 
         <div class="mt-4 border-t border-slate-100 pt-4">
@@ -725,10 +722,7 @@
             {/each}
           </div>
         {:else}
-          <div class="py-6 text-center text-slate-500">
-            <Users size={32} class="mx-auto mb-2 opacity-40" />
-            <p>Nenhum passageiro cadastrado</p>
-          </div>
+          <EmptyState size="sm" icon={Users} title="Nenhum passageiro cadastrado" />
         {/if}
       </Card>
 

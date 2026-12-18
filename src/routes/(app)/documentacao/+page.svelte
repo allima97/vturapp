@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import { onMount } from 'svelte';
   import {
     Badge,
@@ -356,16 +357,12 @@
           {@html conteudoHtml}
         </article>
       {:else}
-        <div
-          class="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-10 text-center"
-        >
-          <p class="font-medium text-slate-900">Nenhuma documentação selecionada</p>
-          <p class="mt-1 text-sm text-slate-500">Crie uma nova instância para começar.</p>
-          <Button class_name="mt-4" on:click={openNew}>
-            <Plus size={16} class="mr-2" />
-            Nova documentação
-          </Button>
-        </div>
+        <EmptyState
+          title="Nenhuma documentação selecionada"
+          message="Crie uma nova instância para começar."
+          actionLabel="Nova documentação"
+          onAction={openNew}
+        />
       {/if}
     </Card>
   </div>

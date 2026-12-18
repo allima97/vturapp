@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import { onDestroy, onMount } from 'svelte';
   import PageHeader from '$lib/components/ui/PageHeader.svelte';
   import Card from '$lib/components/ui/Card.svelte';
@@ -574,7 +575,7 @@
       <Card>
         <div class="py-16 text-center text-slate-500">
           <BarChart3 class="mx-auto mb-3 h-10 w-10 opacity-30" />
-          <p class="text-sm">Nenhum dado encontrado para os anos selecionados.</p>
+          <EmptyState size="sm" title="Nenhum dado encontrado para os anos selecionados" />
           <p class="mt-1 text-xs text-slate-500">
             Tente selecionar outros anos ou ajustar os filtros.
           </p>

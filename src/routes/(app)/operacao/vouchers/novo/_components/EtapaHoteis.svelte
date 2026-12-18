@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EmptyState from '$lib/components/ui/EmptyState.svelte';
   // Etapa "Hotéis" do voucher novo (extraída do +page.svelte).
   import {
     AddItemMenuButton,
@@ -52,18 +53,19 @@
     </div>
 
     {#if form.hoteis.length === 0}
-      <div
-        class="rounded-xl border-2 border-dashed border-slate-300 py-12 text-center text-slate-400"
-      >
-        <Hotel size={48} class="mx-auto mb-3 opacity-50" />
-        <p class="font-medium">Nenhum hotel adicionado</p>
-        <p class="mt-1 text-sm">Importe ou adicione os hotéis</p>
-      </div>
+      <EmptyState
+        size="sm"
+        icon={Hotel}
+        title="Nenhum hotel adicionado"
+        message="Importe ou adicione os hotéis"
+      />
     {:else}
       <div class="space-y-3">
         {#each form.hoteis as hotel, i}
           <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
-            <div class="vtur-item-linha items-stretch justify-between bg-slate-50 transition-colors">
+            <div
+              class="vtur-item-linha items-stretch justify-between bg-slate-50 transition-colors"
+            >
               <Button
                 type="button"
                 variant="ghost"

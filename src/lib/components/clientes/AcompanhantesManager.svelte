@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import Card from '$lib/components/ui/Card.svelte';
   import Button from '$lib/components/ui/Button.svelte';
   import {
@@ -310,9 +311,9 @@
             </tr>
           {:else if acompanhantes.length === 0}
             <tr>
-              <td colspan="5" class="px-4 py-8 text-center text-slate-500"
-                >Nenhum acompanhante cadastrado.</td
-              >
+              <td colspan="5" class="vtur-empty-cell p-0">
+                <EmptyState size="sm" title="Nenhum acompanhante cadastrado" />
+              </td>
             </tr>
           {:else}
             {#each acompanhantes as item}

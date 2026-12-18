@@ -3025,6 +3025,15 @@ thead.bg-slate-50 td {
   font-size: 0.9rem !important;
   font-weight: 600;
 }
+/* Mesma aparência com e sem foco (o painel foca a 1ª ação ao abrir). */
+.vtur-row-options :is(button, a.vtur-button):focus:not(:focus-visible) {
+  outline: none !important;
+  box-shadow: none !important;
+}
+.vtur-row-options .vtur-row-options__fechar {
+  margin-top: 0.25rem;
+  color: #64748b !important;
+}
 .vtur-row-options :is(button, a.vtur-button)[aria-label^='Excluir'],
 .vtur-row-options :is(button, a.vtur-button)[title^='Excluir'] {
   color: #dc2626 !important;
@@ -3475,6 +3484,23 @@ summary.quote-item-head > .quote-item-actions {
 
   .table-mobile-cards tbody > tr > td:last-child {
     border-bottom: 0 !important;
+  }
+
+  /* Estado vazio dentro da tabela em cartões: ocupa a largura toda, centralizado, sem rótulo. */
+  .table-mobile-cards tbody > tr > td.vtur-empty-cell {
+    display: block !important;
+    width: 100% !important;
+    padding: 0 !important;
+    text-align: center !important;
+    border: 0 !important;
+  }
+  .table-mobile-cards tbody > tr > td.vtur-empty-cell::before {
+    content: none !important;
+    display: none !important;
+  }
+  .table-mobile-cards .vtur-empty-state {
+    align-items: center !important;
+    text-align: center !important;
   }
 
   /* Mobile: cartões sem botões. Tocar abre o painel de opções (DataTable / mobileCardActions). */

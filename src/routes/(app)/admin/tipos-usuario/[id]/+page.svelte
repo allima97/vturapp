@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import { ArrowLeft, Save, Trash2 } from '$lib/icons';
   import { dev } from '$app/environment';
   import { goto } from '$app/navigation';
@@ -266,7 +267,7 @@
         {/each}
 
         {#if users.length === 0}
-          <p class="text-sm text-slate-500">Nenhum usuario vinculado a este perfil.</p>
+          <EmptyState size="sm" title="Nenhum usuário vinculado a este perfil" />
         {/if}
       </div>
     </Card>

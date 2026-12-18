@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import { FieldInput, FieldSelect, FieldTextarea } from '$lib/components/ui';
   import Dialog from '$lib/components/ui/Dialog.svelte';
   import { apiPost } from '$lib/services/api';
@@ -814,10 +815,11 @@
               </div>
             </div>
           {:else}
-            <p class="text-xs text-slate-500">
-              Nenhuma estadia. Adicione as cidades com check-in e check-out, importe da aba Hotéis
-              ou descreva a viagem.
-            </p>
+            <EmptyState
+              size="sm"
+              title="Nenhuma estadia"
+              message="Adicione as cidades com check-in e check-out, importe da aba Hotéis ou descreva a viagem."
+            />
           {/each}
         </div>
 

@@ -1363,7 +1363,7 @@
                           >
                         </div>
                         {#if getSortedTiers(rule, faixa).length === 0}
-                          <p class="text-sm text-slate-500">Nenhuma faixa {faixa} cadastrada.</p>
+                          <EmptyState size="sm" title={`Nenhuma faixa ${faixa} cadastrada`} />
                         {:else}
                           <div class="space-y-2">
                             {#each getSortedTiers(rule, faixa) as tier}

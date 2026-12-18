@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import { onDestroy, onMount } from 'svelte';
   import PageHeader from '$lib/components/ui/PageHeader.svelte';
   import Card from '$lib/components/ui/Card.svelte';
@@ -305,7 +306,7 @@
 
   <Card title="Movimentações recentes" color="financeiro">
     {#if movimentosRecentes.length === 0}
-      <p class="text-sm text-slate-500">Nenhuma movimentação encontrada no período.</p>
+      <EmptyState size="sm" title="Nenhuma movimentação encontrada no período" />
     {:else}
       <div class="divide-y divide-slate-100">
         {#each movimentosRecentes as movimento}

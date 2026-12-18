@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EmptyState from '$lib/components/ui/EmptyState.svelte';
   // Etapa "Extras" do voucher novo (extraída do +page.svelte).
   import { Button, FieldInput, FieldTextarea } from '$lib/components/ui';
   import { Plus, Info, Trash2, Plane, Phone, Smartphone, Whatsapp, AlertCircle } from '$lib/icons';
@@ -211,10 +212,7 @@
         {/each}
       </div>
     {:else}
-      <div class="rounded-lg border-2 border-dashed border-blue-300 py-6 text-center text-blue-400">
-        <Smartphone size={32} class="mx-auto mb-2 opacity-50" />
-        <p class="text-sm">Nenhum app adicionado</p>
-      </div>
+      <EmptyState size="sm" icon={Smartphone} title="Nenhum app adicionado" />
     {/if}
   </div>
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import { dev } from '$app/environment';
   import { onDestroy, onMount } from 'svelte';
   import { goto } from '$app/navigation';
@@ -569,7 +570,7 @@
           <div>
             <h3 class="text-lg font-semibold text-slate-900">Produtos vinculados</h3>
             {#if produtosRelacionados.length === 0}
-              <p class="mt-2 text-sm text-slate-500">Nenhum produto vinculado.</p>
+              <EmptyState size="sm" title="Nenhum produto vinculado" />
             {:else}
               <div class="mt-3 space-y-2">
                 {#each produtosRelacionados as produto}
@@ -588,7 +589,7 @@
           <div>
             <h3 class="text-lg font-semibold text-slate-900">Vouchers recentes</h3>
             {#if vouchersRelacionados.length === 0}
-              <p class="mt-2 text-sm text-slate-500">Nenhum voucher recente.</p>
+              <EmptyState size="sm" title="Nenhum voucher recente" />
             {:else}
               <div class="mt-3 space-y-2">
                 {#each vouchersRelacionados as voucher}

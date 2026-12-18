@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import { AddItemMenuButton, FieldInput, FieldSelect, FieldTextarea } from '$lib/components/ui';
   import Button from '$lib/components/ui/Button.svelte';
   import Card from '$lib/components/ui/Card.svelte';
@@ -112,7 +113,7 @@
   </div>
 
   {#if transportes.length === 0}
-    <p class="py-6 text-center text-sm text-slate-400">Nenhum trecho aéreo adicionado.</p>
+    <EmptyState size="sm" title="Nenhum trecho aéreo adicionado" />
   {:else}
     <div class="space-y-3">
       {#each transportes as transporte, index}

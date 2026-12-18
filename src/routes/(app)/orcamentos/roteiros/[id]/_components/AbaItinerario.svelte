@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import { AddItemMenuButton, FieldInput, FieldTextarea } from '$lib/components/ui';
   import Button from '$lib/components/ui/Button.svelte';
   import Card from '$lib/components/ui/Card.svelte';
@@ -91,9 +92,11 @@
   </div>
 
   {#if dias.length === 0}
-    <p class="py-6 text-center text-sm text-slate-400">
-      Nenhum dia adicionado. Clique em "Adicionar dia" ou "Buscar dias no banco".
-    </p>
+    <EmptyState
+      size="sm"
+      title="Nenhum dia adicionado"
+      message="Clique em &quot;Adicionar dia&quot; ou &quot;Buscar dias no banco&quot;."
+    />
   {:else}
     <div class="space-y-2">
       {#each dias as dia, index (dia)}

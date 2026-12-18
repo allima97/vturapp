@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EmptyState from '$lib/components/ui/EmptyState.svelte';
   // Card "Pagamentos" da tela de detalhes da venda (extraído do +page.svelte).
   import Card from '$lib/components/ui/Card.svelte';
   import { CreditCard } from '$lib/icons';
@@ -63,9 +64,6 @@
       </table>
     </div>
   {:else}
-    <div class="py-8 text-center text-slate-500">
-      <CreditCard size={48} class="mx-auto mb-3 opacity-30" />
-      <p>Nenhum pagamento cadastrado</p>
-    </div>
+    <EmptyState size="sm" icon={CreditCard} title="Nenhum pagamento cadastrado" />
   {/if}
 </Card>

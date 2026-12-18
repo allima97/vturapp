@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EmptyState from '$lib/components/ui/EmptyState.svelte';
   // Etapa "Dia a Dia" do voucher novo (extraída do +page.svelte).
   import { AddItemMenuButton, Button, FieldInput, FieldTextarea } from '$lib/components/ui';
   import { Calendar, Trash2, MoveUp, MoveDown, ChevronDown, ChevronUp } from '$lib/icons';
@@ -41,18 +42,19 @@
     </div>
 
     {#if form.dias.length === 0}
-      <div
-        class="rounded-xl border-2 border-dashed border-slate-300 py-12 text-center text-slate-400"
-      >
-        <Calendar size={48} class="mx-auto mb-3 opacity-50" />
-        <p class="font-medium">Nenhum dia adicionado</p>
-        <p class="mt-1 text-sm">Importe ou adicione os dias do circuito</p>
-      </div>
+      <EmptyState
+        size="sm"
+        icon={Calendar}
+        title="Nenhum dia adicionado"
+        message="Importe ou adicione os dias do circuito"
+      />
     {:else}
       <div class="space-y-3">
         {#each form.dias as dia, i}
           <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
-            <div class="vtur-item-linha items-stretch justify-between bg-slate-50 transition-colors">
+            <div
+              class="vtur-item-linha items-stretch justify-between bg-slate-50 transition-colors"
+            >
               <Button
                 type="button"
                 variant="ghost"

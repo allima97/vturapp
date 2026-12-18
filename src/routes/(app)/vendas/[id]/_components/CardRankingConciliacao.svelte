@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EmptyState from '$lib/components/ui/EmptyState.svelte';
   // Card "Ranking e Conciliação" da tela de detalhes da venda (extraído do +page.svelte).
   import Card from '$lib/components/ui/Card.svelte';
   import { LoadingState } from '$lib/components/ui';
@@ -33,7 +34,7 @@
   {#if rankingLoading}
     <LoadingState compact={true} />
   {:else if rankingRecibos.length === 0}
-    <p class="py-4 text-center text-sm text-slate-400">Nenhum recibo encontrado.</p>
+    <EmptyState size="sm" title="Nenhum recibo encontrado" />
   {:else}
     <!-- Alerta de divergência geral -->
     {#if rankingTotais?.algum_diverge}

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import { dev } from '$app/environment';
   import { goto } from '$app/navigation';
   import { page } from '$app/stores';
@@ -437,7 +438,7 @@
           {/each}
 
           {#if masterLinks.length === 0}
-            <p class="text-sm text-slate-500">Nenhum vinculo master cadastrado.</p>
+            <EmptyState size="sm" title="Nenhum vínculo master cadastrado" />
           {/if}
         </div>
       </div>
