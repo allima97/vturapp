@@ -2048,7 +2048,9 @@ export const legadoVouchers = sqliteTable('legado_vouchers', {
   passageiros: text('passageiros'),
   tipoAcomodacao: text('tipo_acomodacao'),
   extraData: text('extra_data'),
-  viagemId: text('viagem_id')
+  viagemId: text('viagem_id'),
+  vendaId: text('venda_id'),
+  vendaReciboId: text('venda_recibo_id')
 });
 
 export const legadoVwCidadesLocalizacao = sqliteTable('legado_vw_cidades_localizacao', {

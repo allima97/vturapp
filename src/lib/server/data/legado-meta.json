@@ -7432,6 +7432,14 @@
         "viagem_id": {
           "kind": "text",
           "nullable": true
+        },
+        "venda_id": {
+          "kind": "text",
+          "nullable": true
+        },
+        "venda_recibo_id": {
+          "kind": "text",
+          "nullable": true
         }
       },
       "primaryKey": [

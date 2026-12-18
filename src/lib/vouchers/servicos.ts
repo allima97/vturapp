@@ -21,7 +21,17 @@ export type TipoVoucher = (typeof TIPOS_VOUCHER)[number];
 export type CampoServico = {
   chave: string;
   rotulo: string;
-  tipo?: 'text' | 'date' | 'time' | 'datetime-local' | 'number' | 'tel' | 'email' | 'textarea';
+  /** `opcoes`: várias escolhas entre as sugestões (guardadas separadas por vírgula). */
+  tipo?:
+    | 'text'
+    | 'date'
+    | 'time'
+    | 'datetime-local'
+    | 'number'
+    | 'tel'
+    | 'email'
+    | 'textarea'
+    | 'opcoes';
   obrigatorio?: boolean;
   /** Ocupa a linha inteira no formulário e no comprovante. */
   cheia?: boolean;
@@ -55,6 +65,8 @@ export type ConfigServico = {
   tituloDocumento: string;
   /** Campo exibido como marca no topo do comprovante (hotel, companhia, seguradora...). */
   campoMarca: string;
+  /** Campos mostrados logo abaixo da marca, no cabeçalho (ex.: endereço, telefone e e-mail). */
+  contatoMarca?: string[];
   /** Classe do selo na lista. */
   selo: string;
   campos: CampoServico[];
@@ -168,6 +180,14 @@ export function formatarDataHora(value: string) {
   return [formatarDataCurta(value), horaDe(value)].filter(Boolean).join(' • ');
 }
 
+/** Escolhas de um campo `opcoes`. */
+export function listaOpcoes(valor: string | undefined) {
+  return String(valor || '')
+    .split(',')
+    .map((v) => v.trim())
+    .filter(Boolean);
+}
+
 /** Título de um item sem o "QUARTO 1 — " do começo (o número já aparece ao lado). */
 export function detalheDoTitulo(titulo: string) {
   return titulo.replace(/^[A-ZÀ-Ú]+ \d+(?: — )?/, '');
@@ -179,6 +199,7 @@ export function valorExibicao(campo: CampoServico, valor: string | undefined) {
   if (!v) return '';
   if (campo.tipo === 'date') return formatarDataCurta(v) || v;
   if (campo.tipo === 'datetime-local') return formatarDataHora(v) || v;
+  if (campo.tipo === 'opcoes') return listaOpcoes(v).join(', ');
   return v;
 }
 
@@ -189,6 +210,7 @@ export const CONFIG_SERVICOS: Record<TipoServico, ConfigServico> = {
     descricao: 'Hospedagem com check-in, check-out e quartos',
     tituloDocumento: 'VOUCHER DE HOSPEDAGEM',
     campoMarca: 'hotel',
+    contatoMarca: ['endereco', 'telefone', 'email'],
     selo: 'bg-sky-100 text-sky-700',
     tituloDados: 'DADOS DO HOTEL',
     campos: [
@@ -197,6 +219,32 @@ export const CONFIG_SERVICOS: Record<TipoServico, ConfigServico> = {
       { chave: 'endereco', rotulo: 'Endereço', cheia: true },
       { chave: 'telefone', rotulo: 'Telefone do hotel', tipo: 'tel' },
       { chave: 'email', rotulo: 'E-mail do hotel', tipo: 'email' },
+      {
+        chave: 'comodidades',
+        rotulo: 'Comodidades do hotel',
+        tipo: 'opcoes',
+        cheia: true,
+        sugestoes: [
+          'Wi-Fi grátis',
+          'Café da manhã',
+          'Estacionamento',
+          'Piscina',
+          'Academia',
+          'Spa',
+          'Restaurante',
+          'Bar',
+          'Ar-condicionado',
+          'Recepção 24h',
+          'Serviço de quarto',
+          'Traslado aeroporto',
+          'Lavanderia',
+          'Aceita pets',
+          'Acessibilidade',
+          'Cofre',
+          'Frigobar',
+          'Business center'
+        ]
+      },
       { chave: 'check_in', rotulo: 'Check-in', tipo: 'date', obrigatorio: true },
       { chave: 'hora_check_in', rotulo: 'Horário do check-in', tipo: 'time', padrao: '14:00' },
       { chave: 'check_out', rotulo: 'Check-out', tipo: 'date', obrigatorio: true },
@@ -227,10 +275,24 @@ export const CONFIG_SERVICOS: Record<TipoServico, ConfigServico> = {
       secao: 'ACOMODAÇÃO',
       campos: [
         {
+          chave: 'categoria',
+          rotulo: 'Categoria do quarto',
+          sugestoes: [
+            'Standard',
+            'Superior',
+            'Deluxe',
+            'Executivo',
+            'Premium',
+            'Família',
+            'Suíte Júnior',
+            'Suíte'
+          ]
+        },
+        {
           chave: 'tipo_quarto',
           rotulo: 'Tipo de quarto',
           obrigatorio: true,
-          sugestoes: ['Single', 'Duplo', 'Casal', 'Twin', 'Triplo', 'Quádruplo', 'Suíte']
+          sugestoes: ['Single', 'Duplo', 'Casal', 'Twin', 'Triplo', 'Quádruplo']
         },
         {
           chave: 'regime',
@@ -257,10 +319,23 @@ export const CONFIG_SERVICOS: Record<TipoServico, ConfigServico> = {
         { chave: 'confirmacao', rotulo: 'Nº de confirmação do quarto' },
         { chave: 'solicitacoes', rotulo: 'Solicitações especiais', cheia: true }
       ],
-      titulo: (item, i) => `QUARTO ${i + 1}${item.tipo_quarto ? ` — ${item.tipo_quarto}` : ''}`
+      titulo: (item, i) => {
+        const nome = [item.categoria, item.tipo_quarto].filter(Boolean).join(' ');
+        return `QUARTO ${i + 1}${nome ? ` — ${nome}` : ''}`;
+      }
     },
     passageiros: { secao: 'HÓSPEDES', singular: 'Hóspede', campos: PASSAGEIRO_PADRAO },
-    ocultarNosDados: ['hotel', 'check_in', 'hora_check_in', 'check_out', 'hora_check_out'],
+    ocultarNosDados: [
+      'hotel',
+      'endereco',
+      'telefone',
+      'email',
+      'comodidades',
+      'check_in',
+      'hora_check_in',
+      'check_out',
+      'hora_check_out'
+    ],
     destaque: (d) => {
       const c = d.campos;
       if (!c.check_in && !c.check_out) return null;

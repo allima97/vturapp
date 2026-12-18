@@ -61,7 +61,16 @@ it('cria um voucher de hotel com fornecedor, confirmação, quarto e hóspede', 
     digitar(target, 'servico-localizador', 'abc123');
     digitar(target, 'servico-fornecedor', 'Hotelbeds');
     digitar(target, 'servico-confirmacao_fornecedor', 'HB-998877');
+    digitar(target, 'item-0-categoria', 'Superior');
     digitar(target, 'item-0-tipo_quarto', 'Duplo');
+    for (const opcao of ['Piscina', 'Wi-Fi grátis']) {
+      const label = [...target.querySelectorAll('#servico-comodidades label')].find(
+        (l) => l.textContent?.trim() === opcao
+      );
+      expect(label, opcao).toBeTruthy();
+      label!.querySelector('input')!.click();
+      flushSync();
+    }
     digitar(target, 'pax-0-nome', 'maria silva');
     expect(target.textContent?.replace(/\s+/g, ' ')).toContain('Hospedagem de 3 noites.');
 
@@ -82,6 +91,8 @@ it('cria um voucher de hotel com fornecedor, confirmação, quarto e hóspede', 
     const servico = (body.extra_data as { servico: { campos: Record<string, string> } }).servico;
     expect(servico.campos.confirmacao_fornecedor).toBe('HB-998877');
     expect(servico.campos.hora_check_in).toBe('14:00');
+    // Comodidades na ordem da lista, não na ordem dos cliques.
+    expect(servico.campos.comodidades).toBe('Wi-Fi grátis, Piscina');
     await vi.waitFor(() =>
       expect(goto).toHaveBeenCalledWith('/operacao/vouchers/servico?id=novo-id', {
         replaceState: true

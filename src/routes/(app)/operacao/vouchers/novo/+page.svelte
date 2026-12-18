@@ -20,6 +20,7 @@
   import SelecaoFornecedor from './_components/SelecaoFornecedor.svelte';
   import SelecaoTipoVoucher from './_components/SelecaoTipoVoucher.svelte';
   import { isTipoServico, type TipoVoucher } from '$lib/vouchers/servicos';
+  import { hrefEmitirVoucher, vendaDaUrl } from '$lib/vouchers/venda';
   import WizardEtapas from './_components/WizardEtapas.svelte';
   import type { WizardForm } from './_components/types';
   import EtapaDadosViagem from './_components/EtapaDadosViagem.svelte';
@@ -58,12 +59,19 @@
   let tipoVoucher: TipoVoucher | null =
     $page.url.searchParams.get('tipo') === 'circuito' ? 'circuito' : null;
 
+  // Emitido a partir de uma venda: a venda e o recibo seguem para a tela do tipo escolhido.
+  const { vendaId, reciboId } = vendaDaUrl($page.url);
+
   function escolherTipo(tipo: TipoVoucher) {
-    const viagem = viagemId ? `viagem_id=${encodeURIComponent(viagemId)}` : '';
     if (tipo === 'circuito') {
       tipoVoucher = 'circuito';
       return;
     }
+    if (vendaId) {
+      void goto(hrefEmitirVoucher({ tipo, vendaId, reciboId }));
+      return;
+    }
+    const viagem = viagemId ? `viagem_id=${encodeURIComponent(viagemId)}` : '';
     if (tipo === 'passagem') {
       void goto('/operacao/passagens?nova=1');
       return;
@@ -553,7 +561,8 @@
           ...hotel,
           ...campoGeografico(destino_geografico_id)
         })),
-        viagem_id: viagemId
+        viagem_id: viagemId,
+        ...(vendaId ? { venda_id: vendaId, venda_recibo_id: reciboId } : {})
       };
 
       await apiPost('/api/v1/vouchers', payload);

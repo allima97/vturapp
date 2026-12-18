@@ -12,6 +12,7 @@
     CONFIG_SERVICOS,
     detalheDoTitulo,
     formatarDataCurta,
+    listaOpcoes,
     isTipoServico,
     limparServico,
     normalizarServico,
@@ -81,6 +82,18 @@
         ? [primeiro.chave]
         : [];
     return preenchidos(c.item.campos, item, ocultar);
+  }
+
+  /** Linhas abaixo da marca no cabeçalho (endereço, telefone e e-mail do hotel). */
+  function contatoDe(c: ConfigServico, d: ServicoDados) {
+    return (c.contatoMarca || []).map((chave) => d.campos[chave]).filter(Boolean);
+  }
+
+  /** Campos de múltipla escolha preenchidos (ex.: comodidades do hotel). */
+  function listasDe(c: ConfigServico, d: ServicoDados) {
+    return c.campos
+      .filter((campo) => campo.tipo === 'opcoes' && listaOpcoes(d.campos[campo.chave]).length)
+      .map((campo) => ({ campo, opcoes: listaOpcoes(d.campos[campo.chave]) }));
   }
 
   function periodoTexto(c: ConfigServico, d: ServicoDados) {
@@ -155,10 +168,19 @@
       ...(config.ocultarNosDados || [])
     ])}
     {@const avisos = config.avisos(dados)}
+    {@const contato = contatoDe(config, dados)}
+    {@const listas = listasDe(config, dados)}
     {@const colunasPax = config.passageiros.campos}
     {#if modeloPdf === 'padrao'}
       <header class="cabecalho">
-        <strong>{fornecedor}</strong>
+        <div>
+          <strong>{fornecedor}</strong>
+          {#if contato.length}
+            <div class="cabecalho-contato">
+              {#each contato as linha}<p>{linha}</p>{/each}
+            </div>
+          {/if}
+        </div>
         <span>{config.tituloDocumento}</span>
       </header>
       <div class="reserva">
@@ -227,6 +249,12 @@
           </div>
         </section>
       {/if}
+      {#each listas as { campo, opcoes }}
+        <h2>{campo.rotulo.toUpperCase()}</h2>
+        <ul class="comodidades">
+          {#each opcoes as opcao}<li>✓ {opcao}</li>{/each}
+        </ul>
+      {/each}
       {#if dados.itens.length}
         <h2>{config.item.secao}</h2>
         {#each dados.itens as item, i}
@@ -349,7 +377,11 @@
           <div class="mod-resumo-rota">
             <div class="mod-card-label">{config.rotulo}</div>
             <div class="mod-rota-valor">{principal(config, dados)}</div>
-            {#if config.resumo(dados) && config.resumo(dados) !== principal(config, dados)}
+            {#if contato.length}
+              <div class="mod-rota-data">
+                {#each contato as linha}<div>{linha}</div>{/each}
+              </div>
+            {:else if config.resumo(dados) && config.resumo(dados) !== principal(config, dados)}
               <div class="mod-rota-data">{config.resumo(dados)}</div>
             {/if}
           </div>
@@ -400,6 +432,12 @@
             </div>
           </section>
         {/if}
+        {#each listas as { campo, opcoes }}
+          <h2 class="mod-sec-titulo">{campo.rotulo}</h2>
+          <ul class="comodidades comodidades--moderno">
+            {#each opcoes as opcao}<li>✓ {opcao}</li>{/each}
+          </ul>
+        {/each}
         {#if dados.itens.length}
           <h2 class="mod-sec-titulo">{config.item.secao}</h2>
           {#each dados.itens as item, i}

@@ -87,7 +87,11 @@ beforeAll(async () => {
   ]);
   const migration = env.TEST_MIGRATIONS.find((item) => item.name.startsWith('0029_'));
   if (!migration) throw new Error('Migração 0029 não encontrada.');
-  await applyD1Migrations(env.DB, [migration]);
+  // 0029 e as seguintes (ex.: 0044, vínculo com a venda), sobre os vouchers já existentes.
+  await applyD1Migrations(
+    env.DB,
+    env.TEST_MIGRATIONS.filter((item) => item.name >= '0029_' && !item.name.endsWith(' 2.sql'))
+  );
   state.client = createDataClient({
     db: env.DB,
     r2: env.R2,

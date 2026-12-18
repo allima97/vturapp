@@ -13,6 +13,7 @@ import { DYNAMIC_READ_HEADERS, NO_STORE_HEADERS } from '$lib/server/httpCache';
 import { readJsonBodyLimited, rejectCrossOriginRequest } from '$lib/server/requestGuards';
 import { complementarListaOperacional } from '$lib/server/destinoOperacional';
 import { canAccessVoucher } from './scope';
+import { validarVinculoVenda } from '$lib/server/vendaVinculo';
 
 const MAX_VOUCHER_UPDATE_BODY_BYTES = 512 * 1024;
 const errorResponse = (message: string, status: number, success = false) =>
@@ -42,6 +43,8 @@ type VoucherHotelDraft = {
 };
 
 type VoucherUpdateBody = {
+  venda_id?: string | null;
+  venda_recibo_id?: string | null;
   provider?: string | null;
   nome?: string | null;
   codigo_sistema?: string | null;
@@ -136,6 +139,19 @@ export async function handleVouchersIdPatch(event: RequestEvent) {
       return errorResponse('Voucher fora do escopo.', 403);
     }
 
+    // Vínculo com a venda: só muda quando o corpo traz venda_id (null desfaz o vínculo).
+    let vinculoVenda: { venda_id: string | null; venda_recibo_id: string | null } | undefined;
+    if (body.venda_id !== undefined) {
+      const vinculo = await validarVinculoVenda(
+        event.platform?.env?.DB,
+        (existing as { company_id?: string | null }).company_id ?? null,
+        body.venda_id,
+        body.venda_recibo_id
+      );
+      if (!vinculo.ok) return errorResponse(vinculo.error, vinculo.status);
+      vinculoVenda = { venda_id: vinculo.venda_id, venda_recibo_id: vinculo.venda_recibo_id };
+    }
+
     const { error: voucherError } = await client
       .from('vouchers')
       .update({
@@ -152,7 +168,8 @@ export async function handleVouchersIdPatch(event: RequestEvent) {
         extra_data: body.extra_data ?? undefined,
         data_inicio: body.data_inicio ?? undefined,
         data_fim: body.data_fim ?? undefined,
-        ativo: body.ativo ?? undefined
+        ativo: body.ativo ?? undefined,
+        ...(vinculoVenda || {})
       })
       .eq('id', id);
 

@@ -3,6 +3,7 @@ import { NO_STORE_HEADERS } from '$lib/server/httpCache';
 import { readJsonBodyLimited, rejectCrossOriginRequest } from '$lib/server/requestGuards';
 import { isTipoPassageiro, type PassagemImportada } from '$lib/passagens/importacao';
 import { nomePassageiroMaiusculo } from '$lib/passagens/nome';
+import { validarVinculoVenda } from '$lib/server/vendaVinculo';
 import {
   ensureModuloAccess,
   getAdminClient,
@@ -251,12 +252,28 @@ export async function handlePassagensPost(event: RequestEvent) {
       if (!updated) return invalid('Passagem não encontrada.', 404);
       return json({ id }, { headers: NO_STORE_HEADERS });
     }
+    // Passagem emitida a partir de uma venda: guarda o vínculo (só na criação).
+    const vinculo = await validarVinculoVenda(
+      ctx.db,
+      ctx.companyId,
+      record.venda_id,
+      record.venda_recibo_id
+    );
+    if (!vinculo.ok) return invalid(vinculo.error, vinculo.status);
     const newId = crypto.randomUUID();
     await ctx.db
       .prepare(
-        'INSERT INTO passagens (id, company_id, created_by, localizador, dados) VALUES (?, ?, ?, ?, ?)'
+        'INSERT INTO passagens (id, company_id, created_by, localizador, dados, venda_id, venda_recibo_id) VALUES (?, ?, ?, ?, ?, ?, ?)'
       )
-      .bind(newId, ctx.companyId, ctx.userId, dados.localizador, dadosJson)
+      .bind(
+        newId,
+        ctx.companyId,
+        ctx.userId,
+        dados.localizador,
+        dadosJson,
+        vinculo.venda_id,
+        vinculo.venda_recibo_id
+      )
       .run();
     return json({ id: newId }, { status: 201, headers: NO_STORE_HEADERS });
   } catch (err) {

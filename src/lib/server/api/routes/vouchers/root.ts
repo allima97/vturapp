@@ -17,6 +17,7 @@ import { readJsonBodyLimited, rejectCrossOriginRequest } from '$lib/server/reque
 import { chunkArray, QUERY_IN_BATCH_SIZE } from '$lib/utils/array';
 import { complementarListaOperacional } from '$lib/server/destinoOperacional';
 import { isIndividualVoucherScope } from './scope';
+import { validarVinculoVenda } from '$lib/server/vendaVinculo';
 
 const MAX_VOUCHER_BODY_BYTES = 512 * 1024;
 
@@ -64,6 +65,8 @@ type VoucherCreateBody = {
   data_fim?: string | null;
   ativo?: boolean;
   viagem_id?: string | null;
+  venda_id?: string | null;
+  venda_recibo_id?: string | null;
   dias?: VoucherDiaDraft[];
   hoteis?: VoucherHotelDraft[];
 };
@@ -192,6 +195,15 @@ export async function handleVouchersPost(event: RequestEvent) {
       viagemId = viagemScope.id;
     }
 
+    const vinculo = await validarVinculoVenda(
+      event.platform?.env?.DB,
+      companyId,
+      body.venda_id,
+      body.venda_recibo_id
+    );
+    if (!vinculo.ok)
+      return json({ error: vinculo.error }, { status: vinculo.status, headers: NO_STORE_HEADERS });
+
     const { data: voucher, error: voucherError } = await client
       .from('vouchers')
       .insert([
@@ -199,6 +211,8 @@ export async function handleVouchersPost(event: RequestEvent) {
           company_id: companyId,
           created_by: user.id,
           viagem_id: viagemId,
+          venda_id: vinculo.venda_id,
+          venda_recibo_id: vinculo.venda_recibo_id,
           provider: body.provider || 'special_tours',
           nome: String(body.nome || '').trim(),
           codigo_sistema: body.codigo_sistema || null,

@@ -92,7 +92,11 @@ beforeAll(async () => {
   ]);
   const migration = env.TEST_MIGRATIONS.find((item) => item.name.startsWith('0028_'));
   if (!migration) throw new Error('Migração 0028 não encontrada.');
-  await applyD1Migrations(env.DB, [migration]);
+  // 0028 e as seguintes (ex.: 0044, vínculo com a venda), sobre registros já existentes.
+  await applyD1Migrations(
+    env.DB,
+    env.TEST_MIGRATIONS.filter((item) => item.name >= '0028_')
+  );
 });
 
 it('preserva registros existentes, compartilha por empresa e bloqueia quem não tem vínculo', async () => {

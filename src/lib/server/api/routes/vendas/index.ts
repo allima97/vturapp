@@ -22,6 +22,7 @@ import { handleVendasReciboEditPatch } from './recibo-edit';
 import { handleVendasReciboNotasGet } from './recibo-notas';
 import { handleVendasReciboPrincipalPost } from './recibo-principal';
 import { handleVendasIdRankingRecibosGet } from './id-ranking-recibos';
+import { handleVendasIdVouchersGet } from './id-vouchers';
 import { handleVendasIdGet, handleVendasIdPatch, handleVendasIdDelete } from './id';
 
 // /api/v1/vendas/* — TODAS as rotas de vendas atendidas pelo Hono.
@@ -49,6 +50,9 @@ export const vendasRoutes = new Hono<ApiEnv>()
   .post('/recibo-principal', (c) => handleVendasReciboPrincipalPost(c.env.event))
   .get('/:id/ranking-recibos', (c) =>
     handleVendasIdRankingRecibosGet(withRouteParams(c.env.event, c.req.param()))
+  )
+  .get('/:id/vouchers', (c) =>
+    handleVendasIdVouchersGet(withRouteParams(c.env.event, c.req.param()))
   )
   .get('/:id', (c) => handleVendasIdGet(withRouteParams(c.env.event, c.req.param())))
   .patch('/:id', (c) => handleVendasIdPatch(withRouteParams(c.env.event, c.req.param())))

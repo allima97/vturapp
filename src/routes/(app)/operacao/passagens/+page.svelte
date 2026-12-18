@@ -469,7 +469,17 @@
     try {
       const result = await apiFetch<{ id: string }>('/api/v1/passagens', {
         method: 'POST',
-        body: { ...form, id },
+        // Passagem emitida pela venda: grava o vínculo com a venda e o recibo (só na criação).
+        body: {
+          ...form,
+          id,
+          ...(!id && $page.url.searchParams.get('venda_id')
+            ? {
+                venda_id: $page.url.searchParams.get('venda_id'),
+                venda_recibo_id: $page.url.searchParams.get('recibo_id')
+              }
+            : {})
+        },
         redirectOnForbidden: false
       });
       toast.success('Passagem salva.');

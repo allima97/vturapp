@@ -37,6 +37,7 @@
 
   import { confirmAction } from '$lib/stores/confirm';
   import CardRecibos from './_components/CardRecibos.svelte';
+  import CardVouchers from './_components/CardVouchers.svelte';
   import DialogoRecibo from './_components/DialogoRecibo.svelte';
   import CardPagamentos from './_components/CardPagamentos.svelte';
   import CardResumoFinanceiro from './_components/CardResumoFinanceiro.svelte';
@@ -1037,6 +1038,10 @@
         {getReciboProdutoNome}
         {startEditRecibo}
       />
+
+      {#if !venda._lite}
+        <CardVouchers {venda} vendaId={vendaIdSafe} {getReciboProdutoNome} />
+      {/if}
 
       <DialogoRecibo
         bind:showEditReciboDialog

@@ -30,10 +30,29 @@
     type ServicoDados,
     type TipoServico
   } from '$lib/vouchers/servicos';
+  import { preencherServicoDaVenda, vendaDaUrl } from '$lib/vouchers/venda';
+
+  type VendaResumo = {
+    numero_venda?: string | null;
+    cliente?: { nome?: string | null } | null;
+    destino_cidade?: { nome?: string | null } | null;
+    recibos?: Array<{
+      id?: string | null;
+      numero_reserva?: string | null;
+      data_inicio?: string | null;
+      data_fim?: string | null;
+      destino_cidade?: { nome?: string | null } | null;
+      produto_resolvido?: { nome?: string | null } | null;
+      produto?: { nome?: string | null } | null;
+    }> | null;
+  };
 
   const params = $page.url.searchParams;
   const tipoInicial = params.get('tipo');
   const viagemId = params.get('viagem_id') || null;
+  // Emitido a partir de uma venda (botão "Emitir voucher" da venda).
+  const { vendaId, reciboId } = vendaDaUrl($page.url);
+  let numeroVenda = '';
 
   let id = params.get('id') || '';
   let tipo: TipoServico | null = isTipoServico(tipoInicial) ? tipoInicial : null;
@@ -49,9 +68,29 @@
   $: noites =
     tipo === 'hotel' && dados ? noitesEntre(dados.campos.check_in, dados.campos.check_out) : null;
 
+  async function preencherPelaVenda() {
+    if (!vendaId || !tipo || !dados) return;
+    try {
+      const venda = await apiGet<VendaResumo>(`/api/v1/vendas/${encodeURIComponent(vendaId)}`);
+      const recibo = (venda.recibos || []).find((r) => r.id === reciboId) || null;
+      numeroVenda = venda.numero_venda || '';
+      dados = preencherServicoDaVenda(tipo, dados, {
+        cliente: venda.cliente?.nome,
+        produto: recibo?.produto_resolvido?.nome || recibo?.produto?.nome,
+        numeroReserva: recibo?.numero_reserva,
+        inicio: recibo?.data_inicio,
+        fim: recibo?.data_fim,
+        cidade: recibo?.destino_cidade?.nome || venda.destino_cidade?.nome
+      });
+    } catch {
+      // Sem os dados da venda o voucher segue em branco; o vínculo é gravado mesmo assim.
+    }
+  }
+
   onMount(async () => {
     if (!id) {
       if (!tipo) erro = 'Tipo de voucher não informado.';
+      else await preencherPelaVenda();
       return;
     }
     try {
@@ -121,6 +160,7 @@
         viagem_id: novo ? viagemId : null,
         extra_data: extraOriginal
       });
+      if (novo && vendaId) Object.assign(body, { venda_id: vendaId, venda_recibo_id: reciboId });
       if (novo) {
         const result = await apiPost<{ item?: { id?: string } }>('/api/v1/vouchers', body);
         if (!result?.item?.id) throw new Error('Não foi possível obter o voucher salvo.');
@@ -202,6 +242,15 @@
         >
       </svelte:fragment>
       <div class="space-y-6">
+        {#if vendaId && !id}
+          <div
+            role="status"
+            class="rounded-lg border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-900"
+          >
+            Este voucher ficará ligado à venda{numeroVenda ? ` nº ${numeroVenda}` : ''}. Os dados da
+            venda já foram trazidos; confira e complete.
+          </div>
+        {/if}
         <section class="space-y-3">
           <h3 class="font-semibold text-slate-900">
             {config.tituloDados.charAt(0) + config.tituloDados.slice(1).toLowerCase()}

@@ -633,3 +633,38 @@
 .comprovante .texto-livre {
   white-space: pre-line;
 }
+
+/* Contato abaixo do nome no cabeçalho (ex.: endereço, telefone e e-mail do hotel). */
+.comprovante .cabecalho-contato {
+  margin-top: 6px;
+  color: #4b5563;
+  font-size: 12px;
+}
+.comprovante .cabecalho-contato p {
+  margin: 1px 0;
+}
+/* Lista de comodidades em etiquetas. */
+.comprovante .comodidades {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 4px;
+  padding: 0;
+  list-style: none;
+  break-inside: avoid;
+}
+.comprovante .comodidades li {
+  border: 1px solid #c5ced9;
+  border-radius: 4px;
+  background: #eef2f7;
+  padding: 4px 9px;
+  font-size: 12px;
+  font-weight: bold;
+  color: #1b2c80;
+}
+.comprovante .comodidades--moderno li {
+  border-color: #9aaac2;
+  border-radius: 999px;
+  background: #f7f9fc;
+  padding: 5px 12px;
+}
