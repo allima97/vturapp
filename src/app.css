@@ -3040,6 +3040,55 @@ thead.bg-slate-50 td {
   border-color: #fecaca !important;
 }
 
+/* Estado vazio: ícone sempre centralizado no box, em qualquer contexto (inclusive dentro
+   dos cartões de tabela no mobile, cujas regras transformam divs em block). */
+.vtur-empty-state.vtur-empty-state {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+}
+.vtur-empty-state .vtur-empty-state__icon.vtur-empty-state__icon {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  line-height: 1 !important;
+  font-size: inherit !important;
+}
+.vtur-empty-state .vtur-empty-state__icon > svg {
+  display: block;
+  margin: 0 !important;
+}
+.vtur-empty-state .vtur-empty-state__icon--md {
+  margin-bottom: 1.25rem !important;
+}
+.vtur-empty-state .vtur-empty-state__icon--sm {
+  margin-bottom: 0.75rem !important;
+}
+/* Título e descrição com o mesmo peso e tamanho dentro e fora das tabelas
+   (o cartão de tabela no mobile deixava a descrição em negrito e maior). */
+.vtur-empty-state.vtur-empty-state > h3 {
+  color: #1e293b !important;
+  font-size: 1rem !important;
+  font-weight: 600 !important;
+}
+.vtur-empty-state.vtur-empty-state > p {
+  color: #64748b !important;
+  font-size: 0.875rem !important;
+  font-weight: 400 !important;
+}
+.vtur-empty-state.vtur-empty-state:has(.vtur-empty-state__icon--sm) > h3 {
+  font-size: 0.875rem !important;
+  font-weight: 500 !important;
+}
+.vtur-empty-state.vtur-empty-state:has(.vtur-empty-state__icon--sm) > p {
+  font-size: 0.75rem !important;
+}
+
 /* Abas que quebram linha em vez de rolar (telas com muitas abas, ex.: roteiro). */
 @media (min-width: 768px) {
   .vtur-tabs.vtur-tabs--wrap {

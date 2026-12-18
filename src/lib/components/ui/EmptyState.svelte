@@ -28,9 +28,9 @@
 >
   <!-- Ícone com fundo suave -->
   <div
-    class="mx-auto flex items-center justify-center bg-slate-100 {sm
-      ? 'mb-3 h-11 w-11 rounded-xl'
-      : 'mb-5 h-16 w-16 rounded-2xl'}"
+    class="vtur-empty-state__icon mx-auto flex items-center justify-center bg-slate-100 {sm
+      ? 'vtur-empty-state__icon--sm mb-3 h-11 w-11 rounded-xl'
+      : 'vtur-empty-state__icon--md mb-5 h-16 w-16 rounded-2xl'}"
   >
     {#if icon}
       <svelte:component this={icon} size={sm ? 22 : 36} class="text-slate-400" />
