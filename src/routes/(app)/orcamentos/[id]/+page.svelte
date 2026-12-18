@@ -538,13 +538,11 @@
         href: `/orcamentos/${orcamentoId}/editar`,
         variant: 'primary',
         icon: Edit
-      }
-    ]}
-    menuActions={[
+      },
       {
         label: 'Excluir',
         onClick: handleExcluir,
-        variant: 'danger',
+        variant: 'danger-outline',
         icon: Trash2
       }
     ]}

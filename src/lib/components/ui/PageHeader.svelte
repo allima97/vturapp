@@ -15,7 +15,8 @@
     label: string;
     onClick?: (e: MouseEvent) => void;
     href?: string;
-    variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
+    /** 'danger-outline': ação destrutiva à vista, sem o peso do botão vermelho cheio. */
+    variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'danger-outline';
     icon?: IconComponent;
     loading?: boolean;
   }
@@ -27,6 +28,13 @@
   /** Ações secundárias (ex.: excluir) recolhidas num menu "⋯" ao lado das ações. */
   export let menuActions: Action[] = [];
   export let color: string | null = null;
+
+  const CLASSE_PERIGO_CONTORNO =
+    'border-red-200! bg-white! text-red-600! hover:bg-red-50! hover:border-red-300!';
+  const varianteBotao = (action: Action) =>
+    action.variant === 'danger-outline' ? 'secondary' : action.variant || 'primary';
+  const classeBotao = (action: Action) =>
+    `min-h-[40px] w-full sm:min-h-0 sm:w-auto ${action.variant === 'danger-outline' ? CLASSE_PERIGO_CONTORNO : ''}`;
 
   let menuAberto = false;
   let menuEl: HTMLDivElement | null = null;
@@ -127,9 +135,9 @@
             {#if action.href}
               <Button
                 href={action.href}
-                variant={action.variant || 'primary'}
+                variant={varianteBotao(action)}
                 size="sm"
-                class_name="min-h-[40px] w-full sm:min-h-0 sm:w-auto"
+                class_name={classeBotao(action)}
               >
                 {#if action.icon}
                   <svelte:component this={action.icon} size={16} class="mr-1.5" />
@@ -139,10 +147,10 @@
             {:else}
               <Button
                 on:click={(e) => action.onClick?.(e)}
-                variant={action.variant || 'primary'}
+                variant={varianteBotao(action)}
                 size="sm"
                 loading={action.loading || false}
-                class_name="min-h-[40px] w-full sm:min-h-0 sm:w-auto"
+                class_name={classeBotao(action)}
               >
                 {#if action.icon}
                   <svelte:component this={action.icon} size={16} class="mr-1.5" />

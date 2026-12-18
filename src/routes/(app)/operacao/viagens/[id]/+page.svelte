@@ -403,7 +403,7 @@
       {
         label: 'Excluir',
         onClick: () => (showDeleteDialog = true),
-        variant: 'danger',
+        variant: 'danger-outline',
         icon: Trash2
       }
     ]}

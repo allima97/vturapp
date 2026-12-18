@@ -754,7 +754,7 @@
             {
               label: 'Cancelar Venda',
               onClick: handleCancelar,
-              variant: 'danger' as const,
+              variant: 'danger-outline' as const,
               icon: XCircle,
               loading: processando
             }
@@ -765,7 +765,7 @@
             {
               label: 'Excluir',
               onClick: handleExcluir,
-              variant: 'danger' as const,
+              variant: 'danger-outline' as const,
               icon: Trash2
             }
           ]
