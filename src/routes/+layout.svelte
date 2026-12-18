@@ -131,8 +131,9 @@
     }
   }
 
-  // Inicializa auth store com dados do servidor
-  $: if (data.session) {
+  // Inicializa auth store com dados do servidor. Só no navegador: no SSR o store é
+  // global do Worker e poderia vazar o usuário entre requisições.
+  $: if (browser && data.session) {
     auth.setAuth(data.user ?? data.session.user ?? null, data.session);
     sessionSynced.set(true);
   }

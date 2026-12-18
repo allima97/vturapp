@@ -180,7 +180,7 @@
 </svelte:head>
 
 <PageHeader
-  title="Roteiros Personalizados"
+  title="Roteiros"
   subtitle="Crie e gerencie roteiros de viagem para usar nos orçamentos."
   color="clientes"
   breadcrumbs={[{ label: 'Orçamentos', href: '/orcamentos' }, { label: 'Roteiros' }]}
@@ -201,21 +201,36 @@
   onRowClick={(row) => goto(`/orcamentos/roteiros/${row.id}`)}
 >
   <svelte:fragment slot="row-actions" let:row>
-    <Button
-      type="button"
-      variant="danger"
-      size="sm"
-      ariaLabel="Excluir roteiro"
-      title="Excluir"
-      disabled={deletingId === row.id}
-      on:click={(event) => {
-        event.stopPropagation();
-        deleteRoteiro(row);
-      }}
-    >
-      <Trash2 size={14} class="mr-1.5" />
-      Excluir
-    </Button>
+    <!-- Ação principal à vista; excluir fica discreto (ícone), com confirmação. -->
+    <div class="vtur-actions-inline flex items-center justify-end gap-1">
+      <Button
+        type="button"
+        variant="secondary"
+        size="sm"
+        on:click={(event) => {
+          event.stopPropagation();
+          goto(`/orcamentos/roteiros/${row.id}`);
+        }}
+      >
+        Abrir
+      </Button>
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        ariaLabel="Excluir roteiro"
+        title="Excluir roteiro"
+        class_name="text-slate-400 hover:bg-red-50! hover:text-red-600!"
+        loading={deletingId === row.id}
+        disabled={deletingId === row.id}
+        on:click={(event) => {
+          event.stopPropagation();
+          deleteRoteiro(row);
+        }}
+      >
+        <Trash2 size={16} />
+      </Button>
+    </div>
   </svelte:fragment>
 </DataTable>
 

@@ -3,11 +3,16 @@ import { auth } from '$lib/stores/auth';
 import { permissoes } from '$lib/stores/permissoes';
 import { createBrowserDataClient } from '$lib/db/browserData';
 import { toUserMessage } from '$lib/utils/errors';
+import type { LayoutLoad } from './$types';
 
 let authListenerInitialized = false;
 
-export const load = async () => {
+export const load: LayoutLoad = async ({ data }) => {
   if (browser) {
+    // A sessão já vem do +layout.server.ts: preenche o usuário na hora, sem esperar
+    // a ida à rede do getSession() abaixo (antes o cabeçalho ficava "Usuario / Sem email").
+    if (data?.session) auth.setAuth(data.user ?? data.session.user ?? null, data.session);
+
     const dados = createBrowserDataClient();
 
     const {
@@ -53,5 +58,7 @@ export const load = async () => {
     }
   }
 
-  return {};
+  // Repassa os dados do servidor (session/user). Retornar {} descartava a sessão,
+  // e o +layout.svelte nunca recebia data.session.
+  return { ...data };
 };

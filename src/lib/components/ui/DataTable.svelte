@@ -17,6 +17,8 @@
   import FieldInput from './form/FieldInput.svelte';
   import FieldSelect from './form/FieldSelect.svelte';
   import SanitizedHtml from './SanitizedHtml.svelte';
+  import EmptyState from './EmptyState.svelte';
+  import type { ComponentProps } from 'svelte';
   import { uniqueFieldId } from './form/fieldId';
   import type { ModuleColor } from '$lib/theme/colors';
   import type { ComponentType } from 'svelte';
@@ -98,6 +100,16 @@
   export let filters: FilterOption[] = [];
   export let title: string = '';
   export let emptyMessage: string = 'Nenhum registro encontrado';
+  /**
+   * Estado vazio "de verdade" (sem busca/filtro ativo): ícone, explicação e botão,
+   * no padrão da tela de Regras de Comissão. Só aparece quando emptyTitle é informado;
+   * com busca ou filtro ativo continua mostrando emptyMessage.
+   */
+  export let emptyTitle: string | undefined = undefined;
+  export let emptyDescription: string | undefined = undefined;
+  export let emptyActionLabel: string | undefined = undefined;
+  export let onEmptyAction: (() => void) | undefined = undefined;
+  export let emptyIcon: ComponentProps<EmptyState>['icon'] = null;
   export let keyExtractor: (row: T) => string = defaultKeyExtractor;
   export let rowClass: ((row: T) => string) | undefined = undefined;
   export let compact: boolean = false;
@@ -561,9 +573,21 @@
             {/each}
           {:else if paginatedData.length === 0}
             <tr>
-              <td colspan={tableColumnCount} class="px-6 py-12 text-center text-slate-500">
-                {emptyMessage}
-              </td>
+              {#if emptyTitle && !searchQuery && !Object.values(activeFilters).some(Boolean)}
+                <td colspan={tableColumnCount} class="p-0">
+                  <EmptyState
+                    title={emptyTitle}
+                    message={emptyDescription ?? emptyMessage}
+                    icon={emptyIcon}
+                    actionLabel={emptyActionLabel}
+                    onAction={onEmptyAction}
+                  />
+                </td>
+              {:else}
+                <td colspan={tableColumnCount} class="px-6 py-12 text-center text-slate-500">
+                  {emptyMessage}
+                </td>
+              {/if}
             </tr>
           {:else}
             {#each paginatedData as row (keyExtractor(row))}

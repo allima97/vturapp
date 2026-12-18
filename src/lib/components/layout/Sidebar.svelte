@@ -137,7 +137,7 @@
   $: hiddenMenuSet = new Set(menuPrefsHidden);
 
   $: currentPath = $page.url.pathname;
-  $: currentUser = $auth.user;
+  $: currentUser = $auth.user ?? ($page.data?.user as typeof $auth.user | undefined) ?? null;
   $: dashboardHref = $permissoes.isSystemAdmin
     ? '/dashboard/admin'
     : $permissoes.isMaster
@@ -151,8 +151,8 @@
     currentUser?.user_metadata?.nome_completo ||
     currentUser?.user_metadata?.nome ||
     currentUser?.email?.split('@')[0] ||
-    'Usuario';
-  $: userEmail = currentUser?.email || 'Sem email';
+    'Usuário';
+  $: userEmail = currentUser?.email || 'Sem e-mail';
 
   $: menuSections = [
     {
@@ -185,7 +185,7 @@
         },
         { key: 'clientes', name: 'Clientes', href: '/clientes', icon: Users },
         { key: 'viagens', name: 'Viagens', href: '/operacao/viagens', icon: Plane },
-        { key: 'passagens', name: 'Passagem', href: '/operacao/passagens', icon: TicketsPlane },
+        { key: 'passagens', name: 'Passagens', href: '/operacao/passagens', icon: TicketsPlane },
         { key: 'orcamentos', name: 'Orçamentos', href: '/orcamentos', icon: FileSpreadsheet },
         { key: 'roteiros', name: 'Roteiros', href: '/orcamentos/roteiros', icon: Route },
         { key: 'vouchers', name: 'Vouchers', href: '/operacao/vouchers', icon: Ticket },
@@ -727,7 +727,7 @@
           { key: 'orcamentos', name: 'Orçamentos', href: '/orcamentos', icon: FileSpreadsheet },
           { key: 'roteiros', name: 'Roteiros', href: '/orcamentos/roteiros', icon: Route },
           { key: 'viagens', name: 'Viagens', href: '/operacao/viagens', icon: Plane },
-          { key: 'passagens', name: 'Passagem', href: '/operacao/passagens', icon: TicketsPlane },
+          { key: 'passagens', name: 'Passagens', href: '/operacao/passagens', icon: TicketsPlane },
           { key: 'vouchers', name: 'Vouchers', href: '/operacao/vouchers', icon: Ticket },
           { key: 'tarefas', name: 'Tarefas', href: '/operacao/tarefas', icon: SquareCheckBig },
           { key: 'agenda', name: 'Agenda', href: '/operacao/agenda', icon: Calendar },
@@ -977,11 +977,7 @@
                 on:click={handleItemClick}
               >
                 <div class="vtur-sidebar__item-main">
-                  <svelte:component
-                    this={item.icon}
-                    size={22}
-                    class="vtur-sidebar__item-icon"
-                  />
+                  <svelte:component this={item.icon} size={22} class="vtur-sidebar__item-icon" />
                   <span class="vtur-sidebar__item-label">{item.name}</span>
                 </div>
               </a>
@@ -1006,11 +1002,7 @@
                 on:click={handleItemClick}
               >
                 <div class="vtur-sidebar__item-main">
-                  <svelte:component
-                    this={item.icon}
-                    size={22}
-                    class="vtur-sidebar__item-icon"
-                  />
+                  <svelte:component this={item.icon} size={22} class="vtur-sidebar__item-icon" />
                   <span class="vtur-sidebar__item-label">{item.name}</span>
                 </div>
               </a>

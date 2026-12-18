@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { page } from '$app/stores';
   import { onDestroy } from 'svelte';
   import Button from '$lib/components/ui/Button.svelte';
   import { Dropdown, DropdownItem, DropdownDivider, Tooltip } from '$lib/components/ui';
@@ -35,13 +36,14 @@
   let calculatorLoadPromise: Promise<boolean> | null = null;
   let logoutController: AbortController | null = null;
 
-  $: currentUser = $auth.user;
+  // No SSR (e antes da hidratação) usa o usuário que veio do servidor nesta requisição.
+  $: currentUser = $auth.user ?? ($page.data?.user as typeof $auth.user | undefined) ?? null;
   $: userDisplayName =
     String(currentUser?.user_metadata?.nome_completo || '') ||
     String(currentUser?.user_metadata?.nome || '') ||
     currentUser?.email?.split('@')[0] ||
-    'Usuario';
-  $: userEmail = currentUser?.email || 'Sem email';
+    'Usuário';
+  $: userEmail = currentUser?.email || 'Sem e-mail';
   $: userInitials = (userDisplayName.match(/[^ ]+/g) || [])
     .slice(0, 2)
     .map((part: string) => part[0])

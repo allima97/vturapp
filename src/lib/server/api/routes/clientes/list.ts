@@ -20,6 +20,7 @@ import {
   deriveClienteStatus,
   ensureClienteModuloAccess,
   formatDocumentoDisplay,
+  mascararDocumentoDisplay,
   isBirthdayToday,
   matchesClienteBusca,
   resolveCompanyClienteIds
@@ -844,7 +845,12 @@ export async function handleClientesListGet(event: RequestEvent) {
         page,
         pageSize,
         total,
-        items: paginatedItems,
+        // LGPD: a listagem não expõe o CPF/CNPJ completo (a busca acima ainda usa o número).
+        items: paginatedItems.map((item) =>
+          'documento' in item
+            ? { ...item, cpf: null, documento: mascararDocumentoDisplay(item.cpf) }
+            : item
+        ),
         ...(summaryBase ? { summary: summaryBase } : {})
       },
       { headers: DYNAMIC_READ_HEADERS }

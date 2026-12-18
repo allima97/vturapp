@@ -17,32 +17,31 @@
   const relatorios = [
     {
       titulo: 'Vendas detalhado',
-      descricao:
-        'Drill-down operacional com leitura por venda, cliente, destino, valor e comissão.',
+      descricao: 'Cada venda com cliente, destino, valor e comissão.',
       icone: ShoppingCart,
       rota: '/relatorios/vendas'
     },
     {
       titulo: 'Vendas por destino',
-      descricao: 'Participação por destino com caminho direto para o relatório detalhado.',
+      descricao: 'Quanto cada destino vendeu no período.',
       icone: MapPin,
       rota: '/relatorios/destinos'
     },
     {
       titulo: 'Vendas por produto',
-      descricao: 'Leitura por produto, receita, margem e contribuição no período.',
+      descricao: 'Receita e margem de cada produto no período.',
       icone: PieChart,
       rota: '/relatorios/produtos'
     },
     {
       titulo: 'Vendas por cliente',
-      descricao: 'Carteira, recorrência e ticket médio com vínculo ao cadastro do cliente.',
+      descricao: 'Quem mais compra, com que frequência e ticket médio.',
       icone: Users,
       rota: '/relatorios/clientes'
     },
     {
       titulo: 'Ranking de vendas',
-      descricao: 'Comparativo por responsável com meta, conversão, comissão e tendência.',
+      descricao: 'Vendedores comparados por meta, conversão e comissão.',
       icone: TrendingUp,
       rota: '/relatorios/ranking'
     }

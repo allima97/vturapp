@@ -141,6 +141,12 @@
   let refreshing = false;
   let items: AgendaItem[] = [];
   let visibleRange = { inicio: todayIso, fim: todayIso };
+  // "2026-11-29" → "29/11" (o ano só aparece se não for o atual).
+  function formatarFaixa(iso: string) {
+    const [ano, mes, dia] = String(iso).slice(0, 10).split('-');
+    if (!ano || !mes || !dia) return iso;
+    return ano === String(new Date().getFullYear()) ? `${dia}/${mes}` : `${dia}/${mes}/${ano}`;
+  }
   let searchQuery = '';
   $: normalizedSearchQuery = searchQuery.trim().toLowerCase();
   let showFilterSheet = false;
@@ -515,7 +521,7 @@
 
 <PageHeader
   title="Agenda"
-  subtitle="Agenda operacional pessoal, com eventos reais e aniversarios da empresa como no fluxo legado."
+  subtitle="Seus compromissos e os aniversários de clientes."
   color="operacao"
   breadcrumbs={[{ label: 'Agenda' }]}
   actions={[
@@ -533,7 +539,7 @@
   <KPICard title="Eventos" value={resumo.total} color="operacao" icon={CalendarDays} />
   <KPICard title="Hoje" value={resumo.hoje} color="operacao" icon={Clock3} />
   <KPICard title="Proximos 7 dias" value={resumo.proximos7} color="operacao" icon={CalendarDays} />
-  <KPICard title="Aniversarios" value={resumo.aniversarios} color="operacao" icon={UserRound} />
+  <KPICard title="Aniversários" value={resumo.aniversarios} color="operacao" icon={UserRound} />
 </div>
 
 <Card color="operacao" padding="none" class="mb-6">
@@ -541,9 +547,9 @@
     class="flex flex-col gap-3 border-b border-slate-100 px-5 py-4 lg:flex-row lg:items-center lg:justify-between"
   >
     <div>
-      <h3 class="text-lg font-semibold text-slate-900">Calendario</h3>
+      <h3 class="text-lg font-semibold text-slate-900">Calendário</h3>
       <p class="text-sm text-slate-500">
-        Faixa atual: {visibleRange.inicio} ate {visibleRange.fim}
+        {formatarFaixa(visibleRange.inicio)} a {formatarFaixa(visibleRange.fim)}
       </p>
     </div>
     <div class="flex items-center gap-2">

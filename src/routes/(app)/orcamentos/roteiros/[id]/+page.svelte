@@ -79,6 +79,7 @@
   import AbaPasseios from './_components/AbaPasseios.svelte';
   import AbaPagamento from './_components/AbaPagamento.svelte';
   import AbaInvestimento from './_components/AbaInvestimento.svelte';
+  import { calcularCompletudeAbas } from './_components/completude-abas';
 
   // ─── Types ─────────────────────────────────────────────────────────────────
 
@@ -394,6 +395,18 @@
       naoIncluiTexto.split('\n').filter((l) => l.trim()).length,
     informacoes: informacoesImportantes.split('\n').filter((l) => l.trim()).length
   });
+
+  // ─── Completude das abas (✓ / ⚠) ───────────────────────────────────────────
+  let completudeAbas = $derived(
+    calcularCompletudeAbas({ dias, hoteis, investimentos, pagamentos, contagens: tabCounts })
+  );
+  let abasPendentes = $derived(
+    ABAS.filter((aba) => completudeAbas[aba.id]?.status === 'pendente').map((aba) => ({
+      id: aba.id,
+      label: aba.label,
+      motivo: completudeAbas[aba.id]?.motivo ?? ''
+    }))
+  );
 
   // ─── Totals ────────────────────────────────────────────────────────────────
   let totalPagamento = $derived(
@@ -1578,7 +1591,9 @@
       items={ABAS.map((aba) => ({
         key: aba.id,
         label: aba.label,
-        badge: tabCounts[aba.id] > 0 ? tabCounts[aba.id] : null
+        badge: tabCounts[aba.id] > 0 ? tabCounts[aba.id] : null,
+        status: completudeAbas[aba.id]?.status ?? null,
+        statusTitle: completudeAbas[aba.id]?.motivo ?? null
       }))}
     />
   </div>
@@ -1781,8 +1796,24 @@
   <!-- ─── Ações do roteiro ─────────────────────────────────────────────── -->
   <div
     data-tour="roteiro-acoes"
-    class="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-end [&>*]:w-full sm:[&>*]:w-auto"
+    class="mt-6 flex flex-col gap-3 sm:sticky sm:bottom-0 sm:z-20 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end sm:rounded-xl sm:border sm:border-slate-200 sm:bg-white/95 sm:px-4 sm:py-3 sm:shadow-lg sm:backdrop-blur [&>*]:w-full sm:[&>*]:w-auto"
   >
+    {#if abasPendentes.length > 0}
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        class_name="text-amber-700 hover:bg-amber-50! sm:mr-auto"
+        title={abasPendentes.map((aba) => `${aba.label}: ${aba.motivo}`).join('\n')}
+        on:click={() => selecionarAba(abasPendentes[0].id)}
+      >
+        ⚠ {abasPendentes.length === 1
+          ? `Pendência em ${abasPendentes[0].label}`
+          : `${abasPendentes.length} pendências: ${abasPendentes.map((aba) => aba.label).join(', ')}`}
+      </Button>
+    {:else}
+      <span class="text-sm text-emerald-700 sm:mr-auto">✓ Roteiro pronto para orçamento</span>
+    {/if}
     <Button type="button" variant="secondary" on:click={() => goto('/orcamentos/roteiros')}
       >Cancelar</Button
     >

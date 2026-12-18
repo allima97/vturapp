@@ -138,6 +138,18 @@ export function formatDocumentoDisplay(value?: string | null) {
   return value || digits;
 }
 
+// Documento mascarado para listagens (LGPD), ex.: CPF 140.***.***-03.
+// O número completo fica só no detalhe do cliente.
+export function mascararDocumentoDisplay(value?: string | null) {
+  const digits = String(value || '').replace(/\D/g, '');
+  if (!digits) return '-';
+  if (digits.length === 11) return `${digits.slice(0, 3)}.***.***-${digits.slice(9)}`;
+  if (digits.length === 14)
+    return `${digits.slice(0, 2)}.***.***/${digits.slice(8, 12)}-${digits.slice(12)}`;
+  if (digits.length <= 4) return '*'.repeat(digits.length);
+  return `${'*'.repeat(digits.length - 4)}${digits.slice(-4)}`;
+}
+
 export function matchesClienteBusca(
   item: Record<string, unknown>,
   busca: string,

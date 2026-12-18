@@ -510,7 +510,7 @@
   onRowClick={handleRowClick}
   onExport={handleExport}
   onFilterChange={handleFiltroChange}
-  emptyMessage="Nenhum orçamento encontrado para o escopo atual"
+  emptyMessage="Nenhum orçamento encontrado"
 >
   <svelte:fragment slot="row-actions" let:row>
     <Button

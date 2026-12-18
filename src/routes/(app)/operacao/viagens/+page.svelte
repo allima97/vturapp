@@ -479,6 +479,10 @@
   onRowClick={handleRowClick}
   onExport={handleExport}
   emptyMessage="Nenhuma viagem encontrada"
+  emptyTitle="Nenhuma viagem neste período"
+  emptyDescription="As viagens aparecem aqui a partir das vendas. Você também pode cadastrar uma manualmente."
+  emptyActionLabel="Nova viagem"
+  onEmptyAction={() => goto('/operacao/viagens/nova')}
 />
 
 <div class="mt-3 rounded-lg border border-slate-200 bg-white px-4 py-3 text-xs text-slate-600">

@@ -323,13 +323,6 @@
   </div>
 </div>
 
-<div
-  class="rounded-vtur-xl shadow-vtur-lg mb-6 border border-slate-200 bg-white px-5 py-4 text-sm text-slate-600"
->
-  A tela agora ajuda a revisar rapidamente formas <strong>ativas</strong>,
-  <strong>inativas</strong>, sem comissão e com política de desconto.
-</div>
-
 <!-- Mobile: botão de filtros -->
 <div class="mb-4 sm:hidden">
   <Button variant="secondary" class_name="w-full" on:click={() => (showFilterSheet = true)}>
@@ -474,6 +467,10 @@
   {loading}
   title="Formas de Pagamento Cadastradas"
   emptyMessage="Nenhuma forma de pagamento encontrada"
+  emptyTitle="Nenhuma forma de pagamento cadastrada"
+  emptyDescription="Cadastre as formas que a agência aceita (Pix, cartão, boleto) para usar nas vendas e comissões."
+  emptyActionLabel="Cadastrar primeira forma"
+  onEmptyAction={() => abrirForm()}
   searchable={true}
 >
   <svelte:fragment slot="actions" let:row>

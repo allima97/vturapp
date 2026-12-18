@@ -57,7 +57,7 @@ function adicionar(target: HTMLElement, label: string) {
 }
 
 function abrirPrimeiraPassagem(target: HTMLElement) {
-  const row = target.querySelector<HTMLTableRowElement>('tbody tr');
+  const row = target.querySelector<HTMLTableRowElement>('tbody tr[tabindex]');
   if (!row) throw new Error('Cartão de passagem não encontrado');
   row.click();
   flushSync();
@@ -102,9 +102,9 @@ it('abre o cartão pelo teclado e permite excluir nos detalhes', async () => {
   document.body.appendChild(target);
   const app = mount(Passagens, { target });
   try {
-    await vi.waitFor(() => expect(target.querySelector('tbody tr')).not.toBeNull());
-    const row = target.querySelector<HTMLTableRowElement>('tbody tr')!;
-    expect(row.textContent).toContain('MARIA EXEMPLO');
+    await vi.waitFor(() => expect(target.querySelector('tbody tr[tabindex]')).not.toBeNull());
+    const row = target.querySelector<HTMLTableRowElement>('tbody tr[tabindex]')!;
+    expect(row.textContent).toContain('Maria Exemplo');
     expect(row.textContent).toContain('27/01/2027');
     expect(row.querySelector('button')).toBeNull();
     row.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
@@ -115,7 +115,7 @@ it('abre o cartão pelo teclado e permite excluir nos detalhes', async () => {
     expect(target.textContent).toContain('Editar');
     expect(target.textContent).toContain('Gerar comprovante');
     click(target, 'Excluir passagem');
-    await vi.waitFor(() => expect(target.textContent).toContain('Nenhuma passagem salva.'));
+    await vi.waitFor(() => expect(target.textContent).toContain('Nenhuma passagem salva'));
     expect(api.confirmar).toHaveBeenCalledOnce();
     expect(api.fetch).toHaveBeenCalledWith(
       '/api/v1/passagens',
@@ -134,7 +134,7 @@ it('mostra o ícone de adição nos botões de criação e mantém suas ações'
   document.body.appendChild(target);
   const app = mount(Passagens, { target });
   try {
-    await vi.waitFor(() => expect(target.textContent).toContain('Nenhuma passagem salva.'));
+    await vi.waitFor(() => expect(target.textContent).toContain('Nenhuma passagem salva'));
     const button = (label: string) =>
       [...target.querySelectorAll('button')].find((item) => item.textContent?.trim() === label)!;
     expect(button('Nova passagem').querySelector('svg')).not.toBeNull();
@@ -157,7 +157,7 @@ it('preserva nome e sobrenome CVC na revisão e no salvamento', async () => {
   const target = document.createElement('div');
   document.body.appendChild(target);
   const app = mount(Passagens, { target });
-  await vi.waitFor(() => expect(target.textContent).toContain('Nenhuma passagem salva.'));
+  await vi.waitFor(() => expect(target.textContent).toContain('Nenhuma passagem salva'));
   click(target, 'Nova passagem');
   const text = target.querySelector<HTMLTextAreaElement>('#texto-reserva')!;
   text.value = `RESERVA CIA. AÉREA
@@ -198,7 +198,7 @@ it('permite revisar e salvar um roteiro CVC sem atribuir tipos desconhecidos', a
   const target = document.createElement('div');
   document.body.appendChild(target);
   const app = mount(Passagens, { target });
-  await vi.waitFor(() => expect(target.textContent).toContain('Nenhuma passagem salva.'));
+  await vi.waitFor(() => expect(target.textContent).toContain('Nenhuma passagem salva'));
   click(target, 'Nova passagem');
   const text = target.querySelector<HTMLTextAreaElement>('#texto-reserva')!;
   text.value = `Consulta de Roteiro e Reserva
@@ -247,7 +247,7 @@ it.each(['application/pdf', 'image/png'])(
     const target = document.createElement('div');
     document.body.appendChild(target);
     const app = mount(Passagens, { target });
-    await vi.waitFor(() => expect(target.textContent).toContain('Nenhuma passagem salva.'));
+    await vi.waitFor(() => expect(target.textContent).toContain('Nenhuma passagem salva'));
     click(target, 'Nova passagem');
     const entrada = target.querySelector<HTMLInputElement>('#arquivo-reserva')!;
     const file = new File(['teste'], tipo === 'application/pdf' ? 'reserva.pdf' : 'reserva.png', {
@@ -282,7 +282,7 @@ it('informa falha de leitura sem modificar os dados da passagem', async () => {
   const target = document.createElement('div');
   document.body.appendChild(target);
   const app = mount(Passagens, { target });
-  await vi.waitFor(() => expect(target.textContent).toContain('Nenhuma passagem salva.'));
+  await vi.waitFor(() => expect(target.textContent).toContain('Nenhuma passagem salva'));
   click(target, 'Nova passagem');
   const localizador = target.querySelector<HTMLInputElement>('#passagem-localizador')!;
   localizador.value = 'ABC123';
@@ -316,7 +316,7 @@ it('permite importar, revisar, salvar e abrir comprovante', async () => {
   const target = document.createElement('div');
   document.body.appendChild(target);
   const app = mount(Passagens, { target });
-  await vi.waitFor(() => expect(target.textContent).toContain('Nenhuma passagem salva.'));
+  await vi.waitFor(() => expect(target.textContent).toContain('Nenhuma passagem salva'));
   click(target, 'Nova passagem');
   const importacao = target.querySelector<HTMLDetailsElement>('.importacao-editavel')!;
   expect(importacao.open).toBe(false);
@@ -427,7 +427,7 @@ it('abre o comprovante de passagem salva na mesma aba', async () => {
   const target = document.createElement('div');
   document.body.appendChild(target);
   const app = mount(Passagens, { target });
-  await vi.waitFor(() => expect(target.querySelector('tbody tr')).not.toBeNull());
+  await vi.waitFor(() => expect(target.querySelector('tbody tr[tabindex]')).not.toBeNull());
   expect(target.querySelector('#passagem-localizador')).toBeNull();
   abrirPrimeiraPassagem(target);
   await vi.waitFor(() => expect(target.querySelector('#passagem-localizador')).not.toBeNull());
@@ -490,20 +490,38 @@ it('mostra passageiro, quantidade, data e rota na lista sem inventar conexões',
   const target = document.createElement('div');
   document.body.appendChild(target);
   const app = mount(Passagens, { target });
-  await vi.waitFor(() => expect(target.querySelectorAll('tbody tr')).toHaveLength(4));
+  await vi.waitFor(() => expect(target.querySelectorAll('tbody tr[tabindex]')).toHaveLength(4));
   const cells = (index: number) =>
-    [...target.querySelectorAll('tbody tr')[index].querySelectorAll('td')].map((cell) =>
+    [...target.querySelectorAll('tbody tr[tabindex]')[index].querySelectorAll('td')].map((cell) =>
       cell.textContent?.trim()
     );
-  expect(cells(0)).toEqual(['ABC123', 'JOSÉ EXEMPLO', '04', '27/01/2027', 'Orlando / São Paulo']);
-  expect(cells(1)).toEqual(['DEF456', 'ANA EXEMPLO', '01', '28/01/2027', 'AAA / BBB e CCC / DDD']);
+  expect(cells(0)).toEqual([
+    'ABC123',
+    'José Exemplo',
+    '4',
+    '27/01/2027 Próximo',
+    'Orlando / São Paulo'
+  ]);
+  expect(cells(1)).toEqual([
+    'DEF456',
+    'Ana Exemplo',
+    '1',
+    '28/01/2027 Próximo',
+    'AAA / BBB e CCC / DDD'
+  ]);
   await vi.waitFor(() =>
-    expect(cells(2)).toEqual(['GHI789', 'MARIA EXEMPLO', '02', '30/01/2027', 'Orlando / São Paulo'])
+    expect(cells(2)).toEqual([
+      'GHI789',
+      'Maria Exemplo',
+      '2',
+      '30/01/2027 Próximo',
+      'Orlando / São Paulo'
+    ])
   );
   expect(cells(3)).toEqual([
     'JKL012',
     'Passageiro não informado',
-    '00',
+    '0',
     'Data não informada',
     'Rota não informada'
   ]);
@@ -525,10 +543,10 @@ it('mostra apenas a lista ao retornar para Passagem após abrir uma passagem', a
   const target = document.createElement('div');
   document.body.appendChild(target);
   const app = mount(Passagens, { target });
-  await vi.waitFor(() => expect(target.querySelector('tbody tr')).not.toBeNull());
+  await vi.waitFor(() => expect(target.querySelector('tbody tr[tabindex]')).not.toBeNull());
   abrirPrimeiraPassagem(target);
   expect(target.textContent).not.toContain('Passagens salvas');
-  expect(target.querySelector('tbody tr')).toBeNull();
+  expect(target.querySelector('tbody tr[tabindex]')).toBeNull();
   await vi.waitFor(() =>
     expect(target.querySelector<HTMLInputElement>('#passagem-localizador')?.value).toBe('ABC123')
   );
@@ -650,7 +668,7 @@ it('converte nome digitado em maiúsculas preservando acentos e posição do cur
   const target = document.createElement('div');
   document.body.appendChild(target);
   const app = mount(Passagens, { target });
-  await vi.waitFor(() => expect(target.textContent).toContain('Nenhuma passagem salva.'));
+  await vi.waitFor(() => expect(target.textContent).toContain('Nenhuma passagem salva'));
   click(target, 'Nova passagem');
   adicionar(target, 'Adicionar passageiro');
   const input = target.querySelector<HTMLInputElement>('#passageiro-0')!;
@@ -721,7 +739,7 @@ it('não reabre o formulário se a consulta da passagem terminar após voltar à
   const target = document.createElement('div');
   document.body.appendChild(target);
   const app = mount(Passagens, { target });
-  await vi.waitFor(() => expect(target.querySelector('tbody tr')).not.toBeNull());
+  await vi.waitFor(() => expect(target.querySelector('tbody tr[tabindex]')).not.toBeNull());
   abrirPrimeiraPassagem(target);
   api.navigate('/operacao/passagens');
   flushSync();
@@ -738,7 +756,7 @@ it('mantém os avisos de análise visíveis com a importação fechada', async (
   const target = document.createElement('div');
   document.body.appendChild(target);
   const app = mount(Passagens, { target });
-  await vi.waitFor(() => expect(target.textContent).toContain('Nenhuma passagem salva.'));
+  await vi.waitFor(() => expect(target.textContent).toContain('Nenhuma passagem salva'));
   click(target, 'Nova passagem');
   const importacao = target.querySelector<HTMLDetailsElement>('.importacao-editavel')!;
   importacao.open = true;
@@ -764,7 +782,7 @@ it('permite abrir e fechar passageiros preservando seus dados', async () => {
   const target = document.createElement('div');
   document.body.appendChild(target);
   const app = mount(Passagens, { target });
-  await vi.waitFor(() => expect(target.textContent).toContain('Nenhuma passagem salva.'));
+  await vi.waitFor(() => expect(target.textContent).toContain('Nenhuma passagem salva'));
   click(target, 'Nova passagem');
   adicionar(target, 'Adicionar trecho');
   adicionar(target, 'Adicionar passageiro');
@@ -830,7 +848,7 @@ it('reordena passageiros preservando campos, assentos e estado aberto', async ()
   const target = document.createElement('div');
   document.body.appendChild(target);
   const app = mount(Passagens, { target });
-  await vi.waitFor(() => expect(target.textContent).toContain('Nenhuma passagem salva.'));
+  await vi.waitFor(() => expect(target.textContent).toContain('Nenhuma passagem salva'));
   click(target, 'Nova passagem');
   adicionar(target, 'Adicionar trecho');
   adicionar(target, 'Adicionar trecho');
@@ -946,7 +964,7 @@ it('recolhe trechos novos e preserva os demais ao remover um trecho', async () =
   const target = document.createElement('div');
   document.body.appendChild(target);
   const app = mount(Passagens, { target });
-  await vi.waitFor(() => expect(target.textContent).toContain('Nenhuma passagem salva.'));
+  await vi.waitFor(() => expect(target.textContent).toContain('Nenhuma passagem salva'));
   click(target, 'Nova passagem');
   adicionar(target, 'Adicionar trecho');
   adicionar(target, 'Adicionar trecho');
@@ -975,7 +993,7 @@ it('reordena os trechos preservando os assentos de cada passageiro', async () =>
   const target = document.createElement('div');
   document.body.appendChild(target);
   const app = mount(Passagens, { target });
-  await vi.waitFor(() => expect(target.textContent).toContain('Nenhuma passagem salva.'));
+  await vi.waitFor(() => expect(target.textContent).toContain('Nenhuma passagem salva'));
   click(target, 'Nova passagem');
   adicionar(target, 'Adicionar trecho');
   adicionar(target, 'Adicionar trecho');

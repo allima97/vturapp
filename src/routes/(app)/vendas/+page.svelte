@@ -383,7 +383,7 @@
 
 <PageHeader
   title="Vendas"
-  subtitle="Gerencie as vendas com leitura real do banco compartilhado do VTUR."
+  subtitle="Acompanhe e gerencie as vendas da agência."
   color="vendas"
   breadcrumbs={[{ label: 'Vendas' }]}
   actions={[
@@ -549,5 +549,10 @@
   onPageSizeChange={handlePageSizeChange}
   onRowClick={handleRowClick}
   onExport={handleExport}
-  emptyMessage="Nenhuma venda encontrada para o escopo atual"
+  emptyMessage="Nenhuma venda encontrada"
+  emptyTitle="Nenhuma venda neste período"
+  emptyDescription="Lance a primeira venda ou ajuste o período nos filtros."
+  emptyActionLabel="Lançar venda"
+  emptyIcon={ShoppingCart}
+  onEmptyAction={() => goto('/vendas/nova')}
 />

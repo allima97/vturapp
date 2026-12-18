@@ -361,7 +361,7 @@
     {loading}
     {columns}
     data={filteredUsuarios}
-    emptyMessage="Nenhum usuario encontrado para o escopo atual."
+    emptyMessage="Nenhum usuário encontrado."
     onRowClick={(row: Usuario) => goto(`/master/usuarios/${row.id}`)}
   />
 

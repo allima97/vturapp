@@ -1264,7 +1264,7 @@
                   </div>
                   <p class="mt-0.5 text-xs text-slate-400">{atingimentoPct.toFixed(1)}% atingido</p>
                 </div>
-              {:else}<p class="mt-0.5 text-xs text-slate-400">Sem meta</p>{/if}
+              {:else}<p class="mt-0.5 text-xs text-slate-400">Nenhuma meta definida</p>{/if}
             {/if}
           </div>
         </div>
@@ -1283,7 +1283,8 @@
                   Meta/dia: {formatCurrency(metaDiaria)}
                 </p>
               {:else if diasRestantes === 0}<p class="mt-0.5 text-xs text-slate-400">Fim do mês</p>
-              {:else}<p class="mt-0.5 text-xs text-slate-400">Meta atingida ✓</p>{/if}
+              {:else if metaTotal > 0}<p class="mt-0.5 text-xs text-slate-400">Meta atingida ✓</p>
+              {:else}<p class="mt-0.5 text-xs text-slate-400">Restantes no mês</p>{/if}
             {/if}
           </div>
         </div>

@@ -675,15 +675,21 @@
 {#if loading}
   <LoadingState />
 {:else}
+  {#if !canManagePagamentos}
+    <div
+      class="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800"
+      role="status"
+    >
+      Seu perfil tem acesso somente para consulta. Pagamentos de comissão são feitos pelo usuário
+      financeiro.
+    </div>
+  {/if}
   <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
     <div>
       <p class="text-xs font-semibold tracking-[0.14em] text-slate-400 uppercase">
         Painel executivo
       </p>
-      <p class="text-sm text-slate-500">
-        Resumo da fila de pagamento interno com foco em backlog, liquidação e priorização por
-        vendedor.
-      </p>
+      <p class="text-sm text-slate-500">Acompanhe as comissões a pagar por vendedor.</p>
     </div>
   </div>
 
@@ -903,16 +909,8 @@
   <div
     class="rounded-vtur-xl shadow-vtur-lg mb-6 border border-slate-200 bg-white px-5 py-4 text-sm text-slate-600"
   >
-    A tela de comissões agora funciona também como fila operacional: <strong
-      >{pendentes.length}</strong
-    >
+    <strong>{pendentes.length}</strong>
     pendências de pagamento somando <strong>{formatCurrency(totalPendente)}</strong>.
-    {#if !canManagePagamentos}
-      <span class="mt-2 block text-slate-500"
-        >Seu perfil possui acesso somente para consulta. Pagamentos de comissão são exclusivos do
-        usuário financeiro.</span
-      >
-    {/if}
   </div>
 
   {#if !persistenciaDisponivel}

@@ -18,6 +18,15 @@
   import { ArrowLeft, ChevronDown, ChevronUp, Pencil, Plus, Save, Trash2 } from '$lib/icons';
   import { resumoRotas, type TrechoRota } from '$lib/passagens/rotas';
   import {
+    nomePassageiroLegivel,
+    situacaoVoo,
+    ROTULO_SITUACAO,
+    type SituacaoVoo
+  } from '$lib/passagens/lista';
+  import DataTable from '$lib/components/ui/DataTable.svelte';
+  import { escapeHtml } from '$lib/utils/html';
+  import { todayISODateLocal } from '$lib/date';
+  import {
     loadAirportCodeCityLookup,
     type AirportCodeCityLookup
   } from '$lib/airportCodeCityLookup';
@@ -150,10 +159,6 @@
   }
 
   function dadosLista(item: ListaItem) {
-    const nome = item.primeiroPassageiro
-      ? nomePassageiroMaiusculo(item.primeiroPassageiro)
-      : 'Passageiro não informado';
-    const quantidade = String(item.quantidadePassageiros ?? 0).padStart(2, '0');
     const data = /^(\d{4})-(\d{2})-(\d{2})(?:T|$)/.exec(item.dataVoo || '');
     const civil = data
       ? new Date(Date.UTC(Number(data[1]), Number(data[2]) - 1, Number(data[3])))
@@ -171,8 +176,70 @@
       (codigo, informada) =>
         informada?.trim() || cidadeSugerida(codigo) || codigo || 'Não informado'
     );
-    return { nome, quantidade, data: dataFormatada, rota: rota || 'Rota não informada' };
+    return { data: dataFormatada, rota: rota || 'Rota não informada' };
   }
+
+  // ─── Lista (padrão DataTable das outras telas) ─────────────────────────────
+  const hojeIso = todayISODateLocal();
+  const BADGE_SITUACAO: Record<SituacaoVoo, string> = {
+    realizado: 'bg-slate-100 text-slate-500',
+    checkin: 'bg-amber-100 text-amber-800',
+    proximo: 'bg-emerald-50 text-emerald-700',
+    'sem-data': 'bg-slate-100 text-slate-500'
+  };
+  type LinhaLista = {
+    id: string;
+    localizador: string;
+    passageiro: string;
+    quantidade: number;
+    data_voo: string;
+    data_label: string;
+    situacao: SituacaoVoo;
+    rota: string;
+  };
+  $: modoLista =
+    !$page.url.searchParams.has('editar') && $page.url.searchParams.get('nova') !== '1';
+  // Próximos voos primeiro (mais perto no topo); realizados no fim, do mais recente ao mais antigo.
+  $: linhasLista = items
+    .map((item): LinhaLista => {
+      const dados = dadosLista(item);
+      return {
+        id: item.id,
+        localizador: item.localizador,
+        passageiro: item.primeiroPassageiro
+          ? nomePassageiroLegivel(item.primeiroPassageiro)
+          : 'Passageiro não informado',
+        quantidade: Number(item.quantidadePassageiros ?? 0),
+        data_voo: String(item.dataVoo || '').slice(0, 10),
+        data_label: dados.data,
+        situacao:
+          dados.data === 'Data não informada' ? 'sem-data' : situacaoVoo(item.dataVoo, hojeIso),
+        rota: dados.rota
+      };
+    })
+    .sort((a, b) => {
+      const ordem = (l: LinhaLista) =>
+        l.situacao === 'realizado' ? 2 : l.situacao === 'sem-data' ? 1 : 0;
+      if (ordem(a) !== ordem(b)) return ordem(a) - ordem(b);
+      return a.situacao === 'realizado'
+        ? b.data_voo.localeCompare(a.data_voo)
+        : a.data_voo.localeCompare(b.data_voo);
+    });
+  const colunasLista = [
+    { key: 'localizador', label: 'Localizador', sortable: true },
+    { key: 'passageiro', label: 'Passageiro', sortable: true },
+    { key: 'quantidade', label: 'Passageiros', sortable: true, align: 'center' as const },
+    {
+      key: 'data_voo',
+      label: 'Data do voo',
+      sortable: true,
+      formatter: (_valor: never, linha: LinhaLista) =>
+        linha.situacao === 'sem-data'
+          ? escapeHtml(linha.data_label)
+          : `<span>${escapeHtml(linha.data_label)}</span> <span class="ml-1 inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium ${BADGE_SITUACAO[linha.situacao]}">${escapeHtml(ROTULO_SITUACAO[linha.situacao])}</span>`
+    },
+    { key: 'rota', label: 'Rota', sortable: true }
+  ];
 
   function abrirPassagem(itemId: string) {
     void goto(`/operacao/passagens?editar=${encodeURIComponent(itemId)}`);
@@ -448,66 +515,54 @@
 </script>
 
 <PageHeader
-  title="Passagem"
+  title="Passagens"
   subtitle="Importe e revise os dados da reserva antes de gerar o comprovante."
   color="operacao"
+  breadcrumbs={[{ label: 'Passagens' }]}
+  actions={modoLista && !error
+    ? [
+        {
+          label: 'Nova passagem',
+          onClick: iniciarNovaPassagem,
+          variant: 'primary',
+          icon: Plus
+        }
+      ]
+    : []}
 />
 
 <div class="space-y-5">
-  {#if !$page.url.searchParams.has('editar') && $page.url.searchParams.get('nova') !== '1'}
-    <Card title="Passagens salvas" color="operacao">
-      <svelte:fragment slot="actions">
-        <Button color="operacao" on:click={iniciarNovaPassagem} disabled={loading || !!error}
-          ><Plus size={16} class="mr-1.5" />Nova passagem</Button
-        >
-      </svelte:fragment>
-      {#if loading}
-        <p class="text-sm text-slate-500">Carregando passagens...</p>
-      {:else if error}
-        <p role="alert" class="text-sm text-red-700">{error}</p>
-      {:else if !items.length}
-        <p class="text-sm text-slate-500">Nenhuma passagem salva.</p>
-      {:else}
-        <div class="vtur-table-shell">
-          <table class="table-mobile-cards vtur-table w-full text-sm">
-            <caption class="sr-only">Passagens salvas</caption>
-            <thead class="vtur-table__head">
-              <tr>
-                <th class="px-6 py-3 text-left">Localizador</th>
-                <th class="px-6 py-3 text-left">Passageiro</th>
-                <th class="px-6 py-3 text-left">Passageiros</th>
-                <th class="px-6 py-3 text-left">Data do voo</th>
-                <th class="px-6 py-3 text-left">Rota</th>
-              </tr>
-            </thead>
-            <tbody class="vtur-table__body">
-              {#each items as item (item.id)}
-                {@const dados = dadosLista(item)}
-                <tr
-                  class="cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-500"
-                  tabindex="0"
-                  on:click={() => abrirPassagem(item.id)}
-                  on:keydown={(event) => {
-                    if (event.target !== event.currentTarget) return;
-                    if (event.key === 'Enter' || event.key === ' ') {
-                      event.preventDefault();
-                      abrirPassagem(item.id);
-                    }
-                  }}
-                >
-                  <td class="px-6 py-3" data-label="Localizador">{item.localizador}</td>
-                  <td class="px-6 py-3" data-label="Passageiro">{dados.nome}</td>
-                  <td class="px-6 py-3" data-label="Passageiros">{dados.quantidade}</td>
-                  <td class="px-6 py-3" data-label="Data do voo">{dados.data}</td>
-                  <td class="px-6 py-3" data-label="Rota">{dados.rota}</td>
-                </tr>
-              {/each}
-            </tbody>
-          </table>
-        </div>
-      {/if}
-      {#if !loading && !error && (pagina > 1 || hasMore)}
-        <div class="vtur-inline-pagination mt-4 flex flex-wrap items-center justify-end gap-3">
+  {#if modoLista}
+    {#if error}
+      <div
+        role="alert"
+        class="rounded-vtur-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+      >
+        {error}
+      </div>
+    {:else}
+      <DataTable
+        columns={colunasLista}
+        data={linhasLista}
+        color="operacao"
+        {loading}
+        title="Passagens salvas"
+        searchable={true}
+        filterable={false}
+        exportable={true}
+        pagination={false}
+        showRowCount={false}
+        extraSearchKeys={['rota', 'passageiro']}
+        emptyMessage="Nenhuma passagem encontrada"
+        emptyTitle="Nenhuma passagem salva"
+        emptyDescription="Cole o texto da reserva ou envie o PDF da companhia para gerar o comprovante."
+        emptyActionLabel="Nova passagem"
+        onEmptyAction={iniciarNovaPassagem}
+        rowClass={(row) => (row.situacao === 'realizado' ? 'text-slate-400' : '')}
+        onRowClick={(row) => abrirPassagem(row.id)}
+      />
+      {#if !loading && (pagina > 1 || hasMore)}
+        <div class="vtur-inline-pagination flex flex-wrap items-center justify-end gap-3">
           <Button
             variant="secondary"
             size="sm"
@@ -529,7 +584,7 @@
           >
         </div>
       {/if}
-    </Card>
+    {/if}
   {:else if erroAbertura}
     <Card title="Passagem" color="operacao">
       <p role="alert" class="mb-4 text-sm text-red-700">{erroAbertura}</p>

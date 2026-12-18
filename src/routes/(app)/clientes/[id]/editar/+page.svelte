@@ -373,7 +373,7 @@
 
           <FieldSelect
             id="classificacao"
-            label="Classificacao"
+            label="Classificação"
             bind:value={formData.classificacao}
             options={classificacaoSelectOptions}
             placeholder="Selecione uma opção"

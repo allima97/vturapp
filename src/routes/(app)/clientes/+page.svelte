@@ -104,7 +104,7 @@
     },
     {
       key: 'classificacao',
-      label: 'Classificacao',
+      label: 'Classificação',
       sortable: true,
       formatter: (value: string | null) => `<span>${escapeHtml(value || '-')}</span>`
     },
@@ -155,7 +155,6 @@
   $: statusAtivos = summary.ativos;
   $: aniversariantesHoje = summary.aniversariantesHoje;
   $: totalCarteira = summary.totalCarteira;
-  $: clientesComViagem = summary.comViagem;
   $: clientesEmNegociacao = summary.emNegociacao;
 
   $: filters = [
@@ -214,7 +213,7 @@
     },
     {
       key: 'classificacao',
-      label: 'Classificacao',
+      label: 'Classificação',
       type: 'select' as const,
       options: ['A', 'B', 'C', 'D', 'E'].map((item) => ({ value: item, label: item }))
     },
@@ -392,7 +391,7 @@
   <div>
     <p class="text-xs font-semibold tracking-[0.14em] text-slate-400 uppercase">Painel executivo</p>
     <p class="text-sm text-slate-500">
-      Resumo da carteira com foco em relacionamento, negociacao e reativacao.
+      Seus clientes por situação: ativos, em negociação e para reativar.
     </p>
   </div>
 </div>
@@ -444,14 +443,6 @@
   />
 </KPIGrid>
 
-<div
-  class="rounded-vtur-xl shadow-vtur-lg mb-6 border border-slate-200 bg-white px-5 py-4 text-sm text-slate-600"
->
-  A carteira consolida <strong class="text-slate-900">{clientesComViagem}</strong> clientes com
-  histórico de viagens e <strong class="text-slate-900">{clientesEmNegociacao}</strong> em negociação
-  com orçamentos em aberto.
-</div>
-
 <DataTable
   {columns}
   data={clientes}
@@ -472,5 +463,5 @@
   onPageSizeChange={handlePageSizeChange}
   onRowClick={handleRowClick}
   onExport={handleExport}
-  emptyMessage="Nenhum cliente encontrado para o escopo atual"
+  emptyMessage="Nenhum cliente encontrado"
 />

@@ -199,6 +199,11 @@
   title="Histórico de câmbios"
   searchable={true}
   emptyMessage="Nenhum câmbio registrado"
+  emptyTitle="Nenhum câmbio registrado"
+  emptyDescription="Registre a cotação das moedas usadas nos orçamentos e vendas."
+  emptyActionLabel={canEdit ? 'Registrar câmbio' : undefined}
+  emptyIcon={DollarSign}
+  onEmptyAction={canEdit ? openNew : undefined}
   onRowClick={canEdit ? (row) => openEdit(row) : undefined}
   rowActionsAvailable={() => canDelete}
 >

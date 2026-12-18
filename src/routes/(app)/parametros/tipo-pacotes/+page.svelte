@@ -159,6 +159,10 @@
   title="Tipos de pacote"
   searchable={true}
   emptyMessage="Nenhum tipo de pacote cadastrado"
+  emptyTitle="Nenhum tipo de pacote cadastrado"
+  emptyDescription="Exemplos: aéreo + hotel, terrestre, cruzeiro, circuito."
+  emptyActionLabel={canEdit ? 'Criar primeiro tipo' : undefined}
+  onEmptyAction={canEdit ? openNew : undefined}
   onRowClick={canEdit ? (row) => openEdit(row) : undefined}
   rowActionsAvailable={() => canDelete}
 >

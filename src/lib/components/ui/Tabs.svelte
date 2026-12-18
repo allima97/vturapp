@@ -13,7 +13,14 @@
     icon?: IconComponent;
     badge?: string | number | null;
     disabled?: boolean;
+    /** Indicador de completude: 'ok' (✓ verde), 'pendente' (⚠ âmbar) ou nada. */
+    status?: 'ok' | 'pendente' | null;
+    /** Explicação do status, exibida como dica (title) e para leitores de tela. */
+    statusTitle?: string | null;
   };
+
+  const statusPrefixo = (status: TabItem['status']) =>
+    status === 'ok' ? '✓ ' : status === 'pendente' ? '⚠ ' : '';
 
   export let items: TabItem[] = [];
   export let activeKey = '';
@@ -52,7 +59,9 @@
   >
     {#each items as item}
       <option value={item.key} disabled={item.disabled}>
-        {item.label}{item.badge != null && item.badge !== '' && item.badge !== 0
+        {statusPrefixo(item.status)}{item.label}{item.badge != null &&
+        item.badge !== '' &&
+        item.badge !== 0
           ? ` (${item.badge})`
           : ''}
       </option>
@@ -77,6 +86,7 @@
       ariaControls={idPrefix ? `${idPrefix}-panel-${item.key}` : null}
       ariaSelected={activeKey === item.key}
       tabindex={index === tabStop ? 0 : -1}
+      title={item.statusTitle ?? null}
       class_name={`vtur-tab ${activeKey === item.key ? 'vtur-tab--active' : ''}`.trim()}
       disabled={item.disabled}
       on:click={() => selectTab(item.key, item.disabled)}
@@ -85,6 +95,19 @@
         <svelte:component this={item.icon} size={16} />
       {/if}
       <span>{item.label}</span>
+      {#if item.status === 'ok'}
+        <span
+          class="inline-flex h-4 w-4 items-center justify-center rounded-full bg-emerald-100 text-[10px] font-bold text-emerald-700"
+          aria-hidden="true">✓</span
+        >
+        <span class="sr-only">(completa)</span>
+      {:else if item.status === 'pendente'}
+        <span
+          class="inline-flex h-4 w-4 items-center justify-center rounded-full bg-amber-100 text-[10px] font-bold text-amber-700"
+          aria-hidden="true">!</span
+        >
+        <span class="sr-only">(pendente{item.statusTitle ? `: ${item.statusTitle}` : ''})</span>
+      {/if}
       {#if item.badge != null && item.badge !== '' && item.badge !== 0}
         <span
           class={`inline-flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold ${

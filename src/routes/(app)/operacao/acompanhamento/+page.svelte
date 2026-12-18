@@ -26,7 +26,7 @@
     SlidersHorizontal
   } from '$lib/icons';
   import { apiGet, apiPatch, isCanceledApiError } from '$lib/services/api';
-  import { addDaysISODate, currentMonthRangeISODate, todayISODateLocal } from '$lib/date';
+  import { currentMonthRangeISODate, todayISODateLocal } from '$lib/date';
   import { formatDate as formatDateValue } from '$lib/utils/formatters';
   import { toUserMessage } from '$lib/utils/errors';
   import { createDebouncedReloader } from '$lib/utils/autoReload';
@@ -125,7 +125,8 @@
     const monthRange = currentMonthRangeISODate();
     return {
       inicio: monthRange.inicio,
-      fim: addDaysISODate(todayISODateLocal(), -1)
+      // Inclui hoje (antes terminava ontem e, no dia 1º, ficava antes do início).
+      fim: todayISODateLocal()
     };
   }
 
@@ -305,7 +306,7 @@
 
 <PageHeader
   title="Follow-up"
-  subtitle="Follow-up operacional derivado de viagens e vendas, respeitando escopo por perfil."
+  subtitle="Clientes para contatar antes e depois das viagens."
   color="operacao"
   breadcrumbs={[{ label: 'Follow-up' }]}
   actions={[{ label: 'Atualizar', onClick: loadFollowUps, variant: 'secondary', icon: RefreshCw }]}
@@ -314,7 +315,7 @@
 <div class="vtur-kpi-grid mb-6">
   <KPICard title="Itens no periodo" value={resumo.total} color="operacao" icon={CalendarDays} />
   <KPICard title="Atrasados" value={resumo.atrasados} color="operacao" icon={CalendarDays} />
-  <KPICard title="Sem texto" value={resumo.semTexto} color="operacao" icon={Search} />
+  <KPICard title="Sem anotação" value={resumo.semTexto} color="operacao" icon={Search} />
   <KPICard title="Fechados" value={resumo.fechados} color="operacao" icon={ExternalLink} />
 </div>
 
