@@ -1,6 +1,7 @@
 // Migrado para Hono de src/routes/api/v1/clientes/avisos/send/+server.ts — corpo IDÊNTICO ao original
 // (só nome/assinatura do handler e caminhos de import mudaram). Ver src/lib/server/api/app.ts.
 import type { RequestEvent } from '@sveltejs/kit';
+import { normalizarTelefoneWhatsApp } from '$lib/whatsapp';
 import { json } from '@sveltejs/kit';
 import { buildFromEmails, loadEmailSettings } from '$lib/server/admin';
 import { fetchWithTimeout } from '$lib/server/fetchWithTimeout';
@@ -42,8 +43,9 @@ type ClienteAvisoSendBody = {
   mensagem?: string | null;
 };
 
+// Mesmo formato dos links da tela: com o código do país (sem ele o WhatsApp do celular erra o número).
 function normalizePhone(value: string) {
-  return String(value || '').replace(/\D+/g, '');
+  return normalizarTelefoneWhatsApp(value) || '';
 }
 
 function applyVars(text: string, vars: Record<string, string>) {

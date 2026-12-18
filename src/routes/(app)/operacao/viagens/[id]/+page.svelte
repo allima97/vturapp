@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { construirLinkWhatsApp } from '$lib/whatsapp';
   import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import { onMount } from 'svelte';
   import { page } from '$app/stores';
@@ -520,7 +521,7 @@
             <div class="flex items-center gap-2 rounded-lg bg-slate-50 p-3">
               <MessageCircle size={18} class="text-slate-400" />
               <a
-                href="https://wa.me/{viagem.cliente.whatsapp.replace(/\D/g, '')}"
+                href={construirLinkWhatsApp(viagem.cliente.whatsapp) || undefined}
                 target="_blank"
                 rel="noopener noreferrer"
                 class="hover:text-clientes-600 text-slate-700"

@@ -1,10 +1,35 @@
-export function construirLinkWhatsApp(numero?: string | null, codigoPais?: string | null) {
-  if (!numero) return null;
-  const digits = numero.replace(/\D/g, '');
+/**
+ * Número no formato internacional que o WhatsApp exige (só dígitos, com o código do país).
+ * Sem o país, o app do celular "adivinha" e chega a outro número (o WhatsApp Web completava
+ * sozinho, por isso no desktop funcionava). Regras:
+ * - "+…" ou "00…": já é internacional, mantém;
+ * - Brasil: DDD + número (10 ou 11 dígitos, mesmo com DDD 55) ganha o 55 na frente;
+ *   12 ou 13 dígitos começando com 55 já está completo;
+ * - zero de discagem nacional ("011…") é removido.
+ */
+export function normalizarTelefoneWhatsApp(
+  numero?: string | null,
+  codigoPais?: string | null
+): string | null {
+  const bruto = String(numero || '').trim();
+  if (!bruto) return null;
+  let digits = bruto.replace(/\D/g, '');
   if (!digits) return null;
-  const countryDigits = (codigoPais || '').replace(/\D/g, '');
-  const fullNumber =
-    countryDigits && !digits.startsWith(countryDigits) ? `${countryDigits}${digits}` : digits;
+  if (bruto.startsWith('+')) return digits;
+  if (digits.startsWith('00')) return digits.slice(2) || null;
+  digits = digits.replace(/^0+/, '');
+  if (!digits) return null;
+  const pais = String(codigoPais || '55').replace(/\D/g, '') || '55';
+  if (pais === '55') {
+    if (digits.length === 10 || digits.length === 11) return `55${digits}`;
+    return digits;
+  }
+  return digits.startsWith(pais) ? digits : `${pais}${digits}`;
+}
+
+export function construirLinkWhatsApp(numero?: string | null, codigoPais?: string | null) {
+  const fullNumber = normalizarTelefoneWhatsApp(numero, codigoPais);
+  if (!fullNumber) return null;
   return `https://wa.me/${fullNumber}`;
 }
 

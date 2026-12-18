@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { construirLinkWhatsAppComTexto } from '$lib/whatsapp';
   import { onDestroy, onMount } from 'svelte';
   import PageHeader from '$lib/components/ui/PageHeader.svelte';
   import Card from '$lib/components/ui/Card.svelte';
@@ -76,10 +77,10 @@
   }
 
   function getWhatsAppLink(item: FollowUpItem): string | null {
-    const phone = sanitizePhone(item.cliente_whatsapp || item.cliente_telefone);
-    if (!phone) return null;
-    const texto = encodeURIComponent(buildMensagemFollowUp(item.cliente_nome));
-    return `https://wa.me/${phone}?text=${texto}`;
+    return construirLinkWhatsAppComTexto(
+      item.cliente_whatsapp || item.cliente_telefone,
+      buildMensagemFollowUp(item.cliente_nome)
+    );
   }
 
   function getEmailLink(item: FollowUpItem): string | null {
@@ -165,10 +166,6 @@
 
   function formatDate(value?: string | null) {
     return formatDateValue(value);
-  }
-
-  function sanitizePhone(value?: string | null) {
-    return String(value || '').replace(/\D/g, '');
   }
 
   async function loadFollowUps() {

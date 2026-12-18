@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { construirLinkWhatsApp } from '$lib/whatsapp';
   import { onDestroy, onMount } from 'svelte';
   import { goto } from '$app/navigation';
   import PageHeader from '$lib/components/ui/PageHeader.svelte';
@@ -85,8 +86,8 @@
       formatter: (v: string | null, row: Aniversariante) => {
         const contato = v || row.telefone;
         if (!contato) return `<span>${escapeHtml(row.email || '-')}</span>`;
-        const phone = contato.replace(/\D/g, '');
-        return `<a href="https://wa.me/${phone}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-green-600 hover:underline text-xs">${escapeHtml(contato)}</a>`;
+        const link = construirLinkWhatsApp(contato) || '#';
+        return `<a href="${link}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-green-600 hover:underline text-xs">${escapeHtml(contato)}</a>`;
       }
     }
   ];
