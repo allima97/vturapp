@@ -686,9 +686,6 @@
   {/if}
   <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
     <div>
-      <p class="text-xs font-semibold tracking-[0.14em] text-slate-400 uppercase">
-        Painel executivo
-      </p>
       <p class="text-sm text-slate-500">Acompanhe as comissões a pagar por vendedor.</p>
     </div>
   </div>
@@ -860,9 +857,9 @@
         on:click={() => (somentePendentes = !somentePendentes)}
       >
         {#if somentePendentes}
-          Mostrando backlog de comissões ({pendentes.length})
+          Mostrando comissões em aberto ({pendentes.length})
         {:else}
-          Ver backlog de comissões ({pendentes.length})
+          Ver comissões em aberto ({pendentes.length})
         {/if}
       </Button>
       {#if somentePendentes}

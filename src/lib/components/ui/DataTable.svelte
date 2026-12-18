@@ -18,6 +18,7 @@
   import FieldSelect from './form/FieldSelect.svelte';
   import SanitizedHtml from './SanitizedHtml.svelte';
   import EmptyState from './EmptyState.svelte';
+  import { iconesComTooltip } from '$lib/actions/iconesComTooltip';
   import type { ComponentProps } from 'svelte';
   import { uniqueFieldId } from './form/fieldId';
   import type { ModuleColor } from '$lib/theme/colors';
@@ -652,6 +653,7 @@
                     class="td-actions vtur-table-row-actions px-6 py-3 text-right"
                     class:vtur-table-row-actions--expanded={expandedRowKey === keyExtractor(row)}
                     on:click|stopPropagation
+                    use:iconesComTooltip
                   >
                     {#if canExpand && onRowClick}
                       <Button variant="secondary" size="sm" on:click={() => onRowClick?.(row)}>

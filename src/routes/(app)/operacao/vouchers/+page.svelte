@@ -49,8 +49,35 @@
     { total: 0, specialTours: 0, europamundo: 0, satoTours: 0, ativos: 0 }
   );
 
-  const columns = [
+  // Primeiro passageiro + quantos mais ("Maria Silva +2"); é o que o consultor procura primeiro.
+  function resumoPassageiros(texto: string | null | undefined) {
+    const nomes = String(texto || '')
+      .split(/\r?\n|;/)
+      .map((n) => n.trim())
+      .filter(Boolean);
+    if (!nomes.length) return '-';
+    return nomes.length > 1 ? `${nomes[0]} +${nomes.length - 1}` : nomes[0];
+  }
+
+  // Mesmo código do fornecedor em mais de um voucher: pode ser duplicidade.
+  $: codigosRepetidos = (() => {
+    const contagem = new Map<string, number>();
+    for (const v of vouchers) {
+      const codigo = String(v.codigo_fornecedor || '')
+        .trim()
+        .toUpperCase();
+      if (codigo) contagem.set(codigo, (contagem.get(codigo) || 0) + 1);
+    }
+    return new Map([...contagem].filter(([, total]) => total > 1));
+  })();
+  $: linhasVouchers = vouchers.map((v) => ({
+    ...v,
+    passageiros_resumo: resumoPassageiros(v.passageiros)
+  }));
+
+  $: columns = [
     { key: 'nome', label: 'Nome', sortable: true },
+    { key: 'passageiros_resumo', label: 'Passageiros', sortable: true },
     {
       key: 'provider',
       label: 'Fornecedor',
@@ -70,7 +97,20 @@
         return `<span class="inline-flex px-2 py-1 text-xs font-medium rounded-full ${colors[v] || 'bg-slate-100 text-slate-700'}">${escapeHtml(labels[v] || v || '-')}</span>`;
       }
     },
-    { key: 'codigo_fornecedor', label: 'Código', sortable: true, width: '120px' },
+    {
+      key: 'codigo_fornecedor',
+      label: 'Código',
+      sortable: true,
+      width: '150px',
+      formatter: (v: string | null) => {
+        const codigo = String(v || '').trim();
+        if (!codigo) return '-';
+        const repetidos = codigosRepetidos.get(codigo.toUpperCase());
+        return repetidos
+          ? `${escapeHtml(codigo)} <span class="ml-1 inline-flex rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-800" title="${repetidos} vouchers com este código. Confira se não é duplicidade.">${repetidos}×</span>`
+          : escapeHtml(codigo);
+      }
+    },
     {
       key: 'data_inicio',
       label: 'Data Início',
@@ -359,12 +399,12 @@
 <!-- Tabela -->
 <DataTable
   {columns}
-  data={vouchers}
+  data={linhasVouchers}
   color="clientes"
   {loading}
   title="Lista de Vouchers"
   searchable={true}
-  extraSearchKeys={['codigo_sistema']}
+  extraSearchKeys={['codigo_sistema', 'passageiros']}
   onRowClick={handleRowClick}
   emptyMessage="Nenhum voucher encontrado"
 />

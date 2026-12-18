@@ -1276,15 +1276,15 @@
             <Calendar size={18} />
           </div>
           <div class="min-w-0 flex-1">
-            <p class="text-xs font-medium text-slate-500 sm:text-sm">Dias no mês</p>
+            <p class="text-xs font-medium text-slate-500 sm:text-sm">Dias restantes</p>
             {#if loading}<div class="mt-1 h-7 w-16 animate-pulse rounded-sm bg-slate-200"></div>
-            {:else}<p class="text-lg font-bold text-slate-900 sm:text-2xl">{diasRestantes}d</p>
+            {:else}<p class="text-lg font-bold text-slate-900 sm:text-2xl">{diasRestantes}</p>
               {#if metaDiaria > 0}<p class="mt-0.5 truncate text-xs text-slate-400">
                   Meta/dia: {formatCurrency(metaDiaria)}
                 </p>
               {:else if diasRestantes === 0}<p class="mt-0.5 text-xs text-slate-400">Fim do mês</p>
               {:else if metaTotal > 0}<p class="mt-0.5 text-xs text-slate-400">Meta atingida ✓</p>
-              {:else}<p class="mt-0.5 text-xs text-slate-400">Restantes no mês</p>{/if}
+              {:else}<p class="mt-0.5 text-xs text-slate-400">até o fim do mês</p>{/if}
             {/if}
           </div>
         </div>

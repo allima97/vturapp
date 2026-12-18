@@ -389,9 +389,9 @@
 
 <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
   <div>
-    <p class="text-xs font-semibold tracking-[0.14em] text-slate-400 uppercase">Painel executivo</p>
     <p class="text-sm text-slate-500">
-      Seus clientes por situação: ativos, em negociação e para reativar.
+      Seus clientes por situação. <strong>Ativo</strong> é quem comprou nos últimos 12 meses;
+      <strong>em negociação</strong>, quem tem orçamento em aberto e ainda não comprou.
     </p>
   </div>
 </div>

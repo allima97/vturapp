@@ -433,7 +433,11 @@
       exportable={false}
       keyExtractor={(row) => row.row_key || `${row.id}:${row.cliente_id || row.cliente_nome}`}
       onRowClick={(row) => openItem(row)}
-      emptyMessage="Nenhum follow-up encontrado para o periodo"
+      emptyMessage="Nenhum follow-up encontrado para o período"
+      emptyTitle="Nenhum follow-up neste período"
+      emptyDescription="Os follow-ups aparecem a partir das viagens que embarcam ou retornam no período. Tente ampliar as datas ou limpar os filtros."
+      emptyActionLabel="Limpar filtros"
+      onEmptyAction={resetFilters}
     />
   {/if}
 </Card>

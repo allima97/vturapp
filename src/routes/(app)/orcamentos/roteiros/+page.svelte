@@ -9,10 +9,11 @@
   import Button from '$lib/components/ui/Button.svelte';
   import Dialog from '$lib/components/ui/Dialog.svelte';
   import DataTable from '$lib/components/ui/DataTable.svelte';
+  import { escapeHtml } from '$lib/utils/html';
   import { FieldInput } from '$lib/components/ui';
   import { toUserMessage } from '$lib/utils/errors';
   import { toast } from '$lib/stores/ui';
-  import { Plus, Trash2, RefreshCw, Map as MapIcon, Calendar } from '$lib/icons';
+  import { Plus, Trash2, RefreshCw, Map as MapIcon, Calendar, Eye } from '$lib/icons';
   import { formatDate } from '$lib/utils/formatters';
 
   import { confirmAction } from '$lib/stores/confirm';
@@ -26,6 +27,20 @@
     created_at: string | null;
     updated_at: string | null;
     revisao?: string;
+    cliente_nome?: string | null;
+    status?: string;
+  };
+
+  // Status vem do orçamento mais recente gerado a partir do roteiro.
+  const STATUS_ROTEIRO: Record<string, { label: string; classe: string }> = {
+    rascunho: { label: 'Rascunho', classe: 'bg-slate-100 text-slate-600' },
+    novo: { label: 'Orçamento gerado', classe: 'bg-blue-50 text-blue-700' },
+    pendente: { label: 'Pendente', classe: 'bg-amber-100 text-amber-700' },
+    enviado: { label: 'Enviado', classe: 'bg-blue-100 text-blue-700' },
+    aprovado: { label: 'Aprovado', classe: 'bg-green-100 text-green-700' },
+    rejeitado: { label: 'Recusado', classe: 'bg-red-100 text-red-700' },
+    expirado: { label: 'Expirado', classe: 'bg-slate-100 text-slate-600' },
+    fechado: { label: 'Convertido em venda', classe: 'bg-emerald-100 text-emerald-700' }
   };
 
   function mergeCidadesVisitadas(inicio?: string | null, fim?: string | null): string {
@@ -51,6 +66,25 @@
 
   const columns = [
     { key: 'nome', label: 'Nome', sortable: true },
+    {
+      key: 'cliente_nome',
+      label: 'Cliente',
+      sortable: true,
+      formatter: (v: string | null) => escapeHtml(v || '-')
+    },
+    {
+      key: 'status',
+      label: 'Status',
+      sortable: true,
+      width: '170px',
+      formatter: (v: string | undefined) => {
+        const info = STATUS_ROTEIRO[String(v || 'rascunho')] ?? {
+          label: String(v),
+          classe: 'bg-slate-100 text-slate-700'
+        };
+        return `<span class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium ${info.classe}">${escapeHtml(info.label)}</span>`;
+      }
+    },
     {
       key: 'duracao',
       label: 'Duração',
@@ -212,7 +246,8 @@
           goto(`/orcamentos/roteiros/${row.id}`);
         }}
       >
-        Abrir
+        <Eye size={16} class="mr-1.5" />
+        Abrir roteiro
       </Button>
       <Button
         type="button"

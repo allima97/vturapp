@@ -2,6 +2,11 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { flushSync, mount, unmount } from 'svelte';
 
 const api = vi.hoisted(() => ({ fetch: vi.fn(), get: vi.fn() }));
+const nav = vi.hoisted(() => ({ goto: vi.fn() }));
+vi.mock('$app/navigation', async (original) => ({
+  ...(await original<typeof import('$app/navigation')>()),
+  goto: nav.goto
+}));
 vi.mock('$lib/services/api', async (original) => ({
   ...(await original<typeof import('$lib/services/api')>()),
   apiFetch: api.fetch,
@@ -15,6 +20,7 @@ vi.mock('$lib/stores/permissoes', async () => {
 });
 
 import Page from '../../../routes/(app)/parametros/+page.svelte';
+import RegrasFinanceiro from '../../../routes/(app)/financeiro/regras/+page.svelte';
 import Lgpd from '../../../routes/(app)/admin/lgpd/+page.svelte';
 import TabsHarness from './harness/RoteiroTabsHarness.svelte';
 
@@ -122,16 +128,17 @@ it('navega pelas abas de parâmetros pelo seletor e mantém a seleção sincroni
     const select = target.querySelector('select')!;
     expect([...select.options].map((option) => option.textContent?.trim())).toEqual([
       'Parâmetros do Sistema',
-      'Regras de Comissão',
+      'Regras de Comissão ↗',
       'Personalizar Menu'
     ]);
+    // Regras de comissão têm um lugar só (Financeiro → Regras): a aba leva até lá.
     select.value = 'regras';
     select.dispatchEvent(new Event('change', { bubbles: true }));
     flushSync();
+    expect(nav.goto).toHaveBeenCalledWith('/financeiro/regras');
     expect(target.querySelector('[role="tab"][aria-selected="true"]')?.textContent).toContain(
-      'Regras de Comissão'
+      'Parâmetros do Sistema'
     );
-    expect(target.textContent).toContain('Nova Regra');
     const menu = [...target.querySelectorAll<HTMLButtonElement>('[role="tab"]')].find((tab) =>
       tab.textContent?.includes('Personalizar Menu')
     )!;
@@ -150,12 +157,9 @@ it('mostra os valores das faixas e só libera edição após selecionar o cartã
   api.get.mockResolvedValue({});
   const target = document.createElement('div');
   document.body.appendChild(target);
-  const app = mount(Page, { target });
+  // Edição de faixas agora vive só em Financeiro → Regras.
+  const app = mount(RegrasFinanceiro, { target });
   try {
-    flushSync();
-    const tabs = target.querySelector('select')!;
-    tabs.value = 'regras';
-    tabs.dispatchEvent(new Event('change', { bubbles: true }));
     flushSync();
     const button = (label: string) =>
       [...target.querySelectorAll('button')].find((item) => item.textContent?.trim() === label)!;

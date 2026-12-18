@@ -492,6 +492,22 @@
       ]}
 />
 
+<!-- Sem os botões, a tela precisa dizer por quê (permissão ou falha ao carregar). -->
+{#if $permissoes.ready && !canEditRules}
+  <div
+    class="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800"
+    role="status"
+  >
+    {#if $permissoes.error}
+      Não foi possível carregar suas permissões, por isso a criação e a edição de regras estão
+      ocultas. Recarregue a página; se continuar, entre novamente.
+    {:else}
+      Seu perfil tem acesso somente para consulta às regras de comissão. Para criar ou editar, peça
+      a um administrador permissão de edição em Regras de Comissão ou Parâmetros.
+    {/if}
+  </div>
+{/if}
+
 {#if canSelectEmpresa}
   <Card title="Escopo" color="financeiro" class="mb-6">
     <div class="grid grid-cols-1 gap-4 md:grid-cols-3">

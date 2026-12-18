@@ -63,20 +63,27 @@
         <p class="mt-2 text-sm font-semibold text-slate-900">{ownerNome || 'Sem registro'}</p>
       </div>
       <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+        <!-- Não confundir com "conciliação prevalece sobre vendas", que é fixa e sempre ativa. -->
         <p class="text-xs font-medium tracking-wide text-slate-500 uppercase">
-          Regra de conciliação
+          Comissão própria da conciliação
         </p>
         <p class="mt-2 text-sm font-semibold text-slate-900">
           {sysForm.conciliacao_regra_ativa
             ? sysForm.conciliacao_tipo === 'ESCALONAVEL'
               ? 'Escalonável'
               : 'Geral'
-            : 'Desativada'}
+            : 'Não usada'}
         </p>
       </div>
       <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
-        <p class="text-xs font-medium tracking-wide text-slate-500 uppercase">Faixas ativas</p>
-        <p class="mt-2 text-sm font-semibold text-slate-900">{bandasAtivas}</p>
+        <p class="text-xs font-medium tracking-wide text-slate-500 uppercase">
+          Faixas da conciliação
+        </p>
+        <p class="mt-2 text-sm font-semibold text-slate-900">
+          {sysForm.conciliacao_regra_ativa && sysForm.conciliacao_tipo === 'ESCALONAVEL'
+            ? bandasAtivas
+            : '—'}
+        </p>
       </div>
     </div>
 
@@ -91,7 +98,8 @@
       <div
         class="mt-4 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900"
       >
-        Exibindo valores padrão — nenhum registro salvo encontrado para a empresa atual.
+        Estes são os valores padrão: nada foi salvo ainda para esta empresa. Revise e clique em
+        Salvar para confirmar suas configurações.
       </div>
     {/if}
   </Card>

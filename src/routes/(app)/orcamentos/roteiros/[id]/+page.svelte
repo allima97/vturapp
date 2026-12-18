@@ -80,6 +80,7 @@
   import AbaPagamento from './_components/AbaPagamento.svelte';
   import AbaInvestimento from './_components/AbaInvestimento.svelte';
   import { calcularCompletudeAbas } from './_components/completude-abas';
+  import { iconesComTooltip } from '$lib/actions/iconesComTooltip';
 
   // ─── Types ─────────────────────────────────────────────────────────────────
 
@@ -234,6 +235,7 @@
   let investimentos: RotInvestimento[] = $state([]);
   let pagamentos: RotPagamento[] = $state([]);
   let pdfSettings: PdfSettings = $state({});
+  let pdfSettingsPromise: Promise<unknown> = Promise.resolve();
 
   // Sugestões
   let sugestoes: Record<string, string[]> = $state({});
@@ -484,22 +486,30 @@
     const seq = ++loadSeq;
     loading = true;
     try {
-      const [payload, sugestoesData, settingsData] = await Promise.all([
-        apiFetch<RoteiroResponse>(`/api/v1/roteiros/${roteiroId}`, {
-          redirectOnForbidden: false,
-          redirectOnUnauthorized: false,
-          signal: controller.signal
-        }),
-        // Opcionais (sugestões e dados do PDF): sem acesso, seguem vazios sem mandar para "/negado".
-        apiFetch<SugestoesBuscaResponse>('/api/v1/roteiros/sugestoes-busca', {
-          signal: controller.signal,
-          redirectOnForbidden: false
-        }).catch(() => null),
-        apiFetch<OrcamentosPdfResponse>('/api/v1/parametros/orcamentos-pdf', {
-          signal: controller.signal,
-          redirectOnForbidden: false
-        }).catch(() => null)
-      ]);
+      // Opcionais (sugestões e dados do PDF): sem acesso, seguem vazios sem mandar para "/negado".
+      // Não seguram a tela: ela abre assim que o roteiro chega e estes completam depois.
+      void apiFetch<SugestoesBuscaResponse>('/api/v1/roteiros/sugestoes-busca', {
+        signal: controller.signal,
+        redirectOnForbidden: false
+      })
+        .then((dados) => {
+          if (dados && seq === loadSeq && !destroyed) sugestoes = dados;
+        })
+        .catch(() => null);
+      pdfSettingsPromise = apiFetch<OrcamentosPdfResponse>('/api/v1/parametros/orcamentos-pdf', {
+        signal: controller.signal,
+        redirectOnForbidden: false
+      })
+        .then((dados) => {
+          if (dados && seq === loadSeq && !destroyed) pdfSettings = dados.settings || {};
+        })
+        .catch(() => null);
+
+      const payload = await apiFetch<RoteiroResponse>(`/api/v1/roteiros/${roteiroId}`, {
+        redirectOnForbidden: false,
+        redirectOnUnauthorized: false,
+        signal: controller.signal
+      });
       if (seq !== loadSeq || destroyed) return;
       const r = payload.roteiro;
 
@@ -540,14 +550,6 @@
         ...i
       }));
       pagamentos = (r.pagamentos || []).map((p) => ({ ...newPagamento(p.ordem ?? 0), ...p }));
-
-      if (sugestoesData) {
-        sugestoes = sugestoesData;
-      }
-
-      if (settingsData) {
-        pdfSettings = settingsData?.settings || {};
-      }
     } catch (err) {
       if (isCanceledApiError(err)) return;
       if (seq !== loadSeq || destroyed) return;
@@ -574,6 +576,25 @@
     } finally {
       if (seq === loadSeq && !destroyed) loading = false;
     }
+  }
+
+  function abrirGerarOrcamento() {
+    gerarClienteResults = [];
+    if (clienteId && clienteNome) {
+      gerarClienteSel = {
+        id: clienteId,
+        nome: clienteNome,
+        email: clienteEmail || undefined,
+        whatsapp: clienteTelefone || undefined
+      };
+      gerarClienteQ = clienteNome;
+      gerarClienteNome = '';
+    } else {
+      gerarClienteSel = null;
+      gerarClienteQ = '';
+      gerarClienteNome = clienteNome;
+    }
+    showGerarModal = true;
   }
 
   // ─── Save ──────────────────────────────────────────────────────────────────
@@ -1289,6 +1310,7 @@
     if (!browser) return;
     previewingPdf = true;
     try {
+      await pdfSettingsPromise; // as configurações do PDF carregam em segundo plano
       const assets = await resolvePreviewPdfAssets();
       const html = buildRoteiroPreviewHtml(assets, modeloPdfRoteiro);
       const previewUrl = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
@@ -1307,8 +1329,12 @@
   }
 
   onMount(async () => {
-    await ensureServerSessionCookie();
-    await load();
+    // Se o servidor já reconheceu a sessão nesta página, não espera a ressincronização
+    // (eram duas idas à rede antes de começar a carregar o roteiro).
+    const sessaoNoServidor = Boolean($page.data?.session);
+    if (sessaoNoServidor) void ensureServerSessionCookie();
+    else await ensureServerSessionCookie();
+    void load();
     apiFetch<{ liberado?: boolean }>('/api/v1/roteiros/gerar-ia/permissao', {
       noCache: true,
       redirectOnForbidden: false,
@@ -1584,7 +1610,7 @@
   <!-- ─── Abas ──────────────────────────────────────────────────────────── -->
   <div data-tour="roteiro-abas">
     <Tabs
-      className="mb-4"
+      className="vtur-tabs--wrap mb-4"
       mobileDropdown
       activeKey={abaAtiva}
       onSelect={selecionarAba}
@@ -1597,6 +1623,17 @@
       }))}
     />
   </div>
+
+  {#if !editandoDadosRoteiro}
+    <p
+      class="mb-4 flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-600"
+      role="note"
+    >
+      <Pencil size={14} class="shrink-0" />
+      Modo leitura: para alterar dias, hotéis, valores ou usar o “Gerar com IA”, clique em
+      <strong>Editar</strong> no topo da página.
+    </p>
+  {/if}
 
   <fieldset
     disabled={!editandoDadosRoteiro}
@@ -1796,6 +1833,7 @@
   <!-- ─── Ações do roteiro ─────────────────────────────────────────────── -->
   <div
     data-tour="roteiro-acoes"
+    use:iconesComTooltip
     class="mt-6 flex flex-col gap-3 sm:sticky sm:bottom-0 sm:z-20 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end sm:rounded-xl sm:border sm:border-slate-200 sm:bg-white/95 sm:px-4 sm:py-3 sm:shadow-lg sm:backdrop-blur [&>*]:w-full sm:[&>*]:w-auto"
   >
     {#if abasPendentes.length > 0}
@@ -1814,9 +1852,6 @@
     {:else}
       <span class="text-sm text-emerald-700 sm:mr-auto">✓ Roteiro pronto para orçamento</span>
     {/if}
-    <Button type="button" variant="secondary" on:click={() => goto('/orcamentos/roteiros')}
-      >Cancelar</Button
-    >
     <label class="flex items-center gap-2 text-sm text-slate-600">
       Modelo PDF
       <select
@@ -1831,36 +1866,16 @@
       <FileText size={16} class="mr-2" />
       Visualizar PDF
     </Button>
-    <Button type="button" variant="secondary" loading={duplicating} on:click={duplicateRoteiro}>
+    <Button type="button" variant="ghost" loading={duplicating} on:click={duplicateRoteiro}>
       <Copy size={16} class="mr-2" />
       Duplicar roteiro
     </Button>
-    <Button type="button" variant="primary" color="clientes" loading={saving} on:click={save}>
+    <!-- Um único botão principal (Gerar Orçamento); Salvar fica sempre à vista como secundário. -->
+    <Button type="button" variant="secondary" loading={saving} on:click={save}>
       <Save size={16} class="mr-2" />
       Salvar roteiro
     </Button>
-    <Button
-      type="button"
-      variant="secondary"
-      on:click={() => {
-        gerarClienteResults = [];
-        if (clienteId && clienteNome) {
-          gerarClienteSel = {
-            id: clienteId,
-            nome: clienteNome,
-            email: clienteEmail || undefined,
-            whatsapp: clienteTelefone || undefined
-          };
-          gerarClienteQ = clienteNome;
-          gerarClienteNome = '';
-        } else {
-          gerarClienteSel = null;
-          gerarClienteQ = '';
-          gerarClienteNome = clienteNome;
-        }
-        showGerarModal = true;
-      }}
-    >
+    <Button type="button" variant="primary" color="orcamentos" on:click={abrirGerarOrcamento}>
       <DollarSign size={16} class="mr-2" />
       Gerar Orçamento
     </Button>

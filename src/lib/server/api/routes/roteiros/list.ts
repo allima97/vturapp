@@ -34,6 +34,39 @@ function applyRoteiroScope<
   return query;
 }
 
+type OrcamentoDoRoteiro = { status: string; cliente: string | null };
+
+/** Status do orçamento mais recente gerado a partir de cada roteiro (uma consulta só). */
+async function buscarStatusOrcamentos(
+  client: ReturnType<typeof getAdminClient>,
+  ids: string[]
+): Promise<Map<string, OrcamentoDoRoteiro>> {
+  const mapa = new Map<string, OrcamentoDoRoteiro>();
+  if (!ids.length) return mapa;
+  const { data, error } = await client
+    .from('quote')
+    .select('roteiro_id, status_negociacao, client_name, updated_at')
+    .in('roteiro_id', ids)
+    .order('updated_at', { ascending: false })
+    .limit(1000);
+  // Status é informativo: se a consulta falhar, a lista sai sem ele em vez de quebrar.
+  if (error || !data) return mapa;
+  for (const row of data as Array<{
+    roteiro_id: string | null;
+    status_negociacao: string | null;
+    client_name: string | null;
+  }>) {
+    if (!row.roteiro_id || mapa.has(row.roteiro_id)) continue;
+    mapa.set(row.roteiro_id, {
+      status: String(row.status_negociacao || 'novo')
+        .trim()
+        .toLowerCase(),
+      cliente: row.client_name || null
+    });
+  }
+  return mapa;
+}
+
 export async function handleRoteirosListGet(event: RequestEvent) {
   try {
     const client = getAdminClient();
@@ -46,7 +79,7 @@ export async function handleRoteirosListGet(event: RequestEvent) {
       client
         .from('roteiro_personalizado')
         .select(
-          `id, nome, duracao, inicio_cidade, fim_cidade, created_at, updated_at${revisaoRoteiroAtiva ? ', revisao' : ''}`
+          `id, nome, duracao, inicio_cidade, fim_cidade, cliente_nome, created_at, updated_at${revisaoRoteiroAtiva ? ', revisao' : ''}`
         )
         .order('updated_at', { ascending: false })
         .limit(200),
@@ -55,7 +88,26 @@ export async function handleRoteirosListGet(event: RequestEvent) {
 
     if (error) throw error;
 
-    return json({ roteiros: data || [] }, { headers: DYNAMIC_READ_HEADERS });
+    const roteiros = (data || []) as Array<Record<string, unknown> & { id: string }>;
+    const statusPorRoteiro = await buscarStatusOrcamentos(
+      client,
+      roteiros.map((r) => r.id)
+    );
+
+    return json(
+      {
+        roteiros: roteiros.map((r) => {
+          const orcamento = statusPorRoteiro.get(r.id);
+          return {
+            ...r,
+            // Sem orçamento gerado = rascunho; com orçamento, segue a negociação mais recente.
+            status: orcamento?.status || 'rascunho',
+            cliente_nome: r.cliente_nome || orcamento?.cliente || null
+          };
+        })
+      },
+      { headers: DYNAMIC_READ_HEADERS }
+    );
   } catch (err) {
     return toErrorResponse(err, 'Erro ao carregar roteiros.');
   }

@@ -230,5 +230,9 @@
   title="Aniversariantes"
   searchable={true}
   emptyMessage="Nenhum aniversariante encontrado no período"
+  emptyTitle="Nenhum aniversariante no período"
+  emptyDescription="Só aparecem clientes com data de nascimento cadastrada. Complete o cadastro para não perder nenhuma data."
+  emptyActionLabel="Ir para Clientes"
+  onEmptyAction={() => goto('/clientes')}
   onRowClick={(row) => goto(`/clientes/${row.id}`)}
 />

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { dev } from '$app/environment';
   import { onMount } from 'svelte';
+  import { goto } from '$app/navigation';
   import PageHeader from '$lib/components/ui/PageHeader.svelte';
   import Card from '$lib/components/ui/Card.svelte';
   import Button from '$lib/components/ui/Button.svelte';
@@ -56,10 +57,16 @@
   // ─── TABS ────────────────────────────────────────────────────────────────────
   const tabItems = [
     { key: 'sistema', label: 'Parâmetros do Sistema', icon: Settings },
-    { key: 'regras', label: 'Regras de Comissão', icon: GitBranch },
+    // Regras de comissão têm um lugar só: Financeiro → Regras. A aba só leva até lá.
+    { key: 'regras', label: 'Regras de Comissão ↗', icon: GitBranch },
     { key: 'personalizar', label: 'Personalizar Menu', icon: Layout }
   ];
   let activeTab = 'sistema';
+  // A aba "Regras de Comissão" só leva para Financeiro → Regras (lugar único das regras).
+  $: if (activeTab === 'regras') {
+    activeTab = 'sistema';
+    void goto('/financeiro/regras');
+  }
   const sysGuard = createLoadGuard();
   const rulesContextGuard = createLoadGuard();
   const rulesGuard = createLoadGuard();
@@ -937,8 +944,9 @@
     await Promise.all([
       loadSys(),
       (async () => {
-        if (await loadUserContext()) await loadRules();
-        else rulesLoading = false;
+        // A edição de regras fica em Financeiro → Regras; aqui só o contexto do usuário.
+        await loadUserContext();
+        rulesLoading = false;
       })(),
       loadMenuPrefs()
     ]);

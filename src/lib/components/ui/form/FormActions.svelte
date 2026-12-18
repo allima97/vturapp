@@ -1,5 +1,7 @@
 <script lang="ts">
   import Button from '../Button.svelte';
+  import { iconesComTooltip } from '$lib/actions/iconesComTooltip';
+  import { Save, X } from '$lib/icons';
 
   export let saving = false;
   export let submitLabel: string = 'Salvar';
@@ -8,11 +10,14 @@
   export let onCancel: (() => void) | undefined = undefined;
 </script>
 
-<div class="form-actions flex flex-wrap items-center gap-3">
+<!-- Desktop: só ícones, com o texto no tooltip; mobile: ícone + texto. -->
+<div class="form-actions flex flex-wrap items-center gap-3" use:iconesComTooltip>
   <Button type="button" variant="primary" loading={saving} on:click={() => onSubmit?.()}>
-    {saving ? 'Salvando...' : submitLabel}
+    <Save size={16} class="mr-2" />
+    <span>{saving ? 'Salvando...' : submitLabel}</span>
   </Button>
   <Button type="button" variant="secondary" on:click={() => onCancel?.()}>
-    {cancelLabel}
+    <X size={16} class="mr-2" />
+    <span>{cancelLabel}</span>
   </Button>
 </div>

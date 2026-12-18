@@ -1,0 +1,47 @@
+/**
+ * Botões de ação só com ícone no desktop (o texto vai para o tooltip).
+ *
+ * Aplique em um contêiner (`use:iconesComTooltip`): todo botão ou link-botão dentro dele
+ * que tenha ícone (svg) e texto ganha `title`/`aria-label` com o texto e a classe
+ * `vtur-icon-only`, que esconde o texto a partir de 641px (ver app.css). No mobile o
+ * texto continua visível (regra dos botões em largura total). Botões sem ícone ficam
+ * como estão. Acompanha linhas e botões que entram depois (MutationObserver).
+ */
+const SELETOR = 'button, a.vtur-button';
+
+function textoDoBotao(el: HTMLElement) {
+  return (el.textContent || '').replace(/\s+/g, ' ').trim();
+}
+
+export function marcarBotoes(raiz: HTMLElement) {
+  for (const el of raiz.querySelectorAll<HTMLElement>(SELETOR)) {
+    if (!el.querySelector('svg')) continue;
+    const texto = textoDoBotao(el);
+    if (!texto) continue;
+    // Guarda o texto original: ao trocar (ex.: "Salvar" → "Salvando..."), o tooltip acompanha.
+    if (!el.dataset.tooltipAuto && el.getAttribute('title')) continue;
+    el.dataset.tooltipAuto = '1';
+    if (el.getAttribute('title') !== texto) el.setAttribute('title', texto);
+    if (el.getAttribute('aria-label') !== texto) el.setAttribute('aria-label', texto);
+    el.classList.add('vtur-icon-only');
+  }
+}
+
+export function iconesComTooltip(node: HTMLElement) {
+  marcarBotoes(node);
+  let agendado = false;
+  const observer = new MutationObserver(() => {
+    if (agendado) return;
+    agendado = true;
+    queueMicrotask(() => {
+      agendado = false;
+      marcarBotoes(node);
+    });
+  });
+  observer.observe(node, { childList: true, subtree: true, characterData: true });
+  return {
+    destroy() {
+      observer.disconnect();
+    }
+  };
+}
