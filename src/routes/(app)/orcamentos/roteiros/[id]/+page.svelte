@@ -190,7 +190,8 @@
   let nome = $state('');
   let revisao = $state<string | undefined>();
   let duracao = $state('');
-  let modeloPdfRoteiro: 'completo' | 'moderno' = $state('completo');
+  // O modelo (Padrão/Moderno) é escolhido na própria tela de Visualizar PDF.
+  const modeloPdfRoteiro: 'completo' | 'moderno' = 'completo';
   let inicioCidade = $state('');
   let fimCidade = $state('');
   let incluiTexto = $state('');
@@ -1853,19 +1854,6 @@
     {:else}
       <span class="text-sm text-emerald-700 sm:mr-auto">✓ Roteiro pronto para orçamento</span>
     {/if}
-    <!-- Mobile: rótulo e seletor na mesma linha, ocupando a largura dos botões abaixo. -->
-    <label
-      class="flex w-full items-center gap-3 text-sm font-medium whitespace-nowrap text-slate-600 sm:w-auto sm:gap-2 sm:font-normal"
-    >
-      Modelo PDF
-      <select
-        bind:value={modeloPdfRoteiro}
-        class="vtur-select-acao min-h-[2.75rem] min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-700 sm:min-h-0 sm:flex-none sm:rounded-lg sm:px-2 sm:py-2"
-      >
-        <option value="completo">Padrão</option>
-        <option value="moderno">Moderno</option>
-      </select>
-    </label>
     <Button type="button" variant="secondary" loading={previewingPdf} on:click={handlePreviewPdf}>
       <FileText size={16} class="mr-2" />
       Visualizar PDF
