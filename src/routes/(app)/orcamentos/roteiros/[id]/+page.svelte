@@ -552,6 +552,11 @@
         ...i
       }));
       pagamentos = (r.pagamentos || []).map((p) => ({ ...newPagamento(p.ordem ?? 0), ...p }));
+
+      // Vindo da lista com ?duplicar=1: já abre a confirmação de cópia com os dados carregados.
+      if ($page.url.searchParams.get('duplicar') === '1') {
+        void duplicateRoteiro();
+      }
     } catch (err) {
       if (isCanceledApiError(err)) return;
       if (seq !== loadSeq || destroyed) return;

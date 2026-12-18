@@ -402,10 +402,6 @@ function renderGenericItemHtml(
   </div>`;
 }
 
-function formatRoteiroDate(value?: string | null) {
-  return formatDateBR(value).replace(/\//g, '-');
-}
-
 function formatPassengerCount(value: number | null, singular: string, plural: string) {
   if (value === null || value <= 0) return '';
   return `${String(value).padStart(2, '0')} ${value === 1 ? singular : plural}`;
@@ -697,8 +693,8 @@ function passageirosSemZero(item: QuoteItemForPdf) {
 }
 
 function formatServicePeriod(item: QuoteItemForPdf) {
-  const inicio = formatRoteiroDate(item.start_date);
-  const fim = formatRoteiroDate(item.end_date);
+  const inicio = formatDateBR(item.start_date);
+  const fim = formatDateBR(item.end_date);
   let periodo = inicio && fim && inicio !== fim ? `${inicio} a ${fim}` : inicio || fim;
   const dias = diasItem(textVal(item.item_type), textVal(item.start_date), textVal(item.end_date));
   const type = normalizeText(item.item_type);
@@ -1195,8 +1191,8 @@ function renderDetalhesItem(item: QuoteItemForPdf) {
 }
 
 function renderPeriodoItem(item: QuoteItemForPdf) {
-  const inicio = formatRoteiroDate(item.start_date);
-  const fim = formatRoteiroDate(item.end_date);
+  const inicio = formatDateBR(item.start_date);
+  const fim = formatDateBR(item.end_date);
   const periodo = inicio && fim && inicio !== fim ? `${inicio} a ${fim}` : inicio || fim;
   return periodo ? printCardField('Data', periodo) : '';
 }
@@ -1270,7 +1266,7 @@ function renderFlightItemHtml(
         .filter(Boolean)
         .map((place) => (isTrain ? nomeCidadeNoPdf(place) : place))
         .join(' → ');
-      const departureDate = formatRoteiroDate(flight.data_voo || flight.data_inicio);
+      const departureDate = formatDateBR(flight.data_voo || flight.data_inicio);
       const offsetDays = diffDaysISODate(
         flight.data_voo || flight.data_inicio,
         flight.data_fim || flight.data_voo || flight.data_inicio

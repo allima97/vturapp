@@ -227,8 +227,8 @@
     });
   const colunasLista = [
     { key: 'localizador', label: 'Localizador', sortable: true },
-    { key: 'passageiro', label: 'Passageiro', sortable: true },
-    { key: 'quantidade', label: 'Passageiros', sortable: true, align: 'center' as const },
+    { key: 'passageiro', label: 'Titular', sortable: true },
+    { key: 'quantidade', label: 'Qtd. pax', sortable: true, align: 'center' as const },
     {
       key: 'data_voo',
       label: 'Data do voo',

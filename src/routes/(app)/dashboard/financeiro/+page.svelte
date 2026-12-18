@@ -19,6 +19,7 @@
     RefreshCw,
     Settings,
     ShoppingCart,
+    SlidersHorizontal,
     Wallet
   } from '$lib/icons';
 
@@ -49,6 +50,7 @@
   let mes = currentMonthKey();
   let loading = true;
   let mounted = false;
+  let showFilters = false;
   let caixa: CaixaSummary | null = null;
   let empresas: EmpresaOption[] = [];
   let empresaId = '';
@@ -181,27 +183,43 @@
 />
 
 <div class="space-y-6">
-  <Card title="Período" color="financeiro">
-    <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
-      <FieldInput
-        id="financeiro-mes"
-        label="Mês"
-        type="month"
-        bind:value={mes}
-        class_name="w-full"
-      />
-      {#if canSelectEmpresa}
-        <FieldSelect
-          id="financeiro-dashboard-empresa"
-          label="Empresa"
-          bind:value={empresaId}
-          options={empresaOptions}
+  <!-- Mesmo padrão das listas: filtros ficam atrás do botão "Filtros". -->
+  <div>
+    <Button
+      variant="secondary"
+      ariaExpanded={showFilters}
+      ariaControls="dashboard-financeiro-filtros"
+      class_name="w-full justify-center sm:w-auto"
+      on:click={() => (showFilters = !showFilters)}
+    >
+      <SlidersHorizontal size={16} class="mr-2" />
+      Filtros
+    </Button>
+  </div>
+
+  {#if showFilters}
+    <div id="dashboard-financeiro-filtros" class="vtur-filter-panel">
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <FieldInput
+          id="financeiro-mes"
+          label="Mês"
+          type="month"
+          bind:value={mes}
           class_name="w-full"
-          on:change={handleEmpresaChange}
         />
-      {/if}
+        {#if canSelectEmpresa}
+          <FieldSelect
+            id="financeiro-dashboard-empresa"
+            label="Empresa"
+            bind:value={empresaId}
+            options={empresaOptions}
+            class_name="w-full"
+            on:change={handleEmpresaChange}
+          />
+        {/if}
+      </div>
     </div>
-  </Card>
+  {/if}
 
   <KPIGrid columns={4} {loading}>
     <KPICard

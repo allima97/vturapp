@@ -18,12 +18,16 @@ export function marcarBotoes(raiz: HTMLElement) {
     if (!el.querySelector('svg')) continue;
     const texto = textoDoBotao(el);
     if (!texto) continue;
-    // Guarda o texto original: ao trocar (ex.: "Salvar" → "Salvando..."), o tooltip acompanha.
-    if (!el.dataset.tooltipAuto && el.getAttribute('title')) continue;
+    el.classList.add('vtur-icon-only');
+    // Botão que já veio com tooltip próprio (title da tela): mantém o dele, só garante o aria-label.
+    if (!el.dataset.tooltipAuto && el.getAttribute('title')) {
+      if (!el.getAttribute('aria-label')) el.setAttribute('aria-label', el.getAttribute('title')!);
+      continue;
+    }
+    // Tooltip gerado do texto: acompanha mudanças (ex.: "Salvar" → "Salvando...").
     el.dataset.tooltipAuto = '1';
     if (el.getAttribute('title') !== texto) el.setAttribute('title', texto);
     if (el.getAttribute('aria-label') !== texto) el.setAttribute('aria-label', texto);
-    el.classList.add('vtur-icon-only');
   }
 }
 

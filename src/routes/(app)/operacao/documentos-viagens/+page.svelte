@@ -157,7 +157,7 @@
   title="Documentos disponíveis"
   searchable={true}
   extraSearchKeys={['file_name', 'title', 'mime_type']}
-  emptyMessage="Nenhum documento cadastrado. Os documentos chegam pela API ou pelo sistema legado."
+  emptyMessage="Nenhum documento cadastrado. Os documentos enviados pelas integrações aparecem aqui."
   rowActionsAvailable={() => canDelete}
 >
   <svelte:fragment slot="row-actions" let:row>

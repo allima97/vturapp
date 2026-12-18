@@ -84,6 +84,7 @@ export { default as Merge } from './Merge.svelte';
 export { default as MessageCircle } from './MessageCircle.svelte';
 export { default as MessageSquare } from './MessageSquare.svelte';
 export { default as Minus } from './Minus.svelte';
+export { default as MoreVertical } from './MoreVertical.svelte';
 export { default as MoveDown } from './MoveDown.svelte';
 export { default as MoveUp } from './MoveUp.svelte';
 export { default as Network } from './Network.svelte';

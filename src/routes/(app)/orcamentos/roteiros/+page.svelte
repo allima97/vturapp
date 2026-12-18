@@ -13,7 +13,7 @@
   import { FieldInput } from '$lib/components/ui';
   import { toUserMessage } from '$lib/utils/errors';
   import { toast } from '$lib/stores/ui';
-  import { Plus, Trash2, RefreshCw, Map as MapIcon, Calendar } from '$lib/icons';
+  import { Plus, Trash2, Copy, Map as MapIcon, Calendar } from '$lib/icons';
   import { formatDate } from '$lib/utils/formatters';
 
   import { confirmAction } from '$lib/stores/confirm';
@@ -64,7 +64,7 @@
 
   let form = { nome: '', duracao: '', cidades_visitadas: '' };
 
-  const columns = [
+  const todasColunas = [
     { key: 'nome', label: 'Nome', sortable: true },
     {
       key: 'cliente_nome',
@@ -94,7 +94,7 @@
     },
     {
       key: 'cidades_visitadas',
-      label: 'Cidades Visitadas',
+      label: 'Cidades visitadas',
       sortable: false,
       formatter: (_v: unknown, row: Roteiro) =>
         mergeCidadesVisitadas(row.inicio_cidade, row.fim_cidade) || '-'
@@ -107,6 +107,13 @@
       formatter: (v: string | null) => formatDate(v)
     }
   ];
+
+  // Cliente e Status só aparecem quando algum roteiro tem valor (evita colunas vazias).
+  $: temCliente = roteiros.some((r) => String(r.cliente_nome || '').trim());
+  $: temStatus = roteiros.some((r) => (r.status || 'rascunho') !== 'rascunho');
+  $: colunasVisiveis = todasColunas.filter(
+    (c) => (c.key !== 'cliente_nome' || temCliente) && (c.key !== 'status' || temStatus)
+  );
 
   async function load(opts: { silent?: boolean } = {}) {
     const silent = opts.silent ?? false;
@@ -218,14 +225,11 @@
   subtitle="Crie e gerencie roteiros de viagem para usar nos orçamentos."
   color="clientes"
   breadcrumbs={[{ label: 'Orçamentos', href: '/orcamentos' }, { label: 'Roteiros' }]}
-  actions={[
-    { label: 'Atualizar', onClick: () => load(), variant: 'secondary', icon: RefreshCw },
-    { label: 'Novo Roteiro', onClick: openNew, variant: 'primary', icon: Plus }
-  ]}
+  actions={[{ label: 'Novo Roteiro', onClick: openNew, variant: 'primary', icon: Plus }]}
 />
 
 <DataTable
-  {columns}
+  columns={colunasVisiveis}
   data={roteiros}
   color="clientes"
   {loading}
@@ -236,6 +240,20 @@
 >
   <svelte:fragment slot="row-actions" let:row>
     <!-- Abrir é o clique na linha (desktop) ou o "Abrir" do painel de opções (mobile). -->
+    <Button
+      type="button"
+      variant="ghost"
+      size="sm"
+      class_name="p-1.5"
+      ariaLabel="Duplicar roteiro"
+      title="Duplicar roteiro"
+      on:click={(event) => {
+        event.stopPropagation();
+        goto(`/orcamentos/roteiros/${row.id}?duplicar=1`);
+      }}
+    >
+      <Copy size={15} />
+    </Button>
     <Button
       type="button"
       variant="ghost"

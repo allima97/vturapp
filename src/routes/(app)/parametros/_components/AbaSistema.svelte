@@ -314,8 +314,8 @@
                 </h3>
               </div>
               <p class="text-sm text-slate-500">
-                Reaproveita a lógica do legado com faixas PRE e POS para incremento por meta e
-                comissão.
+                Faixas antes (PRE) e depois (POS) da meta, com o percentual de comissão de cada
+                uma.
               </p>
             </div>
             <div class="flex flex-wrap gap-2">

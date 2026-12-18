@@ -94,6 +94,7 @@
         <CidadeGeograficaAutocomplete
           id="venda-nova-cidade"
           label="Cidade padrão da venda"
+          ajuda="Cidade usada em todos os recibos por padrão. Dá para trocar em recibos específicos na etapa seguinte."
           bind:value={venda.destino_cidade_id}
           cities={cidades}
           estado={estadoCidadeVenda}
@@ -104,6 +105,7 @@
         <CidadeAutocomplete
           id="venda-nova-cidade"
           label="Cidade padrão da venda"
+          ajuda="Cidade usada em todos os recibos por padrão. Dá para trocar em recibos específicos na etapa seguinte."
           placeholder="Digite a cidade (ex.: Orlando)"
           bind:value={venda.destino_cidade_id}
           cities={cidades}
@@ -111,19 +113,16 @@
           on:loaded={(event) => mergeCidades(event.detail)}
         />
       {/if}
-      <p class="mt-1 text-xs text-slate-500">
-        Use esta cidade em todos os recibos por padrão. Você pode trocar em recibos específicos na
-        etapa seguinte.
-      </p>
     </div>
 
     <div>
       <FieldInput
         id="venda-nova-data-lancamento"
         label="Lançada em"
-        ajuda="Dia em que a venda está sendo registrada no sistema. Não pode ser uma data futura."
+        ajuda="Dia em que a venda está sendo registrada no sistema. Preenchida automaticamente."
         type="date"
         bind:value={venda.data_lancamento}
+        readonly
         class_name="w-full"
       />
     </div>

@@ -307,7 +307,7 @@
         label="Tags"
         bind:value={formData.tags}
         icon={Tag}
-        helper="Separe as tags por virgula, como no fluxo do app legado."
+        helper="Separe as tags por vírgula."
         placeholder="vip, aniversario, indicacao"
         class_name="lg:col-span-4"
       />

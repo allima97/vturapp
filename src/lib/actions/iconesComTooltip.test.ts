@@ -17,6 +17,7 @@ describe('marcarBotoes', () => {
     expect(a.classList.contains('vtur-icon-only')).toBe(true);
     expect(raiz.querySelector('#b')!.classList.contains('vtur-icon-only')).toBe(false);
     expect(raiz.querySelector('#c')!.getAttribute('title')).toBe('Já tinha');
+    expect(raiz.querySelector('#c')!.classList.contains('vtur-icon-only')).toBe(true);
     expect(raiz.querySelector('#d')!.classList.contains('vtur-icon-only')).toBe(false);
   });
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { ChevronRight, Home } from '$lib/icons';
+  import { ChevronRight, Home, MoreVertical } from '$lib/icons';
   import type { Component, ComponentType, SvelteComponent } from 'svelte';
   import Button from './Button.svelte';
 
@@ -24,7 +24,18 @@
   export let subtitle: string | null = null;
   export let breadcrumbs: Breadcrumb[] = [];
   export let actions: Action[] = [];
+  /** Ações secundárias (ex.: excluir) recolhidas num menu "⋯" ao lado das ações. */
+  export let menuActions: Action[] = [];
   export let color: string | null = null;
+
+  let menuAberto = false;
+  let menuEl: HTMLDivElement | null = null;
+
+  function handleWindowClick(event: MouseEvent) {
+    if (!menuAberto) return;
+    if (menuEl && event.target instanceof Node && menuEl.contains(event.target)) return;
+    menuAberto = false;
+  }
 
   const accentClasses = {
     clientes: 'from-blue-600 to-cyan-500',
@@ -51,6 +62,8 @@
 
   $: accentClass = resolveAccentClass(color);
 </script>
+
+<svelte:window on:click={handleWindowClick} />
 
 <div class="vtur-page-header mb-4 sm:mb-6">
   {#if breadcrumbs.length > 0}
@@ -106,7 +119,7 @@
         {/if}
       </div>
 
-      {#if actions.length > 0}
+      {#if actions.length > 0 || menuActions.length > 0}
         <div
           class="flex flex-col items-stretch gap-2 sm:shrink-0 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end"
         >
@@ -138,6 +151,47 @@
               </Button>
             {/if}
           {/each}
+          {#if menuActions.length > 0}
+            <div class="relative self-end sm:self-auto" bind:this={menuEl}>
+              <Button
+                variant="secondary"
+                size="sm"
+                ariaLabel="Mais ações"
+                title="Mais ações"
+                ariaExpanded={menuAberto}
+                class_name="min-h-[40px] px-2.5 sm:min-h-0"
+                on:click={() => (menuAberto = !menuAberto)}
+              >
+                <MoreVertical size={18} />
+              </Button>
+              {#if menuAberto}
+                <div
+                  role="menu"
+                  class="absolute right-0 z-30 mt-1 w-48 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-lg"
+                >
+                  {#each menuActions as action}
+                    <button
+                      type="button"
+                      role="menuitem"
+                      class="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-slate-700 transition-colors hover:bg-slate-50 {action.variant ===
+                      'danger'
+                        ? 'text-red-600 hover:bg-red-50'
+                        : ''}"
+                      on:click={(e) => {
+                        menuAberto = false;
+                        action.onClick?.(e);
+                      }}
+                    >
+                      {#if action.icon}
+                        <svelte:component this={action.icon} size={15} />
+                      {/if}
+                      {action.label}
+                    </button>
+                  {/each}
+                </div>
+              {/if}
+            </div>
+          {/if}
         </div>
       {/if}
     </div>

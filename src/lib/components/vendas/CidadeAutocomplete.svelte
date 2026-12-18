@@ -24,6 +24,7 @@
   export let id = '';
   export let label = 'Cidade';
   export let placeholder = 'Buscar cidade...';
+  export let ajuda: string | null = null;
   export let value = '';
   export let cities: CidadeOption[] = [];
   export let error = '';
@@ -330,6 +331,7 @@
   <FieldInput
     {id}
     {label}
+    {ajuda}
     bind:value={searchText}
     {placeholder}
     {disabled}

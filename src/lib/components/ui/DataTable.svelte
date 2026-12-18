@@ -44,6 +44,11 @@
     componentProps?: (row: TRow) => Record<string, unknown>;
   }
 
+  type CartaoMobile = {
+    titulo: string;
+    selo?: { texto: string; classe?: string } | null;
+    linhas?: Array<Array<string | number | null | undefined | false>>;
+  };
   interface FilterOption {
     key: string;
     label: string;
@@ -104,6 +109,12 @@
   export let title: string = '';
   export let emptyMessage: string = 'Nenhum registro encontrado';
   /**
+   * Card compacto no mobile: em vez de uma linha por coluna, mostra título + selo
+   * na 1ª linha e poucas linhas curtas abaixo (valores unidos por " · ").
+   * Sem esta prop, o mobile continua mostrando todas as colunas.
+   */
+  export let mobileCard: ((row: T) => CartaoMobile) | undefined = undefined;
+  /**
    * Estado vazio "de verdade" (sem busca/filtro ativo): ícone, explicação e botão,
    * no padrão da tela de Regras de Comissão. Só aparece quando emptyTitle é informado;
    * com busca ou filtro ativo continua mostrando emptyMessage.
@@ -146,6 +157,8 @@
   // Fase 5.2 (acessibilidade): liga o botão "Filtros" ao painel que ele abre.
   const filterPanelId = `${uniqueFieldId('datatable')}-filtros`;
   $: mobile = viewportWidth <= 640;
+  // Filtros customizados da tela (ex.: período de Vendas) entram pelo slot filters-extra.
+  $: temFiltros = filters.length > 0 || Boolean($$slots['filters-extra']);
   $: hasRowActions = Boolean(
     $$slots['row-actions'] || $$slots.actions || $$slots['row-actions-cell']
   );
@@ -409,7 +422,7 @@
           />
         {/if}
 
-        {#if filterable && filters.length > 0}
+        {#if filterable && temFiltros}
           <Button
             variant="secondary"
             on:click={() => (showFilterSheet = true)}
@@ -451,7 +464,7 @@
     </div>
   {/if}
 
-  {#if showFilters && filters.length > 0}
+  {#if showFilters && temFiltros}
     <div id={filterPanelId} class="datatable-filter-panel vtur-filter-panel">
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {#each filters as filter}
@@ -477,6 +490,7 @@
             />
           {/if}
         {/each}
+        <slot name="filters-extra" />
       </div>
       <div class="mt-4 flex justify-end">
         <Button variant="ghost" size="sm" class_name="w-full sm:w-auto" on:click={clearFilters}
@@ -486,7 +500,7 @@
     </div>
   {/if}
 
-  {#if filterable && filters.length > 0}
+  {#if filterable && temFiltros}
     <BottomSheet applyText="Aplicar filtros" bind:open={showFilterSheet} title="Filtros">
       <div class="space-y-4">
         {#each filters as filter}
@@ -512,6 +526,8 @@
             />
           {/if}
         {/each}
+
+        <slot name="filters-extra" />
 
         <div class="flex flex-col gap-2 pt-2">
           <Button variant="ghost" class_name="w-full justify-center" on:click={clearFilters}>
@@ -668,26 +684,53 @@
                     />
                   </td>
                 {/if}
-                {#each columns as column}
-                  <td
-                    class={`px-6 text-sm whitespace-nowrap text-slate-900 ${compact ? 'py-1.5 leading-tight' : dense ? 'py-2' : 'py-3'} ${column.cellClass || ''}`}
-                    data-label={column.label}
-                  >
-                    {#if column.component}
-                      <svelte:component
-                        this={column.component}
-                        {...column.componentProps?.(row) || {}}
-                      />
-                    {:else}
-                      {@const cellValue = getCellValue(row, column)}
-                      {#if isHtmlContent(cellValue)}
-                        <SanitizedHtml html={cellValue} />
-                      {:else}
-                        {cellValue}
+                {#if mobile && mobileCard}
+                  {@const cartao = mobileCard(row)}
+                  <td colspan={columns.length} class="vtur-cartao-mobile">
+                    <div class="vtur-cartao-mobile__topo">
+                      <span class="vtur-cartao-mobile__titulo">{cartao.titulo || '-'}</span>
+                      {#if cartao.selo?.texto}
+                        <span
+                          class={`vtur-cartao-mobile__selo ${cartao.selo.classe || 'bg-slate-100 text-slate-700'}`}
+                          >{cartao.selo.texto}</span
+                        >
                       {/if}
-                    {/if}
+                    </div>
+                    {#each cartao.linhas || [] as linha}
+                      {@const partes = linha.filter(
+                        (parte) =>
+                          parte !== null &&
+                          parte !== undefined &&
+                          parte !== false &&
+                          String(parte).trim() !== ''
+                      )}
+                      {#if partes.length}
+                        <span class="vtur-cartao-mobile__linha">{partes.join(' · ')}</span>
+                      {/if}
+                    {/each}
                   </td>
-                {/each}
+                {:else}
+                  {#each columns as column}
+                    <td
+                      class={`px-6 text-sm whitespace-nowrap text-slate-900 ${compact ? 'py-1.5 leading-tight' : dense ? 'py-2' : 'py-3'} ${column.cellClass || ''}`}
+                      data-label={column.label}
+                    >
+                      {#if column.component}
+                        <svelte:component
+                          this={column.component}
+                          {...column.componentProps?.(row) || {}}
+                        />
+                      {:else}
+                        {@const cellValue = getCellValue(row, column)}
+                        {#if isHtmlContent(cellValue)}
+                          <SanitizedHtml html={cellValue} />
+                        {:else}
+                          {cellValue}
+                        {/if}
+                      {/if}
+                    </td>
+                  {/each}
+                {/if}
                 {#if hasRowActions && !mobile}
                   <td
                     class="td-actions vtur-table-row-actions px-6 py-3 text-right"

@@ -1277,9 +1277,9 @@ body {
     bottom: 0;
     z-index: 996;
     display: grid;
-    grid-template-columns: 56px minmax(0, 1fr) 16px;
-    align-items: center;
-    gap: 8px;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 4px;
     padding: 6px 8px;
     padding-bottom: max(6px, env(safe-area-inset-bottom));
     background: linear-gradient(180deg, #0f172a, #1e293b);
@@ -1315,25 +1315,36 @@ body {
     background-image: none !important;
   }
 
-  .vtur-mobile-nav__current {
+  /* Atalhos da barra inferior: ícone + rótulo curto, mesma altura do botão Menu. */
+  .vtur-mobile-nav__item {
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
+    gap: 4px;
     min-height: 44px;
-    padding: 8px 12px;
-    border-radius: 12px;
-    color: #e2e8f0;
-    background: rgba(99, 102, 241, 0.22);
-    border: 1px solid rgba(99, 102, 241, 0.35);
+    min-width: 0;
+    padding: 6px 2px;
+    border-radius: 10px;
+    color: rgba(226, 232, 240, 0.85);
     text-decoration: none;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
   }
 
-  .vtur-mobile-nav__label {
-    font-size: 0.875rem;
-    font-weight: 650;
-    line-height: 1.1;
+  .vtur-mobile-nav__item:hover {
+    color: #ffffff;
+  }
+
+  .vtur-mobile-nav__item--active,
+  .vtur-mobile-nav__item--active:hover {
+    color: #ffffff;
+    background: rgba(99, 102, 241, 0.28);
+  }
+
+  .vtur-mobile-nav__item-label {
+    max-width: 100%;
+    font-size: 0.65rem;
+    font-weight: 500;
+    line-height: 1;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -1406,7 +1417,9 @@ body {
 }
 
 /* Input padrão VTUR */
-.vtur-input {
+/* :is(...) sobe a especificidade para o bg-white vencer o bg-gray-50 do Flowbite,
+   que entra depois na camada de utilitários. */
+.vtur-input:is(input, select, textarea) {
   @apply w-full border bg-white px-4 py-2.5 text-sm text-slate-900 transition-all duration-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:outline-hidden disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500;
   border-radius: 0.5rem;
   border-color: rgba(148, 163, 184, 0.3);
@@ -2866,12 +2879,13 @@ textarea.vtur-input {
   }
 }
 
+/* Cabeçalhos sempre no formato de título (sem caixa alta), iguais aos ordenáveis. */
 .vtur-table__head th {
   border-bottom: 1px solid rgba(226, 232, 240, 0.9);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
   color: #334155;
   background: #f1f5f9;
   padding-top: 0.875rem;
@@ -3100,6 +3114,78 @@ thead.bg-slate-50 td {
 }
 .vtur-empty-state.vtur-empty-state:has(.vtur-empty-state__icon--sm) > p {
   font-size: 0.75rem !important;
+}
+
+/* Filtros rápidos em chips: no mobile, uma linha só que rola para o lado
+   (em vez de um botão de largura total por linha). */
+@media (max-width: 640px) {
+  .vtur-chips.vtur-chips {
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    gap: 0.5rem !important;
+    padding-bottom: 0.25rem;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .vtur-chips::-webkit-scrollbar {
+    display: none;
+  }
+  .vtur-chips > :is(button, a).vtur-button.vtur-button,
+  .vtur-chips > :is(button, a) {
+    width: auto !important;
+    max-width: none !important;
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+  }
+}
+
+/* Card compacto do mobile (DataTable mobileCard): título + selo, e linhas curtas. */
+.table-mobile-cards tbody > tr > td.vtur-cartao-mobile {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0.2rem !important;
+  width: 100% !important;
+  padding: 0.85rem 2.25rem 0.85rem 1rem !important;
+  border: 0 !important;
+  white-space: normal !important;
+}
+.table-mobile-cards tbody > tr > td.vtur-cartao-mobile::before {
+  content: none !important;
+  display: none !important;
+}
+.vtur-cartao-mobile .vtur-cartao-mobile__topo {
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: space-between !important;
+  gap: 0.5rem !important;
+}
+.vtur-cartao-mobile .vtur-cartao-mobile__titulo {
+  display: block !important;
+  min-width: 0;
+  font-size: 0.95rem !important;
+  font-weight: 600 !important;
+  line-height: 1.35 !important;
+  color: #0f172a !important;
+  overflow-wrap: anywhere;
+}
+.vtur-cartao-mobile .vtur-cartao-mobile__selo {
+  display: inline-flex !important;
+  flex-shrink: 0;
+  align-items: center;
+  border-radius: 9999px;
+  padding: 0.15rem 0.6rem;
+  font-size: 0.72rem !important;
+  font-weight: 600 !important;
+  line-height: 1.4 !important;
+  white-space: nowrap;
+}
+.vtur-cartao-mobile .vtur-cartao-mobile__linha {
+  display: block !important;
+  font-size: 0.82rem !important;
+  font-weight: 400 !important;
+  line-height: 1.4 !important;
+  color: #475569 !important;
+  margin: 0 !important;
 }
 
 /* Abas que quebram linha em vez de rolar (telas com muitas abas, ex.: roteiro). */

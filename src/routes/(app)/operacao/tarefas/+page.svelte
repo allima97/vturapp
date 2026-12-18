@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EmptyState from '$lib/components/ui/EmptyState.svelte';
   import { onDestroy, onMount } from 'svelte';
   import PageHeader from '$lib/components/ui/PageHeader.svelte';
   import Card from '$lib/components/ui/Card.svelte';
@@ -568,7 +569,7 @@
 
 <PageHeader
   title="Tarefas"
-  subtitle="Crie, categorize e acompanhe suas tarefas no board operacional do legado."
+  subtitle="Crie, categorize e acompanhe suas tarefas."
   color="operacao"
   breadcrumbs={[{ label: 'Tarefas' }]}
   actions={[
@@ -582,7 +583,10 @@
   <KPICard title="A Fazer" value={resumo.aFazer} color="operacao" icon={List} />
   <KPICard title="Fazendo" value={resumo.fazendo} color="operacao" icon={FolderKanban} />
   <KPICard title="Feitas" value={resumo.feitos} color="operacao" icon={Layers3} />
-  <KPICard title="Arquivadas" value={resumo.arquivadas} color="operacao" icon={Archive} />
+  <!-- No mobile ficam 4 KPIs (grade 2×2); "Arquivadas" só a partir do tablet. -->
+  <div class="hidden sm:block">
+    <KPICard title="Arquivadas" value={resumo.arquivadas} color="operacao" icon={Archive} />
+  </div>
 </div>
 
 <!-- Mobile: botão de filtros -->
@@ -752,27 +756,23 @@
   </div>
 </Card>
 
-<Card color="operacao" class="mb-6">
-  <div class="mb-4 flex items-center justify-between gap-3">
-    <div>
-      <h3 class="text-lg font-semibold text-slate-900">Categorias</h3>
-      <p class="text-sm text-slate-500">
-        Mesmo fluxo do legado: categorias por usuario para organizar o board.
-      </p>
-    </div>
-    <Button variant="secondary" size="sm" on:click={openNewCategory}>
-      <Plus size={14} class="mr-1.5" />
-      Nova categoria
-    </Button>
-  </div>
+<!-- Categorias: recolhível (fechado por padrão) para o board aparecer logo; "Nova categoria" fica no cabeçalho. -->
+<Card
+  color="operacao"
+  class="mb-6"
+  collapsible
+  title={`Categorias (${categorias.length})`}
+  subtitle="Agrupe suas tarefas por categoria. Toque numa categoria para editar nome e cor."
+>
 
   {#if categorias.length === 0}
-    <div
-      class="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-6 text-sm text-slate-500"
-    >
-      Nenhuma categoria cadastrada. Crie categorias para agrupar tarefas como no board do
-      `vtur-app`.
-    </div>
+    <EmptyState
+      size="sm"
+      title="Nenhuma categoria cadastrada"
+      message="Crie categorias para agrupar suas tarefas."
+      actionLabel="Nova categoria"
+      onAction={openNewCategory}
+    />
   {:else}
     <div class="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
       {#each categorias as categoria}
@@ -789,7 +789,6 @@
               ></span>
               <div class="min-w-0">
                 <h4 class="truncate font-semibold text-slate-900">{categoria.nome}</h4>
-                <p class="text-xs text-slate-500">Clique para editar cor e nome</p>
               </div>
             </div>
             <span
@@ -811,7 +810,7 @@
       {#if viewMode === 'kanban'}
         Clique no card para abrir o registro e editar status, prioridade, categoria e arquivo.
       {:else}
-        Clique na linha para abrir a tarefa, sem botoes por linha.
+        Clique na linha para abrir a tarefa.
       {/if}
     </p>
   </div>

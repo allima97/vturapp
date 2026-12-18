@@ -5,11 +5,9 @@
   import PageHeader from '$lib/components/ui/PageHeader.svelte';
   import KPICard from '$lib/components/kpis/KPICard.svelte';
   import KPIGrid from '$lib/components/kpis/KPIGrid.svelte';
-  import BottomSheet from '$lib/components/ui/BottomSheet.svelte';
-  import Button from '$lib/components/ui/Button.svelte';
   import FieldInput from '$lib/components/ui/form/FieldInput.svelte';
   import FieldSelect from '$lib/components/ui/form/FieldSelect.svelte';
-  import { Plus, ShoppingCart, DollarSign, Calendar, SlidersHorizontal } from '$lib/icons';
+  import { Plus, ShoppingCart, DollarSign, Calendar } from '$lib/icons';
   import { toast } from '$lib/stores/ui';
   import { apiFetch, apiGet, isCanceledApiError } from '$lib/services/api';
   import { permissoes } from '$lib/stores/permissoes';
@@ -77,7 +75,6 @@
   let mesSelecionado = currentMonth;
   let periodoInicio = currentMonthRange.inicio;
   let periodoFim = currentMonthRange.fim;
-  let showFilterSheet = false;
   let vendedoresOptions: Array<{ id: string; nome_completo: string }> = [];
   let searchTimer: ReturnType<typeof setTimeout> | null = null;
   let requestSeq = 0;
@@ -429,105 +426,6 @@
   {/if}
 </KPIGrid>
 
-<div class="mb-4 sm:hidden">
-  <Button
-    variant="secondary"
-    class_name="w-full justify-center"
-    on:click={() => (showFilterSheet = true)}
-  >
-    <SlidersHorizontal size={16} class="mr-2" />
-    Filtros
-  </Button>
-</div>
-
-<BottomSheet applyText="Aplicar filtros" bind:open={showFilterSheet} title="Filtrar vendas">
-  <div class="space-y-4">
-    <FieldSelect
-      id="vendas-periodo-modo-mobile"
-      label="Período"
-      bind:value={filtroPeriodoModo}
-      options={[
-        { value: 'mes', label: 'Mês completo' },
-        { value: 'periodo', label: 'Data específica' }
-      ]}
-      class_name="w-full"
-      on:change={handlePeriodoChange}
-    />
-
-    {#if filtroPeriodoModo === 'mes'}
-      <FieldInput
-        id="vendas-mes-mobile"
-        label="Mês"
-        type="month"
-        bind:value={mesSelecionado}
-        class_name="w-full"
-        on:change={handlePeriodoChange}
-      />
-    {:else}
-      <FieldInput
-        id="vendas-inicio-mobile"
-        label="Data início"
-        type="date"
-        bind:value={periodoInicio}
-        class_name="w-full"
-        on:change={handlePeriodoChange}
-      />
-      <FieldInput
-        id="vendas-fim-mobile"
-        label="Data fim"
-        type="date"
-        bind:value={periodoFim}
-        class_name="w-full"
-        on:change={handlePeriodoChange}
-      />
-    {/if}
-  </div>
-</BottomSheet>
-
-<div class="vtur-filter-panel mb-4 hidden sm:block">
-  <div class="grid grid-cols-1 gap-4 md:grid-cols-4">
-    <FieldSelect
-      id="vendas-periodo-modo"
-      label="Período"
-      bind:value={filtroPeriodoModo}
-      options={[
-        { value: 'mes', label: 'Mês completo' },
-        { value: 'periodo', label: 'Data específica' }
-      ]}
-      class_name="w-full"
-      on:change={handlePeriodoChange}
-    />
-
-    {#if filtroPeriodoModo === 'mes'}
-      <FieldInput
-        id="vendas-mes"
-        label="Mês"
-        type="month"
-        bind:value={mesSelecionado}
-        class_name="w-full"
-        on:change={handlePeriodoChange}
-      />
-    {:else}
-      <FieldInput
-        id="vendas-inicio"
-        label="Data início"
-        type="date"
-        bind:value={periodoInicio}
-        class_name="w-full"
-        on:change={handlePeriodoChange}
-      />
-      <FieldInput
-        id="vendas-fim"
-        label="Data fim"
-        type="date"
-        bind:value={periodoFim}
-        class_name="w-full"
-        on:change={handlePeriodoChange}
-      />
-    {/if}
-  </div>
-</div>
-
 <DataTable
   {columns}
   data={vendas}
@@ -555,4 +453,42 @@
   emptyActionLabel="Lançar venda"
   emptyIcon={ShoppingCart}
   onEmptyAction={() => goto('/vendas/nova')}
-/>
+>
+  <svelte:fragment slot="filters-extra">
+    <FieldSelect
+      label="Período"
+      bind:value={filtroPeriodoModo}
+      options={[
+        { value: 'mes', label: 'Mês completo' },
+        { value: 'periodo', label: 'Data específica' }
+      ]}
+      class_name="w-full"
+      on:change={handlePeriodoChange}
+    />
+
+    {#if filtroPeriodoModo === 'mes'}
+      <FieldInput
+        label="Mês"
+        type="month"
+        bind:value={mesSelecionado}
+        class_name="w-full"
+        on:change={handlePeriodoChange}
+      />
+    {:else}
+      <FieldInput
+        label="Data início"
+        type="date"
+        bind:value={periodoInicio}
+        class_name="w-full"
+        on:change={handlePeriodoChange}
+      />
+      <FieldInput
+        label="Data fim"
+        type="date"
+        bind:value={periodoFim}
+        class_name="w-full"
+        on:change={handlePeriodoChange}
+      />
+    {/if}
+  </svelte:fragment>
+</DataTable>

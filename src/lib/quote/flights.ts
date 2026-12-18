@@ -97,6 +97,7 @@ export const FORNECEDORES_TREM = [
   'Comboios de Portugal',
   'Deutsche Bahn',
   'Eurostar',
+  'Iryo',
   'Italo',
   'Japan Railways (JR)',
   'Korail',

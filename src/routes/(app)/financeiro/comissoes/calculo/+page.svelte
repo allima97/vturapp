@@ -24,7 +24,6 @@
   import { currentMonthRangeISODate, parseISODateParts, todayISODateLocal } from '$lib/date';
   import {
     formatCurrency,
-    formatCurrencyInt,
     formatDate,
     formatPercent
   } from '$lib/utils/formatters';
@@ -646,7 +645,7 @@
     <div>
       <p class="text-sm font-medium text-slate-500">{labelComissao}</p>
       <p class="text-2xl font-bold text-slate-900">
-        {formatCurrencyInt(totalComissaoGeralPeriodo)}
+        {formatCurrency(totalComissaoGeralPeriodo)}
       </p>
     </div>
   </div>
@@ -658,7 +657,7 @@
     <div>
       <p class="text-sm font-medium text-slate-500">Comissão total</p>
       <p class="text-2xl font-bold text-slate-900">
-        {formatCurrencyInt(totalComissaoGeralPeriodo)}
+        {formatCurrency(totalComissaoGeralPeriodo)}
       </p>
     </div>
   </div>
@@ -670,7 +669,7 @@
     <div>
       <p class="text-sm font-medium text-slate-500">{labelSeguro}</p>
       <p class="text-2xl font-bold text-slate-900">
-        {formatCurrencyInt(totalSeguroPeriodo)}
+        {formatCurrency(totalSeguroPeriodo)}
       </p>
     </div>
   </div>
@@ -682,7 +681,7 @@
     <div>
       <p class="text-sm font-medium text-slate-500">Comissão + seguro</p>
       <p class="text-2xl font-bold text-slate-900">
-        {formatCurrencyInt(totalComissaoComSeguroPeriodo)}
+        {formatCurrency(totalComissaoComSeguroPeriodo)}
       </p>
     </div>
   </div>

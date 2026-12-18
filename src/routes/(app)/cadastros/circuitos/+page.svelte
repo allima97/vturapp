@@ -10,7 +10,7 @@
   import { BottomSheet, FieldInput, FieldSelect, LoadingState } from '$lib/components/ui';
   import { apiDelete, apiGet, isCanceledApiError } from '$lib/services/api';
   import { createLoadGuard } from '$lib/utils/loadGuard';
-  import { formatCurrencyInt } from '$lib/utils/formatters';
+  import { formatCurrency } from '$lib/utils/formatters';
   import {
     Plus,
     Route,
@@ -84,7 +84,7 @@
       sortable: true,
       align: 'right' as const,
       width: '110px',
-      formatter: (v: number) => formatCurrencyInt(v)
+      formatter: (v: number) => formatCurrency(v)
     },
     {
       key: 'ativo',
@@ -261,7 +261,7 @@
       </div>
       <div>
         <p class="text-sm font-medium text-slate-500">Preço Médio</p>
-        <p class="text-2xl font-bold text-slate-900">{formatCurrencyInt(stats.precoMedio)}</p>
+        <p class="text-2xl font-bold text-slate-900">{formatCurrency(stats.precoMedio)}</p>
       </div>
     </div>
   </div>

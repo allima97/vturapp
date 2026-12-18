@@ -32,6 +32,40 @@
     last_interaction_notes?: string | null;
   }
 
+  const STATUS_ESTILO: Record<string, string> = {
+    pendente: 'bg-amber-100 text-amber-700',
+    enviado: 'bg-blue-100 text-blue-700',
+    aprovado: 'bg-green-100 text-green-700',
+    rejeitado: 'bg-red-100 text-red-700',
+    expirado: 'bg-slate-100 text-slate-600',
+    novo: 'bg-slate-100 text-slate-700',
+    fechado: 'bg-emerald-100 text-emerald-700'
+  };
+  const STATUS_ROTULO: Record<string, string> = {
+    pendente: 'Pendente',
+    enviado: 'Enviado',
+    aprovado: 'Aprovado',
+    rejeitado: 'Rejeitado',
+    expirado: 'Expirado',
+    novo: 'Novo',
+    fechado: 'Convertido em Venda'
+  };
+
+  // Card compacto no mobile: cliente + status; código · destino; valor · validade.
+  function cartaoOrcamento(o: Orcamento) {
+    return {
+      titulo: o.cliente || 'Cliente não informado',
+      selo: { texto: STATUS_ROTULO[o.status] || o.status, classe: STATUS_ESTILO[o.status] },
+      linhas: [
+        [o.codigo, o.destino],
+        [
+          formatCurrency(o.valor_total),
+          o.data_validade ? `Validade ${formatDate(o.data_validade)}` : null
+        ]
+      ]
+    };
+  }
+
   let orcamentosFiltrados: Orcamento[] = [];
   let loading = true;
   let errorMessage: string | null = null;
@@ -108,7 +142,8 @@
         acc.convertidos += 1;
         acc.valorConvertido += o.valor_total;
       }
-      if (!o.last_interaction_at && !fechado) acc.semInteracao += 1;
+      // Mesma regra do filtro de críticos: fechados, recusados e expirados não contam.
+      if (!o.last_interaction_at && !STATUS_SEM_FOLLOW_UP.has(o.status)) acc.semInteracao += 1;
       if (o.last_interaction_at && getDiasSemInteracao(o.last_interaction_at) >= 7 && !fechado)
         acc.followupAtrasado += 1;
       if (isExpirando(o)) acc.expirando += 1;
@@ -320,26 +355,8 @@
       sortable: true,
       width: '160px',
       formatter: (value: string) => {
-        const styles: Record<string, string> = {
-          pendente: 'bg-amber-100 text-amber-700',
-          enviado: 'bg-blue-100 text-blue-700',
-          aprovado: 'bg-green-100 text-green-700',
-          rejeitado: 'bg-red-100 text-red-700',
-          expirado: 'bg-slate-100 text-slate-600',
-          novo: 'bg-slate-100 text-slate-700',
-          fechado: 'bg-emerald-100 text-emerald-700'
-        };
-        const labels: Record<string, string> = {
-          pendente: 'Pendente',
-          enviado: 'Enviado',
-          aprovado: 'Aprovado',
-          rejeitado: 'Rejeitado',
-          expirado: 'Expirado',
-          novo: 'Novo',
-          fechado: 'Convertido em Venda'
-        };
-        const cl = styles[value] || 'bg-slate-100 text-slate-700';
-        const lb = labels[value] || value;
+        const cl = STATUS_ESTILO[value] || 'bg-slate-100 text-slate-700';
+        const lb = STATUS_ROTULO[value] || value;
         return `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium ${cl}">${lb}</span>`;
       }
     },
@@ -447,7 +464,7 @@
   </div>
 </div>
 
-<div class="mb-4 flex flex-wrap items-center gap-3">
+<div class="vtur-chips mb-4 flex flex-wrap items-center gap-3">
   <Button
     variant={somenteCriticos ? 'selected' : 'secondary'}
     size="sm"
@@ -526,6 +543,7 @@
 <DataTable
   {columns}
   data={orcamentosVisiveis}
+  mobileCard={cartaoOrcamento}
   color="orcamentos"
   {loading}
   title="Lista de Orçamentos"

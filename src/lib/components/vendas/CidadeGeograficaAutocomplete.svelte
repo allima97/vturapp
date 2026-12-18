@@ -2,6 +2,7 @@
   import { createEventDispatcher, onDestroy, onMount } from 'svelte';
   import type { EstadoCidadeGeografica } from '$lib/features/vendas/cidadeGeograficaEstado';
   import { apiFetch } from '$lib/services/api';
+  import AjudaCampo from '$lib/components/ajuda/AjudaCampo.svelte';
 
   type Cidade = {
     id: string;
@@ -29,6 +30,7 @@
 
   export let id: string;
   export let label = 'Cidade';
+  export let ajuda: string | null = null;
   export let value = '';
   export let cities: Cidade[] = [];
   export let required = false;
@@ -244,9 +246,14 @@
       aberto = false;
   }}
 >
-  <label for={id} class="mb-1 block text-sm font-medium text-slate-700">
-    {label}{required ? ' *' : ''}
-  </label>
+  <div class="vtur-actions-inline mb-1 flex items-center gap-1">
+    <label for={id} class="block text-sm font-medium text-slate-700">
+      {label}{required ? ' *' : ''}
+    </label>
+    {#if ajuda}
+      <AjudaCampo texto={ajuda} rotulo={label} />
+    {/if}
+  </div>
   <input
     {id}
     bind:this={input}

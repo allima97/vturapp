@@ -393,7 +393,7 @@ describe('identidade dos orçamentos e circuitos', () => {
       showItemValues: false
     });
     expect(screen).toContain(
-      'Barcelona → Madrid - OL 2020 - 13-08-2027 - 14:00 / 15:20 - Assentos: 10A,10B'
+      'Barcelona → Madrid - OL 2020 - 13/08/2027 - 14:00 / 15:20 - Assentos: 10A,10B'
     );
     expect(screen).toContain('Madrid → Lisboa');
     expect(pdf).toContain('Trem · 13/08/2027');

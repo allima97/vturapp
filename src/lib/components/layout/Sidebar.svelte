@@ -808,6 +808,18 @@
     return prefix ?? candidates.find((entry) => entry.href === '/perfil') ?? candidates[0];
   })();
 
+  // Atalhos da barra inferior: links reais para as telas mais usadas (por perfil).
+  $: quickNavKeys = $permissoes.isFinanceiro
+    ? ['dashboard', 'caixa', 'vendas_financeiro', 'comissoes']
+    : ['dashboard', 'clientes', 'vendas', 'orcamentos'];
+  $: quickNavEntries = (() => {
+    const escolhidas = quickNavKeys
+      .map((key) => visibleMobileNavEntries.find((entry) => entry.key === key))
+      .filter((entry): entry is NavEntry => Boolean(entry));
+    if (escolhidas.length > 0) return escolhidas;
+    return visibleMobileNavEntries.slice(0, 4);
+  })();
+
   async function handleRefreshPermissions() {
     try {
       refreshingPerms = true;
@@ -1079,12 +1091,8 @@
      BOTTOM NAV — só renderiza no mobile
      ============================================================ -->
 {#if $isMobile}
-  <!--
-    BOTTOM NAV COMPACTO — padrão vtur-app:
-    3 colunas: [Menu] [Página atual com ícone + nome grande] [Spacer]
-  -->
+  <!-- Barra inferior: Menu + atalhos reais para as telas mais usadas. -->
   <nav class="vtur-mobile-nav" aria-label="Navegação principal">
-    <!-- Coluna 1: Hamburguer / Menu -->
     <Button
       type="button"
       variant="unstyled"
@@ -1099,19 +1107,17 @@
       <span class="text-[0.65rem] leading-none font-medium">Menu</span>
     </Button>
 
-    <!-- Coluna 2: Módulo/Página atual — ícone + nome em destaque -->
-    <a
-      href={currentNavEntry.href}
-      class="vtur-mobile-nav__current transition-colors"
-      on:click={() => sidebar.close()}
-      aria-label={currentNavEntry.name}
-      aria-current={currentNavEntry.href === activeHref ? 'page' : undefined}
-    >
-      <svelte:component this={currentNavEntry.icon} size={22} />
-      <span class="vtur-mobile-nav__label">{currentNavEntry.name}</span>
-    </a>
-
-    <!-- Coluna 3: Spacer invisível (simetria) -->
-    <span aria-hidden="true"></span>
+    {#each quickNavEntries as entry (entry.href)}
+      <a
+        href={entry.href}
+        class="vtur-mobile-nav__item"
+        class:vtur-mobile-nav__item--active={currentNavEntry?.href === entry.href}
+        aria-current={currentNavEntry?.href === entry.href ? 'page' : undefined}
+        on:click={() => sidebar.close()}
+      >
+        <svelte:component this={entry.icon} size={22} aria-hidden="true" />
+        <span class="vtur-mobile-nav__item-label">{entry.name}</span>
+      </a>
+    {/each}
   </nav>
 {/if}

@@ -2,25 +2,15 @@
   import { onDestroy, onMount } from 'svelte';
   import { goto } from '$app/navigation';
   import Button from '$lib/components/ui/Button.svelte';
-  import Card from '$lib/components/ui/Card.svelte';
   import DataTable from '$lib/components/ui/DataTable.svelte';
-  import BottomSheet from '$lib/components/ui/BottomSheet.svelte';
   import FieldSelect from '$lib/components/ui/form/FieldSelect.svelte';
   import PageHeader from '$lib/components/ui/PageHeader.svelte';
   import KPICard from '$lib/components/kpis/KPICard.svelte';
-  import {
-    Plus,
-    Plane,
-    Calendar,
-    FileText,
-    Clock,
-    CreditCard,
-    SlidersHorizontal
-  } from '$lib/icons';
+  import { Plus, Plane, Calendar, FileText, Clock, CreditCard } from '$lib/icons';
   import { toast } from '$lib/stores/ui';
   import { compareISODate, diffDaysISODate, todayISODateLocal } from '$lib/date';
   import { toUserMessage } from '$lib/utils/errors';
-  import { formatCurrency, formatCurrencyInt, formatDate } from '$lib/utils/formatters';
+  import { formatCurrency, formatDate } from '$lib/utils/formatters';
   import { escapeHtml } from '$lib/utils/html';
   import { formatViagemStatus, resolveViagemStatus, type StatusViagem } from '$lib/viagens/status';
   import { apiGet, isCanceledApiError } from '$lib/services/api';
@@ -63,7 +53,6 @@
   let filtroStatus = '';
   let filtroPeriodo: PeriodoEmbarque = '';
   let ordenacao: OrdenacaoViagem = 'embarque_asc';
-  let showFilterSheet = false;
 
   const statusOptions = [
     { value: '', label: 'Todos' },
@@ -352,116 +341,28 @@
 
   <KPICard
     title="Valor Total"
-    value={formatCurrencyInt(resumo.valorTotal)}
+    value={formatCurrency(resumo.valorTotal)}
     color="clientes"
     icon={CreditCard}
   />
 </div>
 
-<!-- Mobile: botão de filtros -->
-<div class="mb-4 sm:hidden">
-  <Button variant="secondary" class_name="w-full" on:click={() => (showFilterSheet = true)}>
-    <SlidersHorizontal size={16} class="mr-2" />
-    Filtros
-    {#if filtroStatus || filtroPeriodo}
-      <span class="bg-clientes-500 ml-2 inline-flex h-2 w-2 rounded-full"></span>
-    {/if}
-  </Button>
+<!-- Recorte rápido por embarque: chips, como os filtros rápidos de Orçamentos. -->
+<div class="vtur-chips mb-4 flex flex-wrap items-center gap-3">
+  <span class="text-sm font-medium text-slate-500">Embarque:</span>
+  {#each periodoOptions as option}
+    <Button
+      variant={filtroPeriodo === option.value ? 'selected' : 'secondary'}
+      size="sm"
+      class_name="rounded-full"
+      ariaPressed={filtroPeriodo === option.value}
+      title={option.helper}
+      on:click={() => setPeriodo(option.value)}
+    >
+      {option.label}
+    </Button>
+  {/each}
 </div>
-
-<Card
-  title="Ordem de embarque"
-  subtitle="Use os recortes rápidos para acompanhar quem embarca nos próximos dias."
-  color="clientes"
-  class="mb-6 hidden sm:block"
->
-  <div class="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
-    <div class="min-w-0 flex-1">
-      <div class="mb-2 flex items-center gap-2 text-sm font-medium text-slate-700">
-        <Calendar size={16} class="text-blue-500" />
-        Recorte por embarque
-      </div>
-      <div
-        class="flex flex-wrap gap-2"
-        role="group"
-        aria-label="Filtro rápido por data de embarque"
-      >
-        {#each periodoOptions as option}
-          <Button
-            variant={filtroPeriodo === option.value ? 'primary' : 'secondary'}
-            color="clientes"
-            size="sm"
-            ariaPressed={filtroPeriodo === option.value}
-            title={option.helper}
-            on:click={() => setPeriodo(option.value)}
-          >
-            {option.label}
-          </Button>
-        {/each}
-      </div>
-    </div>
-
-    <div class="grid gap-3 sm:grid-cols-2 xl:w-[520px]">
-      <FieldSelect
-        label="Status"
-        bind:value={filtroStatus}
-        options={statusOptions}
-        placeholder={null}
-        disabled={loading}
-        on:change={loadViagens}
-      />
-
-      <FieldSelect
-        label="Mostrar por"
-        bind:value={ordenacao}
-        options={ordenacaoOptions}
-        placeholder={null}
-        disabled={loading}
-        on:change={loadViagens}
-      />
-    </div>
-  </div>
-</Card>
-
-<BottomSheet applyText="Aplicar filtros" bind:open={showFilterSheet} title="Filtrar Viagens">
-  <div class="space-y-4">
-    <div class="flex flex-col gap-2">
-      <span class="text-sm font-medium text-slate-700">Recorte por embarque</span>
-      {#each periodoOptions as option}
-        <Button
-          variant={filtroPeriodo === option.value ? 'primary' : 'secondary'}
-          color="clientes"
-          size="sm"
-          ariaPressed={filtroPeriodo === option.value}
-          title={option.helper}
-          on:click={() => setPeriodo(option.value)}
-        >
-          {option.label}
-        </Button>
-      {/each}
-    </div>
-    <FieldSelect
-      id="viagens-status-mobile"
-      label="Status"
-      bind:value={filtroStatus}
-      options={statusOptions}
-      placeholder={null}
-      disabled={loading}
-      on:change={loadViagens}
-      class_name="w-full"
-    />
-    <FieldSelect
-      id="viagens-ordenacao-mobile"
-      label="Mostrar por"
-      bind:value={ordenacao}
-      options={ordenacaoOptions}
-      placeholder={null}
-      disabled={loading}
-      on:change={loadViagens}
-      class_name="w-full"
-    />
-  </div>
-</BottomSheet>
 
 <DataTable
   {columns}
@@ -472,7 +373,7 @@
   dense={true}
   title="Lista de viagens por embarque"
   searchable={true}
-  filterable={false}
+  filterable={true}
   exportable={true}
   pageSize={25}
   extraSearchKeys={['destino', 'responsavel', 'codigo', 'cliente']}
@@ -483,7 +384,28 @@
   emptyDescription="As viagens aparecem aqui a partir das vendas. Você também pode cadastrar uma manualmente."
   emptyActionLabel="Nova viagem"
   onEmptyAction={() => goto('/operacao/viagens/nova')}
-/>
+>
+  <svelte:fragment slot="filters-extra">
+    <FieldSelect
+      label="Status"
+      bind:value={filtroStatus}
+      options={statusOptions}
+      placeholder={null}
+      disabled={loading}
+      class_name="w-full"
+      on:change={loadViagens}
+    />
+    <FieldSelect
+      label="Mostrar por"
+      bind:value={ordenacao}
+      options={ordenacaoOptions}
+      placeholder={null}
+      disabled={loading}
+      class_name="w-full"
+      on:change={loadViagens}
+    />
+  </svelte:fragment>
+</DataTable>
 
 <div class="mt-3 rounded-lg border border-slate-200 bg-white px-4 py-3 text-xs text-slate-600">
   <p class="font-medium text-slate-700">Legenda dos indicadores:</p>

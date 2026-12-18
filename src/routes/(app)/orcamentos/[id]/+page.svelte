@@ -29,11 +29,10 @@
     Clock,
     History,
     TrendingUp,
-    Package,
-    AlertCircle
+    Package
   } from '$lib/icons';
   import { toast } from '$lib/stores/ui';
-  import { compareISODate, todayISODateLocal } from '$lib/date';
+  import { addDaysISODate, compareISODate, todayISODateLocal } from '$lib/date';
   import {
     formatDate as formatDateValue,
     formatCurrency as formatCurrencyValue,
@@ -46,8 +45,8 @@
   import { confirmAction } from '$lib/stores/confirm';
   import { ApiError, apiDelete, apiFetch, apiPatch, isCanceledApiError } from '$lib/services/api';
   const orcamentoId = $page.params.id;
-  const STATUS_SEM_ALERTA_EXPIRADO = new Set(['aprovado', 'rejeitado', 'fechado']);
   const STATUS_COM_ACOES_DECISAO = new Set(['pendente', 'enviado', 'novo']);
+  const STATUS_EM_ABERTO = new Set(['novo', 'pendente', 'enviado']);
   let previewingPdf = false;
   let ModalInteracaoQuoteComponent:
     | typeof import('$lib/components/modais/ModalInteracaoQuote.svelte').default
@@ -291,6 +290,36 @@
     }
   }
 
+  // Orçamento expirado: a ação principal é renovar a validade (mesmo padrão de 7 dias da criação).
+  async function handleRenovarValidade() {
+    if (
+      !(await confirmAction(
+        'Renovar a validade por mais 7 dias? O orçamento volta a ficar em aberto.'
+      ))
+    )
+      return;
+    processando = true;
+    try {
+      const novaValidade = addDaysISODate(todayISODateLocal(), 7);
+      await apiPatch(`/api/v1/orcamentos/${orcamentoId}`, {
+        valid_until: novaValidade,
+        status: 'pendente',
+        status_negociacao: 'pendente'
+      });
+      if (orcamento) {
+        orcamento.valid_until = novaValidade;
+        orcamento.status = 'pendente';
+        orcamento.status_negociacao = 'pendente';
+      }
+      toast.success('Validade renovada por 7 dias. O orçamento voltou a ficar em aberto.');
+      await carregarInteracoes();
+    } catch (err) {
+      toast.error('Erro ao renovar validade');
+    } finally {
+      processando = false;
+    }
+  }
+
   function handleEnviar() {
     atualizarStatus('enviado');
   }
@@ -437,11 +466,14 @@
     orcamento?.currency || 'BRL'
   );
   $: statusAtual = String(orcamento?.status || '').toLowerCase();
-  $: podeCriarVenda = statusAtual === 'aprovado';
-  $: orcamentoConvertido = statusAtual === 'fechado';
   $: isExpirado = orcamento?.valid_until
     ? compareISODate(orcamento.valid_until, todayISODateLocal()) < 0
     : false;
+  // Em aberto com validade vencida, o orçamento se comporta como expirado (mesma regra da lista).
+  $: statusEfetivo = isExpirado && STATUS_EM_ABERTO.has(statusAtual) ? 'expirado' : statusAtual;
+  $: expiradoEfetivo = statusEfetivo === 'expirado';
+  $: podeCriarVenda = statusEfetivo === 'aprovado';
+  $: orcamentoConvertido = statusEfetivo === 'fechado';
   $: clienteObj =
     orcamento?.cliente && typeof orcamento.cliente === 'object' ? orcamento.cliente : null;
   $: clienteNome =
@@ -459,11 +491,13 @@
     ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
     : podeCriarVenda
       ? 'border-green-200 bg-green-50 text-green-700'
-      : !ultimaInteracao
-        ? 'border-red-200 bg-red-50 text-red-700'
-        : (diasSemInteracao || 0) >= 7
-          ? 'border-amber-200 bg-amber-50 text-amber-700'
-          : 'border-blue-200 bg-blue-50 text-blue-700';
+      : expiradoEfetivo
+        ? 'border-amber-200 bg-amber-50 text-amber-700'
+        : !ultimaInteracao
+          ? 'border-red-200 bg-red-50 text-red-700'
+          : (diasSemInteracao || 0) >= 7
+            ? 'border-amber-200 bg-amber-50 text-amber-700'
+            : 'border-blue-200 bg-blue-50 text-blue-700';
 </script>
 
 <svelte:head>
@@ -495,7 +529,7 @@
     title="Orçamento {orcamento.codigo || ''}"
     subtitle="Criado em {formatDate(dataCriacaoOrcamento)} • Válido até {formatDate(
       dataValidadeOrcamento
-    )}"
+    )} • Atualizado em {formatDateTime(dataAtualizacaoOrcamento)}"
     color="clientes"
     breadcrumbs={[{ label: 'Orçamentos', href: '/orcamentos' }, { label: orcamento.codigo || '' }]}
     actions={[
@@ -504,12 +538,9 @@
         href: `/orcamentos/${orcamentoId}/editar`,
         variant: 'primary',
         icon: Edit
-      },
-      {
-        label: 'Voltar',
-        href: '/orcamentos',
-        variant: 'secondary'
-      },
+      }
+    ]}
+    menuActions={[
       {
         label: 'Excluir',
         onClick: handleExcluir,
@@ -519,17 +550,6 @@
     ]}
   />
 
-  <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
-    <div>
-      <p class="text-xs font-semibold tracking-[0.14em] text-slate-400 uppercase">
-        Painel executivo
-      </p>
-      <p class="text-sm text-slate-500">
-        Resumo do orçamento com foco em status comercial, follow-up, validade e conversão em venda.
-      </p>
-    </div>
-  </div>
-
   <div class="vtur-kpi-grid mb-6">
     <Button
       variant="unstyled"
@@ -537,14 +557,14 @@
       on:click={() => goto('/orcamentos')}
     >
       <div
-        class={`flex h-10 w-10 items-center justify-center rounded-xl ${statusAtual === 'aprovado' ? 'bg-green-50 text-green-500' : statusAtual === 'rejeitado' ? 'bg-red-50 text-red-500' : statusAtual === 'enviado' ? 'bg-blue-50 text-blue-500' : 'bg-amber-50 text-amber-500'}`}
+        class={`flex h-10 w-10 items-center justify-center rounded-xl ${statusEfetivo === 'aprovado' ? 'bg-green-50 text-green-500' : statusEfetivo === 'rejeitado' ? 'bg-red-50 text-red-500' : statusEfetivo === 'enviado' ? 'bg-blue-50 text-blue-500' : statusEfetivo === 'expirado' ? 'bg-slate-100 text-slate-500' : 'bg-amber-50 text-amber-500'}`}
       >
         <FileText size={20} />
       </div>
       <div>
         <p class="text-sm font-medium text-slate-500">Status comercial</p>
         <p class="text-2xl font-bold text-slate-900">
-          {getStatusLabel(orcamento.status || '')}
+          {getStatusLabel(statusEfetivo)}
         </p>
       </div>
     </Button>
@@ -570,63 +590,31 @@
     <Button
       variant="unstyled"
       class_name="vtur-kpi-card text-left hover:shadow-lg transition-all duration-200"
-      on:click={() => goto('/orcamentos')}
-    >
-      <div
-        class={`flex h-10 w-10 items-center justify-center rounded-xl ${isExpirado ? 'bg-red-50 text-red-500' : 'bg-amber-50 text-amber-500'}`}
-      >
-        <AlertCircle size={20} />
-      </div>
-      <div>
-        <p class="text-sm font-medium text-slate-500">Vencimento</p>
-        <p class="text-2xl font-bold text-slate-900">
-          {formatDate(dataValidadeOrcamento)}
-        </p>
-      </div>
-    </Button>
-
-    <Button
-      variant="unstyled"
-      class_name="vtur-kpi-card text-left hover:shadow-lg transition-all duration-200"
       on:click={() =>
-        podeCriarVenda ? goto(`/vendas/nova?orcamento=${orcamentoId}`) : goto('/orcamentos')}
+        podeCriarVenda
+          ? goto(`/vendas/nova?orcamento=${orcamentoId}`)
+          : expiradoEfetivo
+            ? handleRenovarValidade()
+            : goto('/orcamentos')}
     >
       <div
-        class={`flex h-10 w-10 items-center justify-center rounded-xl ${orcamentoConvertido ? 'bg-green-50 text-green-500' : podeCriarVenda ? 'bg-green-50 text-green-500' : 'bg-slate-100 text-slate-500'}`}
+        class={`flex h-10 w-10 items-center justify-center rounded-xl ${orcamentoConvertido || podeCriarVenda ? 'bg-green-50 text-green-500' : expiradoEfetivo ? 'bg-amber-50 text-amber-500' : 'bg-slate-100 text-slate-500'}`}
       >
         <ShoppingCart size={20} />
       </div>
       <div>
         <p class="text-sm font-medium text-slate-500">Próximo passo</p>
         <p class="text-2xl font-bold text-slate-900">
-          {orcamentoConvertido ? 'Convertido' : podeCriarVenda ? 'Criar venda' : 'Acompanhar'}
+          {orcamentoConvertido
+            ? 'Convertido'
+            : podeCriarVenda
+              ? 'Criar venda'
+              : expiradoEfetivo
+                ? 'Renovar'
+                : 'Acompanhar'}
         </p>
       </div>
     </Button>
-  </div>
-
-  <div class="mb-6 rounded-lg border p-4 {getStatusColor(orcamento.status || '')}">
-    <div class="flex flex-wrap items-center justify-between gap-4">
-      <div class="flex flex-wrap items-center gap-3">
-        <span class="text-lg font-semibold">
-          Status: {getStatusLabel(orcamento.status || '')}
-        </span>
-        {#if isExpirado && !STATUS_SEM_ALERTA_EXPIRADO.has(statusAtual)}
-          <span class="rounded-full bg-red-100 px-2 py-1 text-xs font-medium text-red-700">
-            EXPIRADO
-          </span>
-        {/if}
-
-        {#if orcamentoConvertido}
-          <span class="rounded-full bg-emerald-200 px-2 py-1 text-xs font-medium text-emerald-800">
-            CONVERTIDO
-          </span>
-        {/if}
-      </div>
-      <div class="text-sm opacity-75">
-        Última atualização: {formatDateTime(dataAtualizacaoOrcamento)}
-      </div>
-    </div>
   </div>
 
   <div class="mb-6 rounded-lg border px-4 py-3 {cardProximoPassoClasse}">
@@ -649,6 +637,24 @@
           class_name="shrink-0 justify-center"
         >
           Criar venda agora
+        </Button>
+      </div>
+    {:else if expiradoEfetivo}
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <p class="text-sm font-semibold">Próximo passo: renovar a validade</p>
+          <p class="mt-1 text-sm">
+            A validade venceu. Renove para voltar a negociar com o cliente.
+          </p>
+        </div>
+        <Button
+          variant="primary"
+          color="clientes"
+          on:click={handleRenovarValidade}
+          loading={processando}
+          class_name="shrink-0 justify-center"
+        >
+          Renovar validade
         </Button>
       </div>
     {:else if !ultimaInteracao}
@@ -724,9 +730,9 @@
         <p class="text-2xl font-bold text-slate-900">{quantidadeItens}</p>
       </div>
     </div>
-    <div class="vtur-kpi-card {isExpirado ? 'border-t-amber-400' : 'border-t-blue-400'}">
+    <div class="vtur-kpi-card {expiradoEfetivo ? 'border-t-amber-400' : 'border-t-blue-400'}">
       <div
-        class="flex h-10 w-10 items-center justify-center rounded-xl {isExpirado
+        class="flex h-10 w-10 items-center justify-center rounded-xl {expiradoEfetivo
           ? 'bg-amber-50 text-amber-500'
           : 'bg-blue-50 text-blue-500'}"
       >
@@ -739,28 +745,6 @@
         </p>
       </div>
     </div>
-    <div class="vtur-kpi-card">
-      <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-500">
-        <FileText size={20} />
-      </div>
-      <div>
-        <p class="text-sm font-medium text-slate-500">Moeda</p>
-        <p class="text-2xl font-bold text-slate-900">
-          {orcamento.currency === 'USD' ? 'US$' : orcamento.currency === 'EUR' ? '€' : 'R$'}
-        </p>
-      </div>
-    </div>
-  </div>
-
-  <div
-    class="rounded-vtur-xl shadow-vtur-lg mb-6 border border-slate-200 bg-white px-5 py-4 text-sm text-slate-600"
-  >
-    Este orçamento reúne <strong>{quantidadeItens}</strong> item(ns), total de
-    <strong>{formatCurrency(orcamento.total || valorTotal)}</strong>
-    e {#if ultimaInteracao}<strong
-        >última interação em {formatDateTime(ultimaInteracao.created_at || null)}</strong
-      >{:else}<strong>nenhuma interação registrada</strong>{/if}, facilitando a leitura rápida de
-    prioridade comercial.
   </div>
 
   <div class="space-y-6">
@@ -834,7 +818,7 @@
               Opções do PDF
             </Button>
 
-            {#if STATUS_COM_ACOES_DECISAO.has(statusAtual)}
+            {#if STATUS_COM_ACOES_DECISAO.has(statusEfetivo)}
               <Button
                 variant="primary"
                 color="vendas"
@@ -851,6 +835,18 @@
               </Button>
             {/if}
 
+            {#if expiradoEfetivo}
+              <Button
+                variant="primary"
+                color="clientes"
+                on:click={handleRenovarValidade}
+                loading={processando}
+              >
+                <Calendar size={16} class="mr-2" />
+                Renovar validade
+              </Button>
+            {/if}
+
             <Button variant="secondary" color="clientes" on:click={openInteracaoModal}>
               <MessageCircle size={16} class="mr-2" />
               Registrar interações
@@ -861,7 +857,7 @@
               {previewingPdf ? 'Gerando...' : 'Visualizar PDF'}
             </Button>
 
-            {#if statusAtual === 'pendente' || statusAtual === 'novo'}
+            {#if statusEfetivo === 'pendente' || statusEfetivo === 'novo'}
               <Button
                 variant="primary"
                 color="clientes"

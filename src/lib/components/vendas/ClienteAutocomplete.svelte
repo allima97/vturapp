@@ -20,6 +20,7 @@
   export let id = '';
   export let label = 'Cliente';
   export let placeholder = 'Digite para buscar cliente';
+  export let ajuda: string | null = null;
   export let value = '';
   export let clients: ClienteOption[] = [];
   export let error = '';
@@ -182,6 +183,7 @@
   <FieldInput
     {id}
     {label}
+    {ajuda}
     bind:value={searchText}
     {placeholder}
     {disabled}
