@@ -3196,6 +3196,11 @@ thead.bg-slate-50 td {
   margin: 0 !important;
 }
 
+.vtur-cartao-mobile .vtur-cartao-mobile__selo--linha {
+  align-self: flex-start;
+  margin: 0.1rem 0 !important;
+}
+
 /* Ações da linha (DataTable, desktop): um só formato em todas as listas —
    ícone + texto, mesmo tamanho e borda; ações destrutivas em vermelho.
    Vale também para telas que usam botão "ghost" compacto ou só ícone. */

@@ -51,17 +51,16 @@
     fechado: 'Convertido em Venda'
   };
 
-  // Card compacto no mobile: cliente + status; código · destino; valor · validade.
+  // Card do mobile, um dado por linha: cliente, número, situação, descrição, valor e validade.
   function cartaoOrcamento(o: Orcamento) {
     return {
       titulo: o.cliente || 'Cliente não informado',
-      selo: { texto: STATUS_ROTULO[o.status] || o.status, classe: STATUS_ESTILO[o.status] },
       linhas: [
-        [o.codigo, o.destino],
-        [
-          formatCurrency(o.valor_total),
-          o.data_validade ? `Validade ${formatDate(o.data_validade)}` : null
-        ]
+        [o.codigo],
+        { selo: { texto: STATUS_ROTULO[o.status] || o.status, classe: STATUS_ESTILO[o.status] } },
+        [o.destino],
+        [formatCurrency(o.valor_total)],
+        [o.data_validade ? `Validade ${formatDate(o.data_validade)}` : null]
       ]
     };
   }

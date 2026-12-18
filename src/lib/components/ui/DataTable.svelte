@@ -44,10 +44,12 @@
     componentProps?: (row: TRow) => Record<string, unknown>;
   }
 
+  type SeloCartao = { texto: string; classe?: string };
   type CartaoMobile = {
     titulo: string;
-    selo?: { texto: string; classe?: string } | null;
-    linhas?: Array<Array<string | number | null | undefined | false>>;
+    selo?: SeloCartao | null;
+    // Cada linha: partes unidas por " · ", ou um selo em linha própria ({ selo }).
+    linhas?: Array<Array<string | number | null | undefined | false> | { selo: SeloCartao | null }>;
   };
   interface FilterOption {
     key: string;
@@ -697,15 +699,24 @@
                       {/if}
                     </div>
                     {#each cartao.linhas || [] as linha}
-                      {@const partes = linha.filter(
-                        (parte) =>
-                          parte !== null &&
-                          parte !== undefined &&
-                          parte !== false &&
-                          String(parte).trim() !== ''
-                      )}
-                      {#if partes.length}
-                        <span class="vtur-cartao-mobile__linha">{partes.join(' · ')}</span>
+                      {#if !Array.isArray(linha)}
+                        {#if linha.selo?.texto}
+                          <span
+                            class={`vtur-cartao-mobile__selo vtur-cartao-mobile__selo--linha ${linha.selo.classe || 'bg-slate-100 text-slate-700'}`}
+                            >{linha.selo.texto}</span
+                          >
+                        {/if}
+                      {:else}
+                        {@const partes = linha.filter(
+                          (parte) =>
+                            parte !== null &&
+                            parte !== undefined &&
+                            parte !== false &&
+                            String(parte).trim() !== ''
+                        )}
+                        {#if partes.length}
+                          <span class="vtur-cartao-mobile__linha">{partes.join(' · ')}</span>
+                        {/if}
                       {/if}
                     {/each}
                   </td>
