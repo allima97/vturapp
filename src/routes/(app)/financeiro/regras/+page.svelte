@@ -787,7 +787,6 @@
     <LoadingState compact={true} />
   {:else if rules.length === 0}
     <EmptyState
-      className="rounded-2xl border border-dashed border-slate-300"
       icon={Percent}
       title="Nenhuma regra cadastrada"
       message="Crie a primeira regra para estruturar percentuais e faixas da operação."

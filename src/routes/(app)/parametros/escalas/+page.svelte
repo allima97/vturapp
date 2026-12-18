@@ -535,8 +535,8 @@
 {#if loading}
   <LoadingState />
 {:else if usuarios.length === 0}
-  <Card color="financeiro">
-    <EmptyState size="sm" icon={Calendar} title="Nenhum usuário encontrado na equipe" />
+  <Card color="financeiro" padding="none">
+    <EmptyState icon={Calendar} title="Nenhum usuário encontrado na equipe" />
   </Card>
 {:else}
   <Card color="financeiro" padding="none">

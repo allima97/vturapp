@@ -142,14 +142,12 @@
 {#if loading}
   <LoadingState />
 {:else if colaboradores.length === 0}
-  <Card>
-    <div class="flex flex-col items-center justify-center py-12 text-slate-500">
-      <Users size={48} class="mb-4 opacity-30" />
-      <EmptyState
-        size="sm"
-        title={`Nenhum colaborador com aniversário em ${MESES[Number(mesSelecionado) - 1]}`}
-      />
-    </div>
+  <Card padding="none">
+    <EmptyState
+      icon={Users}
+      title={`Nenhum colaborador com aniversário em ${MESES[Number(mesSelecionado) - 1]}`}
+      message="Escolha outro mês para ver os aniversariantes."
+    />
   </Card>
 {:else}
   <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">

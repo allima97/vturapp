@@ -447,12 +447,13 @@
       </Card>
     {/each}
     {#if categorias.length === 0 && !loading}
-      <EmptyState
-        className="col-span-full"
-        icon={Tag}
-        title="Nenhuma categoria cadastrada"
-        message="Crie uma categoria para organizar temas e modelos do CRM."
-      />
+      <Card class="col-span-full" padding="none">
+        <EmptyState
+          icon={Tag}
+          title="Nenhuma categoria cadastrada"
+          message="Crie uma categoria para organizar temas e modelos do CRM."
+        />
+      </Card>
     {/if}
   </div>
 {:else}

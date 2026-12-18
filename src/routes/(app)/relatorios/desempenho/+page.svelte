@@ -572,14 +572,12 @@
 
       <!-- ── Sem dados ────────────────────────────────────────────── -->
     {:else}
-      <Card>
-        <div class="py-16 text-center text-slate-500">
-          <BarChart3 class="mx-auto mb-3 h-10 w-10 opacity-30" />
-          <EmptyState size="sm" title="Nenhum dado encontrado para os anos selecionados" />
-          <p class="mt-1 text-xs text-slate-500">
-            Tente selecionar outros anos ou ajustar os filtros.
-          </p>
-        </div>
+      <Card padding="none">
+        <EmptyState
+          icon={BarChart3}
+          title="Nenhum dado encontrado para os anos selecionados"
+          message="Tente selecionar outros anos ou ajustar os filtros."
+        />
       </Card>
     {/if}
   </div>

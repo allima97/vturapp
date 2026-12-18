@@ -310,11 +310,13 @@
   {#if loading}
     <LoadingState />
   {:else if consultorias.length === 0}
-    <EmptyState
-      title="Nenhuma consultoria encontrada"
-      message="Clique em 'Nova Consultoria' para agendar a primeira."
-      icon={Video}
-    />
+    <Card padding="none">
+      <EmptyState
+        title="Nenhuma consultoria encontrada"
+        message="Clique em 'Nova Consultoria' para agendar a primeira."
+        icon={Video}
+      />
+    </Card>
   {:else}
     <div class="space-y-2">
       {#each consultorias as c (c.id)}
