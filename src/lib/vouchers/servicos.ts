@@ -257,6 +257,7 @@ export const CONFIG_SERVICOS: Record<TipoServico, ConfigServico> = {
           'Wi-Fi grátis',
           'Café da manhã',
           'Estacionamento',
+          'Estacionamento pago',
           'Piscina',
           'Academia',
           'Spa',
