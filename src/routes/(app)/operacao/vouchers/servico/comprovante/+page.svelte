@@ -92,17 +92,18 @@
     return preenchidos(c.item.campos, item, ocultar);
   }
 
-  /** "A pagar pelo hóspede": mostra a moeda escolhida e avisa que o valor é aproximado. */
+  /** "A pagar pelo hóspede": mostra só o valor com o símbolo da moeda (ex.: R$ 344,22). */
   function comValorAproximado<T extends { campo: CampoServico; valor: string }>(
     linhas: T[],
     item: Registro
   ) {
     const moeda = (item.a_pagar_moeda || '').trim();
+    const simbolo = moeda.match(/\(([^)]+)\)/)?.[1] || moeda;
     return linhas
       .filter((l) => l.campo.chave !== 'a_pagar_moeda')
       .map((l) =>
-        l.campo.chave === 'a_pagar'
-          ? { ...l, valor: `${moeda ? `${moeda} — ` : ''}${l.valor} (valores aproximados)` }
+        l.campo.chave === 'a_pagar' && simbolo && !l.valor.startsWith(simbolo)
+          ? { ...l, valor: `${simbolo} ${l.valor}` }
           : l
       );
   }
