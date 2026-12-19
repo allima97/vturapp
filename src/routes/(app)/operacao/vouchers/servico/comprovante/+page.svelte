@@ -128,10 +128,10 @@
     return linhas;
   }
 
-  /** Colunas iguais para a quantidade de campos (os de linha inteira ficam de fora da conta). */
+  /** Colunas para a quantidade de campos (os de linha inteira ficam de fora da conta). */
   function estiloGrade(linhas: Array<{ campo: CampoServico }>) {
     const colunas = colunasGrade(linhas.filter((l) => !l.campo.cheia).length);
-    return `grid-template-columns: repeat(${colunas}, minmax(0, 1fr));`;
+    return `grid-template-columns: repeat(${colunas}, auto);`;
   }
 
   /** Campos de múltipla escolha preenchidos (ex.: comodidades do hotel). */
@@ -283,7 +283,7 @@
             <section class="trecho">
               <div class="trecho-corpo">
                 <div
-                  class="detalhes"
+                  class="detalhes grade-distribuida"
                   style={`border-top: 0; margin-top: 0; padding-top: 0; ${estiloGrade(dadosGerais)}`}
                 >
                   {#each dadosGerais as { campo, valor }}
@@ -342,7 +342,7 @@
                   {/if}
                   {#if campos.length}
                     <div
-                      class="detalhes"
+                      class="detalhes grade-distribuida"
                       style={`${trajeto ? '' : 'border-top: 0; margin-top: 0; padding-top: 0;'} ${estiloGrade(campos)}`}
                     >
                       {#each campos as { campo, valor }}
@@ -484,7 +484,7 @@
               <h2 class="mod-sec-titulo">{config.tituloDados}</h2>
               <section class="mod-trecho">
                 <div
-                  class="mod-grade mod-grade--auto"
+                  class="mod-grade mod-grade--auto grade-distribuida"
                   style={`border-top: 0; ${estiloGrade(dadosGerais)}`}
                 >
                   {#each dadosGerais as { campo, valor }}
@@ -552,7 +552,7 @@
                   {/if}
                   {#if campos.length}
                     <div
-                      class="mod-grade mod-grade--auto"
+                      class="mod-grade mod-grade--auto grade-distribuida"
                       style={`${trajeto ? '' : 'border-top: 0;'} ${estiloGrade(campos)}`}
                     >
                       {#each campos as { campo, valor }}

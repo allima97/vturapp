@@ -669,3 +669,14 @@
   background: #f7f9fc;
   padding: 5px 12px;
 }
+
+/* Campos distribuídos no cartão (vouchers de serviço): cada coluna tem a largura do seu maior
+   conteúdo e a sobra é dividida igualmente entre elas (1ª coluna na esquerda, última na direita,
+   alinhadas entre as linhas). Os de linha inteira não entram no cálculo das colunas. */
+.comprovante :is(.detalhes, .mod-grade).grade-distribuida {
+  justify-content: space-between;
+}
+.comprovante .grade-distribuida > :is(.campo-cheio, .mod-campo--cheio) {
+  width: 0;
+  min-width: 100%;
+}
