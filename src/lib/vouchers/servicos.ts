@@ -108,7 +108,8 @@ const LOCALIZADOR: CampoServico = {
 
 const PASSAGEIRO_PADRAO: CampoServico[] = [
   { chave: 'nome', rotulo: 'Nome', obrigatorio: true },
-  { chave: 'documento', rotulo: 'Documento (passaporte ou RG)' }
+  { chave: 'documento', rotulo: 'Documento (passaporte ou RG)' },
+  { chave: 'nascimento', rotulo: 'Data de nascimento', tipo: 'date' }
 ];
 
 const STATUS_SUGESTOES = ['Confirmado', 'Pendente', 'Sob consulta'];
@@ -670,10 +671,7 @@ export const CONFIG_SERVICOS: Record<TipoServico, ConfigServico> = {
     passageiros: {
       secao: 'SEGURADOS',
       singular: 'Segurado',
-      campos: [
-        ...PASSAGEIRO_PADRAO,
-        { chave: 'nascimento', rotulo: 'Data de nascimento', tipo: 'date' }
-      ]
+      campos: PASSAGEIRO_PADRAO
     },
     ocultarNosDados: ['seguradora', 'inicio', 'fim'],
     destaque: (d) => {
