@@ -102,8 +102,8 @@
     return linhas
       .filter((l) => l.campo.chave !== 'a_pagar_moeda')
       .map((l) =>
-        l.campo.chave === 'a_pagar' && simbolo && !l.valor.startsWith(simbolo)
-          ? { ...l, valor: `${simbolo} ${l.valor}` }
+        l.campo.chave === 'a_pagar'
+          ? { ...l, valor: `${simbolo && !l.valor.startsWith(simbolo) ? `${simbolo} ` : ''}${l.valor} *` }
           : l
       );
   }
@@ -373,6 +373,11 @@
                 </div>
               </section>
             {/each}
+            {#if dados.itens.some((it) => (it.a_pagar || '').trim())}
+              <p class="nota-aproximado" style="margin: 4px 2px 0; font-size: 8pt; color: #6b7280;">
+                * Valores aproximados, sujeitos a variação cambial.
+              </p>
+            {/if}
           {/if}
         {:else if secao === 'passageiros'}
           {#if dados.passageiros.length}
@@ -582,6 +587,11 @@
                   {/if}
                 </section>
               {/each}
+              {#if dados.itens.some((it) => (it.a_pagar || '').trim())}
+              <p class="nota-aproximado" style="margin: 4px 2px 0; font-size: 8pt; color: #6b7280;">
+                * Valores aproximados, sujeitos a variação cambial.
+              </p>
+            {/if}
             {/if}
           {:else if secao === 'passageiros'}
             {#if dados.passageiros.length}
