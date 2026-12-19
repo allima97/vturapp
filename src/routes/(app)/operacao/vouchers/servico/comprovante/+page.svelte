@@ -69,20 +69,26 @@
 
   /** Campos do item, sem o primeiro quando ele já está no título do cartão. */
   function camposDoItem(c: ConfigServico, item: Registro, i: number, todos: Registro[]) {
+    if (c.item.trajeto)
+      return preenchidos(c.item.campos, item, [
+        'estacao_origem',
+        'cidade_origem',
+        'estacao_destino',
+        'cidade_destino',
+        'partida',
+        'chegada'
+      ]);
     const titulo = c.item.titulo(item, i, todos);
+    const detalhe = detalheDoTitulo(titulo);
     const primeiro = c.item.campos[0];
-    const ocultar = c.item.trajeto
-      ? [
-          'estacao_origem',
-          'cidade_origem',
-          'estacao_destino',
-          'cidade_destino',
-          'partida',
-          'chegada'
-        ]
-      : primeiro && item[primeiro.chave] && titulo.includes(item[primeiro.chave])
-        ? [primeiro.chave]
-        : [];
+    // Não repete no corpo o que já está no título do cartão.
+    const ocultar = c.item.campos
+      .filter(
+        (campo) =>
+          (item[campo.chave] && item[campo.chave] === detalhe) ||
+          (campo === primeiro && item[campo.chave] && titulo.includes(item[campo.chave]))
+      )
+      .map((campo) => campo.chave);
     return preenchidos(c.item.campos, item, ocultar);
   }
 

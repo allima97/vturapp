@@ -306,6 +306,7 @@ export const CONFIG_SERVICOS: Record<TipoServico, ConfigServico> = {
           rotulo: 'Categoria do quarto',
           sugestoes: [
             'Standard',
+            'Classic Room',
             'Superior',
             'Deluxe',
             'Executivo',
@@ -346,8 +347,9 @@ export const CONFIG_SERVICOS: Record<TipoServico, ConfigServico> = {
         { chave: 'confirmacao', rotulo: 'Nº de confirmação do quarto' },
         { chave: 'solicitacoes', rotulo: 'Solicitações especiais', cheia: true }
       ],
+      // Título com a categoria (ex.: "QUARTO 1 — Classic Room"); o tipo fica nos campos abaixo.
       titulo: (item, i) => {
-        const nome = [item.categoria, item.tipo_quarto].filter(Boolean).join(' ');
+        const nome = item.categoria || item.tipo_quarto;
         return `QUARTO ${i + 1}${nome ? ` — ${nome}` : ''}`;
       }
     },
