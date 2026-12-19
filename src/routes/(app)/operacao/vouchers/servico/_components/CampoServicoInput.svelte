@@ -3,6 +3,7 @@
   import FieldInput from '$lib/components/ui/form/FieldInput.svelte';
   import FieldDatalistInput from '$lib/components/ui/form/FieldDatalistInput.svelte';
   import FieldTextarea from '$lib/components/ui/form/FieldTextarea.svelte';
+  import CidadeDestinoAutocomplete from '$lib/components/CidadeDestinoAutocomplete.svelte';
   import Checkbox from '$lib/components/ui/Checkbox.svelte';
   import { listaOpcoes, type CampoServico } from '$lib/vouchers/servicos';
 
@@ -56,6 +57,16 @@
         {/each}
       </div>
     </fieldset>
+  {:else if campo.tipo === 'cidade'}
+    <CidadeDestinoAutocomplete
+      {id}
+      label={campo.rotulo}
+      bind:value
+      placeholder={campo.placeholder || 'Digite e selecione a cidade'}
+      class_name="w-full"
+      exigirSelecao
+      required={campo.obrigatorio}
+    />
   {:else if campo.tipo === 'textarea'}
     <FieldTextarea
       {id}

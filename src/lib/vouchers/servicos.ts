@@ -31,6 +31,7 @@ export type CampoServico = {
     | 'tel'
     | 'email'
     | 'textarea'
+    | 'cidade'
     | 'opcoes';
   obrigatorio?: boolean;
   /** Ocupa a linha inteira no formulário e no comprovante. */
@@ -244,7 +245,7 @@ export const CONFIG_SERVICOS: Record<TipoServico, ConfigServico> = {
     observacoesNosDados: true,
     campos: [
       { chave: 'hotel', rotulo: 'Nome do hotel', obrigatorio: true },
-      { chave: 'cidade', rotulo: 'Cidade' },
+      { chave: 'cidade', rotulo: 'Cidade', tipo: 'cidade' },
       { chave: 'endereco', rotulo: 'Endereço', cheia: true },
       { chave: 'telefone', rotulo: 'Telefone do hotel', tipo: 'tel' },
       { chave: 'email', rotulo: 'E-mail do hotel', tipo: 'email' },
@@ -455,9 +456,9 @@ export const CONFIG_SERVICOS: Record<TipoServico, ConfigServico> = {
       secao: 'ITINERÁRIO DE TREM',
       campos: [
         { chave: 'estacao_origem', rotulo: 'Estação de origem', obrigatorio: true },
-        { chave: 'cidade_origem', rotulo: 'Cidade de origem' },
+        { chave: 'cidade_origem', rotulo: 'Cidade de origem', tipo: 'cidade' },
         { chave: 'estacao_destino', rotulo: 'Estação de destino', obrigatorio: true },
-        { chave: 'cidade_destino', rotulo: 'Cidade de destino' },
+        { chave: 'cidade_destino', rotulo: 'Cidade de destino', tipo: 'cidade' },
         {
           chave: 'partida',
           rotulo: 'Partida (horário local)',
@@ -553,7 +554,7 @@ export const CONFIG_SERVICOS: Record<TipoServico, ConfigServico> = {
       secao: 'PASSEIOS',
       campos: [
         { chave: 'nome', rotulo: 'Nome do passeio', obrigatorio: true },
-        { chave: 'cidade', rotulo: 'Cidade' },
+        { chave: 'cidade', rotulo: 'Cidade', tipo: 'cidade' },
         { chave: 'data', rotulo: 'Data', tipo: 'date', obrigatorio: true },
         { chave: 'horario', rotulo: 'Horário', tipo: 'time' },
         { chave: 'duracao', rotulo: 'Duração', placeholder: 'Ex.: 4 horas' },
@@ -611,7 +612,7 @@ export const CONFIG_SERVICOS: Record<TipoServico, ConfigServico> = {
       campos: [
         { chave: 'atracao', rotulo: 'Atração / evento', obrigatorio: true },
         { chave: 'local', rotulo: 'Local' },
-        { chave: 'cidade', rotulo: 'Cidade' },
+        { chave: 'cidade', rotulo: 'Cidade', tipo: 'cidade' },
         { chave: 'endereco', rotulo: 'Endereço do local', cheia: true },
         { chave: 'data', rotulo: 'Data', tipo: 'date', obrigatorio: true },
         { chave: 'horario', rotulo: 'Horário de entrada', tipo: 'time' },
