@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ContatoIcone from '../_components/ContatoIcone.svelte';
   import { ArrowLeft, Pencil } from '$lib/icons';
   import { onDestroy, onMount } from 'svelte';
   import { page } from '$app/stores';
@@ -110,17 +111,18 @@
 
   /** Linhas abaixo da marca no cabeçalho (endereço, telefone e e-mail do hotel). */
   function contatoDe(c: ConfigServico, d: ServicoDados) {
-    const linhas: string[] = [];
+    const linhas: { tipo: 'endereco' | 'telefone' | 'email'; texto: string }[] = [];
     for (const chave of c.contatoMarca || []) {
       const valor = d.campos[chave];
       if (!valor) continue;
       // A cidade vai na linha do endereço, quando o endereço ainda não a menciona.
       if (chave === 'cidade' && d.campos.endereco) {
-        if (!d.campos.endereco.toLowerCase().includes(valor.toLowerCase()))
-          linhas[0] = `${linhas[0]} — ${valor}`;
+        if (!d.campos.endereco.toLowerCase().includes(valor.toLowerCase()) && linhas[0])
+          linhas[0].texto = `${linhas[0].texto} — ${valor}`;
         continue;
       }
-      linhas.push(valor);
+      const tipo = chave === 'telefone' ? 'telefone' : chave === 'email' ? 'email' : 'endereco';
+      linhas.push({ tipo, texto: valor });
     }
     return linhas;
   }
@@ -236,7 +238,7 @@
           <strong>{fornecedor}</strong>
           {#if contato.length}
             <div class="cabecalho-contato">
-              {#each contato as linha}<p>{linha}</p>{/each}
+              {#each contato as linha}<p><ContatoIcone tipo={linha.tipo} />{linha.texto}</p>{/each}
             </div>
           {/if}
         </div>
@@ -460,7 +462,7 @@
             <div class="mod-rota-valor">{principal(config, dados)}</div>
             {#if contato.length}
               <div class="mod-rota-data">
-                {#each contato as linha}<div>{linha}</div>{/each}
+                {#each contato as linha}<div><ContatoIcone tipo={linha.tipo} />{linha.texto}</div>{/each}
               </div>
             {:else if config.resumo(dados) && config.resumo(dados) !== principal(config, dados)}
               <div class="mod-rota-data">{config.resumo(dados)}</div>

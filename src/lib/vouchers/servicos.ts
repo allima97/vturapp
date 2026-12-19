@@ -120,7 +120,7 @@ const EMISSAO: CampoServico = { chave: 'emissao', rotulo: 'Data de emissão', ti
 // Muitas vezes o hotel ou serviço é confirmado por um fornecedor diferente de quem presta o serviço.
 const FORNECEDOR: CampoServico = {
   chave: 'fornecedor',
-  rotulo: 'Fornecedor (broker / operadora)',
+  rotulo: 'Fornecedor',
   sugestoes: [
     'Hotelbeds',
     'WebBeds',
@@ -135,7 +135,7 @@ const FORNECEDOR: CampoServico = {
 
 const CONFIRMACAO_FORNECEDOR: CampoServico = {
   chave: 'confirmacao_fornecedor',
-  rotulo: 'Nº de confirmação do fornecedor'
+  rotulo: 'Nº de confirmação'
 };
 
 const CONTATO_24H: CampoServico = {
@@ -286,7 +286,7 @@ export const CONFIG_SERVICOS: Record<TipoServico, ConfigServico> = {
       CONTATO_24H,
       {
         chave: 'pago',
-        rotulo: 'Pago pela agência',
+        rotulo: 'Pago por',
         placeholder: 'Ex.: Diárias e café da manhã'
       },
       { chave: 'cancelamento', rotulo: 'Política de cancelamento', tipo: 'textarea', cheia: true }
