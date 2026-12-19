@@ -525,7 +525,7 @@
               <h2 class="mod-sec-titulo">{config.item.secao}</h2>
               {#each dados.itens as item, i}
                 {@const trajeto = config.item.trajeto?.(item) || null}
-                {@const campos = camposDoItem(config, item, i, dados.itens)}
+                {@const campos = comValorAproximado(camposDoItem(config, item, i, dados.itens), item)}
                 <section class="mod-trecho">
                   <div class="mod-trecho-header">
                     <span class="mod-trecho-badge">{config.item.singular} {i + 1}</span>
