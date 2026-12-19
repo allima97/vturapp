@@ -362,8 +362,7 @@ export const CONFIG_SERVICOS: Record<TipoServico, ConfigServico> = {
         {
           chave: 'a_pagar',
           rotulo: 'A pagar pelo hóspede',
-          placeholder: 'Ex.: Taxa de turismo 25,00; caução 100,00',
-          cheia: true
+          placeholder: 'Ex.: Taxa de turismo 25,00; caução 100,00'
         },
         { chave: 'solicitacoes', rotulo: 'Solicitações especiais', cheia: true }
       ],
