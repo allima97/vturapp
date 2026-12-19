@@ -223,8 +223,9 @@
   body:has(.comprovante) * {
     visibility: hidden;
   }
-  .comprovante,
-  .comprovante * {
+  /* Mesmo peso da regra acima + 1, senão o comprovante também fica escondido (folha em branco). */
+  body:has(.comprovante) .comprovante,
+  body:has(.comprovante) .comprovante * {
     visibility: visible;
   }
   .comprovante .acoes {
