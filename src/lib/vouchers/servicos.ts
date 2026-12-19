@@ -235,7 +235,6 @@ export const CONFIG_SERVICOS: Record<TipoServico, ConfigServico> = {
     secoes: ['passageiros', 'itens', 'dados', 'listas'],
     ordemDados: [
       'pago',
-      'a_pagar',
       'fornecedor',
       'confirmacao_fornecedor',
       'status',
@@ -290,11 +289,6 @@ export const CONFIG_SERVICOS: Record<TipoServico, ConfigServico> = {
         rotulo: 'Pago pela agência',
         placeholder: 'Ex.: Diárias e café da manhã'
       },
-      {
-        chave: 'a_pagar',
-        rotulo: 'A pagar pelo hóspede',
-        placeholder: 'Ex.: Taxa de turismo, caução'
-      },
       { chave: 'cancelamento', rotulo: 'Política de cancelamento', tipo: 'textarea', cheia: true }
     ],
     item: {
@@ -346,6 +340,12 @@ export const CONFIG_SERVICOS: Record<TipoServico, ConfigServico> = {
           ajuda: 'Pedido ao hotel, sujeito a disponibilidade.'
         },
         { chave: 'confirmacao', rotulo: 'Nº de confirmação do quarto' },
+        {
+          chave: 'a_pagar',
+          rotulo: 'A pagar pelo hóspede',
+          placeholder: 'Ex.: Taxa de turismo, caução',
+          cheia: true
+        },
         { chave: 'solicitacoes', rotulo: 'Solicitações especiais', cheia: true }
       ],
       // Título com a categoria (ex.: "QUARTO 1 — Classic Room"); o tipo fica nos campos abaixo.
