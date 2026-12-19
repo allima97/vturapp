@@ -92,6 +92,21 @@
     return preenchidos(c.item.campos, item, ocultar);
   }
 
+  /** "A pagar pelo hóspede": mostra a moeda escolhida e avisa que o valor é aproximado. */
+  function comValorAproximado<T extends { campo: CampoServico; valor: string }>(
+    linhas: T[],
+    item: Registro
+  ) {
+    const moeda = (item.a_pagar_moeda || '').trim();
+    return linhas
+      .filter((l) => l.campo.chave !== 'a_pagar_moeda')
+      .map((l) =>
+        l.campo.chave === 'a_pagar'
+          ? { ...l, valor: `${moeda ? `${moeda} — ` : ''}${l.valor} (valores aproximados)` }
+          : l
+      );
+  }
+
   /** Linhas abaixo da marca no cabeçalho (endereço, telefone e e-mail do hotel). */
   function contatoDe(c: ConfigServico, d: ServicoDados) {
     const linhas: string[] = [];
@@ -309,7 +324,7 @@
             <h2>{config.item.secao}</h2>
             {#each dados.itens as item, i}
               {@const trajeto = config.item.trajeto?.(item) || null}
-              {@const campos = camposDoItem(config, item, i, dados.itens)}
+              {@const campos = comValorAproximado(camposDoItem(config, item, i, dados.itens), item)}
               <section class="trecho">
                 <div class="trecho-cabecalho">
                   <strong>{config.item.titulo(item, i, dados.itens)}</strong>

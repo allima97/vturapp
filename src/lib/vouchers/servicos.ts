@@ -341,9 +341,28 @@ export const CONFIG_SERVICOS: Record<TipoServico, ConfigServico> = {
         },
         { chave: 'confirmacao', rotulo: 'Nº de confirmação do quarto' },
         {
+          chave: 'a_pagar_moeda',
+          rotulo: 'Moeda do valor a pagar',
+          sugestoes: [
+            'BRL (R$)',
+            'USD (US$)',
+            'EUR (€)',
+            'GBP (£)',
+            'CHF (CHF)',
+            'ARS (AR$)',
+            'CLP (CLP$)',
+            'UYU ($U)',
+            'MXN (MX$)',
+            'CAD (CA$)',
+            'AUD (A$)',
+            'JPY (¥)'
+          ],
+          ajuda: 'Os valores a pagar são aproximados e podem variar conforme o câmbio.'
+        },
+        {
           chave: 'a_pagar',
           rotulo: 'A pagar pelo hóspede',
-          placeholder: 'Ex.: Taxa de turismo, caução',
+          placeholder: 'Ex.: Taxa de turismo 25,00; caução 100,00',
           cheia: true
         },
         { chave: 'solicitacoes', rotulo: 'Solicitações especiais', cheia: true }
