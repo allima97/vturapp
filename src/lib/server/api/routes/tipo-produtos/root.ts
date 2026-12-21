@@ -132,7 +132,7 @@ export async function handleTipoProdutosPost(event: RequestEvent) {
     }
 
     const body = readTipoProdutosBody(bodyResult.data);
-    const { id, nome, tipo, descricao, ativo } = body;
+    const { id, nome, descricao, ativo } = body;
     const idRaw = String(id || '').trim();
 
     const nomeTrimmed = String(nome || '').trim();
@@ -140,9 +140,17 @@ export async function handleTipoProdutosPost(event: RequestEvent) {
       return json({ error: 'Nome obrigatório.' }, { status: 400, headers: NO_STORE_HEADERS });
     }
 
+    // Um único campo de tipo: o nome. O identificador `tipo` é derivado dele.
+    const tipoSlug =
+      nomeTrimmed
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '_')
+        .replace(/^_+|_+$/g, '') || 'outro';
     const payload = {
       nome: nomeTrimmed,
-      tipo: String(tipo || 'servico').trim() || 'servico',
+      tipo: tipoSlug,
       descricao: String(descricao || '').trim() || null,
       ativo: ativo !== false
     };
@@ -178,7 +186,7 @@ export async function handleTipoProdutosPost(event: RequestEvent) {
     } else {
       const { data: inserted, error: insertError } = await client
         .from('tipo_produtos')
-        .insert(payload)
+        .insert({ ...payload, regra_comissionamento: 'geral' })
         .select('id')
         .single();
 
@@ -186,7 +194,7 @@ export async function handleTipoProdutosPost(event: RequestEvent) {
         if (!isMissingColumnError(insertError)) throw insertError;
         const { data: fallbackInserted, error: fallbackInsertError } = await client
           .from('tipo_produtos')
-          .insert(fallbackPayload)
+          .insert({ ...fallbackPayload, regra_comissionamento: 'geral' })
           .select('id')
           .single();
         if (fallbackInsertError) throw fallbackInsertError;

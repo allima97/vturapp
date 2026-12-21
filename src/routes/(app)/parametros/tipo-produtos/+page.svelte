@@ -4,7 +4,7 @@
   import Button from '$lib/components/ui/Button.svelte';
   import Dialog from '$lib/components/ui/Dialog.svelte';
   import DataTable from '$lib/components/ui/DataTable.svelte';
-  import { FieldInput, FieldSelect, FieldCheckbox } from '$lib/components/ui';
+  import { FieldInput, FieldCheckbox } from '$lib/components/ui';
   import { toast } from '$lib/stores/ui';
   import { permissoes } from '$lib/stores/permissoes';
   import { apiDelete, apiGet, apiPost, isCanceledApiError } from '$lib/services/api';
@@ -40,20 +40,6 @@
     };
   }
 
-  const TIPOS = [
-    { value: 'aereo', label: 'Aéreo' },
-    { value: 'cruzeiro', label: 'Cruzeiro' },
-    { value: 'hotel', label: 'Hotel' },
-    { value: 'ingresso', label: 'Ingresso' },
-    { value: 'pacote', label: 'Pacote' },
-    { value: 'servico', label: 'Passeio' },
-    { value: 'seguro', label: 'Seguro' },
-    { value: 'show', label: 'Show' },
-    { value: 'transfer', label: 'Transfer' },
-    { value: 'rodoviario', label: 'Rodoviário' },
-    { value: 'outro', label: 'Outro' }
-  ];
-
   $: canEdit =
     !$permissoes.ready || $permissoes.isSystemAdmin || permissoes.can('parametros', 'edit');
   $: canDelete =
@@ -61,16 +47,6 @@
 
   const columns = [
     { key: 'nome', label: 'Nome', sortable: true },
-    {
-      key: 'tipo',
-      label: 'Tipo',
-      sortable: true,
-      width: '120px',
-      formatter: (value: string) => {
-        const found = TIPOS.find((t) => t.value === value);
-        return found ? found.label : value;
-      }
-    },
     {
       key: 'ativo',
       label: 'Status',
@@ -130,7 +106,6 @@
       await apiPost('/api/v1/tipo-produtos', {
         id: editingId || undefined,
         nome: form.nome.trim(),
-        tipo: form.tipo,
         descricao: form.descricao || null,
         ativo: form.ativo
       });
@@ -225,21 +200,13 @@
   onCancel={() => (modalOpen = false)}
 >
   <div class="space-y-4">
-    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+    <div class="grid grid-cols-1 gap-4">
       <FieldInput
         id="tprod-nome"
         label="Nome"
         required={true}
         bind:value={form.nome}
-        placeholder="Ex: Pacote Aéreo + Hotel"
-        class_name="w-full"
-      />
-      <FieldSelect
-        id="tprod-tipo"
-        label="Tipo"
-        bind:value={form.tipo}
-        options={TIPOS}
-        placeholder=""
+        placeholder="Ex: Aéreo, Hotel, Cruzeiro"
         class_name="w-full"
       />
     </div>
