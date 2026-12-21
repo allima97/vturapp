@@ -10,7 +10,11 @@ import {
   resolveUserScope,
   toErrorResponse
 } from '$lib/server/v1';
-import { fetchProdutoById, sanitizeProdutoPayload } from '$lib/server/cadastros-base';
+import {
+  fetchProdutoById,
+  resolveProdutoDestino,
+  sanitizeProdutoPayload
+} from '$lib/server/cadastros-base';
 import { invalidateCatalogReadModels } from '$lib/server/readModelCache';
 import { DYNAMIC_READ_HEADERS, NO_STORE_HEADERS } from '$lib/server/httpCache';
 import { readJsonBodyLimited, rejectCrossOriginRequest } from '$lib/server/requestGuards';
@@ -75,9 +79,6 @@ export async function handleProdutosIdPatch(event: RequestEvent) {
         { status: 400, headers: NO_STORE_HEADERS }
       );
     }
-    if (!payload.destino) {
-      return json({ error: 'Destino é obrigatório.' }, { status: 400, headers: NO_STORE_HEADERS });
-    }
     if (!payload.tipo_produto) {
       return json(
         { error: 'Tipo de produto é obrigatório.' },
@@ -93,7 +94,8 @@ export async function handleProdutosIdPatch(event: RequestEvent) {
 
     const updatePayload = {
       ...payload,
-      cidade_id: payload.todas_as_cidades ? null : payload.cidade_id
+      cidade_id: payload.todas_as_cidades ? null : payload.cidade_id,
+      destino: await resolveProdutoDestino(client, payload)
     };
 
     const { data, error: updateError } = await client

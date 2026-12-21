@@ -162,7 +162,6 @@
   const columns = [
     { key: 'nome', label: 'Nome', sortable: true },
     { key: 'tipo_nome', label: 'Tipo', sortable: true, width: '180px' },
-    { key: 'destino', label: 'Destino', sortable: true, width: '180px' },
     { key: 'cidade_nome', label: 'Cidade', sortable: true, width: '180px' },
     { key: 'fornecedor_nome', label: 'Fornecedor', sortable: true, width: '180px' },
     {
@@ -260,7 +259,7 @@
       id="produtos-busca"
       label="Buscar"
       bind:value={search}
-      placeholder="Nome, destino, tipo, cidade..."
+      placeholder="Nome, tipo, cidade..."
     />
     <FieldSelect
       id="produtos-tipo"

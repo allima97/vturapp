@@ -127,7 +127,6 @@
   let cidades: Option[] = [];
   let fornecedores: Option[] = [];
   let fornecedoresOptions: string[] = [];
-  let destinosSugestoes: string[] = [];
   let atracoesSugestoes: string[] = [];
   let melhoresEpocasSugestoes: string[] = [];
   let form = { ...initialForm };
@@ -169,18 +168,14 @@
       .map((fornecedor) => fornecedor.nome_fantasia || fornecedor.nome_completo || '')
       .filter(Boolean);
 
-    const destinoSet = new Set<string>();
     const atracaoSet = new Set<string>();
     const melhorEpocaSet = new Set<string>();
     for (const item of data.destinosProdutos || []) {
-      const destino = String(item?.destino || '').trim();
       const atracao = String(item?.atracao_principal || '').trim();
       const melhorEpoca = String(item?.melhor_epoca || '').trim();
-      if (destino) destinoSet.add(destino);
       if (atracao) atracaoSet.add(atracao);
       if (melhorEpoca) melhorEpocaSet.add(melhorEpoca);
     }
-    destinosSugestoes = Array.from(destinoSet);
     atracoesSugestoes = Array.from(atracaoSet);
     melhoresEpocasSugestoes = Array.from(melhorEpocaSet);
   }
@@ -315,7 +310,6 @@
 
   async function handleSubmit() {
     if (!form.nome.trim()) return toast.error('Nome é obrigatório.');
-    if (!form.destino.trim()) return toast.error('Destino é obrigatório.');
     if (!form.tipo_produto) return toast.error('Tipo de produto é obrigatório.');
     if (produtosGeograficosAtivos && !form.todas_as_cidades && estadoCidade.pendente)
       return toast.error('Selecione uma cidade da lista ou limpe o campo.');
@@ -403,20 +397,11 @@
           placeholder="Selecione uma opção"
           class_name="w-full"
         />
-        <FieldDatalistInput
-          id="produto-destino"
-          label="Destino *"
-          bind:value={form.destino}
-          options={destinosSugestoes}
-          placeholder="Ex: Disney, Gramado, Global"
-          disabled={form.todas_as_cidades}
-          class_name="w-full"
-        />
         <FieldToggle
           label="Produto global"
           bind:checked={form.todas_as_cidades}
           helper={form.todas_as_cidades
-            ? 'O cadastro fica disponível para qualquer cidade e usa destino global.'
+            ? 'O cadastro fica disponível para qualquer cidade.'
             : 'Mantenha desligado para vincular o cadastro a uma cidade específica.'}
           color="financeiro"
           class_name="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3"
@@ -424,7 +409,6 @@
             form.todas_as_cidades = (event.target as HTMLInputElement).checked;
             if (form.todas_as_cidades) {
               form.cidade_id = '';
-              form.destino = 'Global';
               estadoCidade = criarEstadoCidadeGeografica();
             }
           }}

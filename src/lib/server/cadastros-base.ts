@@ -422,6 +422,24 @@ export async function fetchProdutoTarifas(client: DataClient, produtoId: string)
   })) as ProdutoTarifaItem[];
 }
 
+/**
+ * O produto é identificado apenas pela cidade de destino: o campo legado `destino`
+ * deixa de ser digitado e passa a ser derivado do nome da cidade (ou "Global").
+ */
+export async function resolveProdutoDestino(
+  client: { from: (table: string) => any },
+  payload: { todas_as_cidades?: boolean; cidade_id?: string | null }
+): Promise<string | null> {
+  if (payload.todas_as_cidades) return 'Global';
+  if (!payload.cidade_id) return null;
+  const { data } = await client
+    .from('cidades')
+    .select('nome')
+    .eq('id', payload.cidade_id)
+    .maybeSingle();
+  return String(data?.nome || '').trim() || null;
+}
+
 export function sanitizeProdutoPayload(body: Record<string, unknown>) {
   return {
     nome: String(body?.nome || '').trim(),
