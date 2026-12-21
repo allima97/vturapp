@@ -211,7 +211,7 @@
                 class_name="w-full"
               />
             </div>
-<div>
+            <div>
               <FieldInput
                 id={`venda-nova-recibo-inicio-${index}`}
                 label="Data início"
