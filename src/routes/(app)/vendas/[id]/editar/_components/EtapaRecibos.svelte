@@ -159,24 +159,7 @@
               class_name="w-full"
             />
           </div>
-          <div>
-            <FieldSelect
-              id={`venda-editar-recibo-pacote-${index}`}
-              label="Tipo de pacote"
-              bind:value={recibo.tipo_pacote}
-              options={[
-                { value: '', label: 'Selecione uma opção' },
-                ...tiposPacote.map((pacote) => ({
-                  value: pacote.nome || pacote.label || '',
-                  label: pacote.nome || pacote.label || ''
-                }))
-              ]}
-              class_name="w-full"
-              error={errors[`recibo_pacote_${index}`]}
-              required
-            />
-          </div>
-          <div>
+<div>
             <FieldInput
               id={`venda-editar-recibo-inicio-${index}`}
               label="Data início"

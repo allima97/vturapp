@@ -599,7 +599,6 @@
         if (vendasGeograficasAtivas && !recibo.usar_cidade_padrao && recibo.estadoCidade.pendente)
           errors[`recibo_cidade_${index}`] = 'Selecione uma cidade da lista ou limpe o campo.';
         if (!recibo.numero_recibo) errors[`recibo_numero_${index}`] = 'Obrigatório';
-        if (!valeViagem && !recibo.tipo_pacote) errors[`recibo_pacote_${index}`] = 'Obrigatório';
         if (!valeViagem && !recibo.data_inicio) errors[`recibo_inicio_${index}`] = 'Obrigatório';
         if (!valeViagem && !recibo.data_fim) errors[`recibo_fim_${index}`] = 'Obrigatório';
         if (recibo.data_inicio && recibo.data_fim && recibo.data_fim < recibo.data_inicio) {

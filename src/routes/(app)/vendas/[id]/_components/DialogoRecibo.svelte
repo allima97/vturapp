@@ -117,13 +117,6 @@
       bind:value={reciboForm.valor_total}
       disabled={!canEdit || !isEditingReciboDetails || savingRecibo}
     />
-    <FieldSelect
-      id="recibo-tipo-pacote"
-      label="Tipo de Pacote"
-      bind:value={reciboForm.tipo_pacote}
-      options={tipoPacoteOptions}
-      disabled={!canEdit || !isEditingReciboDetails || savingRecibo}
-    />
   </div>
   <svelte:fragment slot="actions">
     {#if canEdit}
