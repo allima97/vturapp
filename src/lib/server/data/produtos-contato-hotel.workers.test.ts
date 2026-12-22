@@ -13,10 +13,11 @@ vi.mock('$lib/server/v1', () => ({
 import { fetchProdutoById, sanitizeProdutoPayload } from '$lib/server/cadastros-base';
 import { createDataClient } from './query';
 
-it('produto guarda telefone, WhatsApp, e-mail e site (migration 0045)', async () => {
+it('produto guarda endereço, telefone, WhatsApp, e-mail e site (migrations 0045 e 0046)', async () => {
   await applyD1Migrations(env.DB, env.TEST_MIGRATIONS);
   const client = createDataClient({ db: env.DB } as Parameters<typeof createDataClient>[0]);
   const contato = {
+    endereco: 'Rua das Flores, 100',
     telefone: '(54) 3286-1234',
     whatsapp: '+351 912 345 678',
     email: 'reservas@serra.com',

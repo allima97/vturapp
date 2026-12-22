@@ -74,6 +74,7 @@
     imagem_url?: string | null;
     informacoes_importantes?: string | null;
     ativo?: boolean | null;
+    endereco?: string | null;
     telefone?: string | null;
     whatsapp?: string | null;
     email?: string | null;
@@ -115,6 +116,7 @@
     ativo: true,
     fornecedor_id: '',
     fornecedor_label: '',
+    endereco: '',
     telefone: '',
     whatsapp: '',
     email: '',
@@ -144,7 +146,7 @@
   const loadGuard = createLoadGuard();
 
   $: isCreateMode = !produtoId;
-  // Hotel tem cadastro enxuto: cidade, nome, contatos e fornecedor.
+  // Hotel tem cadastro enxuto: cidade, nome, endereço, contatos e fornecedor.
   $: isHotel = isTipoHotel(tipos.find((item) => item.id === form.tipo_produto));
   // Hotel sempre pertence a uma cidade.
   $: if (isHotel && form.todas_as_cidades) form.todas_as_cidades = false;
@@ -181,12 +183,15 @@
   // Num cadastro novo, descarta o que foi digitado em campos que o tipo escolhido não mostra.
   function formVisivel() {
     if (!isCreateMode) return form;
-    if (!isHotel) return { ...form, telefone: '', whatsapp: '', email: '', site: '' };
+    if (!isHotel) {
+      return { ...form, endereco: '', telefone: '', whatsapp: '', email: '', site: '' };
+    }
     return {
       ...initialForm,
       tipo_produto: form.tipo_produto,
       cidade_id: form.cidade_id,
       nome: form.nome,
+      endereco: form.endereco,
       telefone: form.telefone,
       whatsapp: form.whatsapp,
       email: form.email,
@@ -241,6 +246,7 @@
       ativo: data.ativo !== false,
       fornecedor_id: data.fornecedor_id || '',
       fornecedor_label: fornecedorLabel,
+      endereco: data.endereco || '',
       telefone: data.telefone || '',
       whatsapp: data.whatsapp || '',
       email: data.email || '',
@@ -506,6 +512,13 @@
             required={true}
             bind:value={form.nome}
             placeholder="Nome do hotel"
+            class_name="w-full"
+          />
+          <FieldInput
+            id="produto-endereco"
+            label="Endereço"
+            bind:value={form.endereco}
+            placeholder="Rua, número, bairro"
             class_name="w-full"
           />
           <FieldInput

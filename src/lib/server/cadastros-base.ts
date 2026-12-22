@@ -78,6 +78,7 @@ export type ProdutoBaseItem = {
   whatsapp?: string | null;
   email?: string | null;
   site?: string | null;
+  endereco?: string | null;
   created_at: string | null;
   updated_at?: string | null;
   todas_as_cidades: boolean;
@@ -340,6 +341,7 @@ export async function fetchProdutoById(client: DataClient, id: string) {
           'whatsapp',
           'email',
           'site',
+          'endereco',
           'created_at',
           'updated_at',
           'todas_as_cidades',
@@ -468,6 +470,7 @@ export function sanitizeProdutoPayload(body: Record<string, unknown>) {
     whatsapp: String(body?.whatsapp || '').trim() || null,
     email: String(body?.email || '').trim() || null,
     site: String(body?.site || '').trim() || null,
+    endereco: String(body?.endereco || '').trim() || null,
     todas_as_cidades: body?.todas_as_cidades === true,
     valor_neto: Number(body?.valor_neto || 0) || 0,
     margem: body?.margem == null || body?.margem === '' ? null : Number(body.margem),

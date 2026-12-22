@@ -72,6 +72,7 @@ it('novo hotel mostra somente os campos do hotel e salva os contatos', async () 
     'Tipo de produto',
     'Cidade',
     'Nome',
+    'Endereço',
     'Telefone',
     'WhatsApp',
     'E-mail',
@@ -82,6 +83,7 @@ it('novo hotel mostra somente os campos do hotel e salva os contatos', async () 
 
   preencher(target, 'produto-cidade', 'gramado');
   preencher(target, 'produto-nome', 'Hotel Serra');
+  preencher(target, 'produto-endereco', 'Rua das Flores, 100');
   preencher(target, 'produto-telefone', '5432861234');
   preencher(target, 'produto-whatsapp', '+351 912 345 678');
   preencher(target, 'produto-email', 'reservas@serra.com');
@@ -96,6 +98,7 @@ it('novo hotel mostra somente os campos do hotel e salva os contatos', async () 
         tipo_produto: 'hotel',
         cidade_id: 'gramado',
         nome: 'Hotel Serra',
+        endereco: 'Rua das Flores, 100',
         telefone: '(54) 3286-1234',
         whatsapp: '+351 912 345 678',
         email: 'reservas@serra.com',
