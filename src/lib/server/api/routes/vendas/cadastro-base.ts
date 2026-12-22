@@ -151,7 +151,7 @@ export async function handleVendasCadastroBaseGet(event: RequestEvent) {
     const includeCidades = includeFlag('include_cidades');
     const includeProdutos = includeFlag('include_produtos');
     const includeTipos = includeFlag('include_tipos');
-    const includeTiposPacote = includeFlag('include_tipos_pacote');
+    const includeTiposPacote = includeFlag('include_tipos_pacote', false);
     const includeFormas = includeFlag('include_formas');
     const includeEmpresas = includeFlag('include_empresas');
     const includeVendedores = includeFlag('include_vendedores');

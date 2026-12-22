@@ -103,7 +103,6 @@
     cidades?: Option[] | null;
     produtos?: Option[] | null;
     tipos?: Option[] | null;
-    tiposPacote?: Option[] | null;
     formasPagamento?: Option[] | null;
   };
 
@@ -198,7 +197,6 @@
   let cidades: Option[] = [];
   let produtos: Option[] = [];
   let tipos: Option[] = [];
-  let tiposPacote: Option[] = [];
   let formasPagamento: Option[] = [];
   let vendedoresEquipe: Option[] = [];
   let loadController: AbortController | null = null;
@@ -284,7 +282,6 @@
     cidades = data.cidades || [];
     produtos = data.produtos || [];
     tipos = data.tipos || [];
-    tiposPacote = (data.tiposPacote || []).filter((item: Option) => item.ativo !== false);
     formasPagamento = data.formasPagamento || [];
   }
 
@@ -1067,7 +1064,6 @@
         {errors}
         {cidades}
         {tipos}
-        {tiposPacote}
         {addRecibo}
         {removeRecibo}
         {toggleReciboCidadePadrao}

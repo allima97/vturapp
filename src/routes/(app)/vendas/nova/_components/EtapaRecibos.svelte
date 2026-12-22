@@ -13,7 +13,6 @@
   export let errors: Record<string, string>;
   export let cidades: Option[];
   export let tipos: Option[];
-  export let tiposPacote: Option[];
   export let possuiValeViagemBase: boolean;
   export let addRecibo: () => void;
   export let removeRecibo: (index: number) => void;

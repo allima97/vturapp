@@ -31,7 +31,6 @@
   export let estadoCidadeRecibo: ReturnType<typeof criarEstadoCidadeGeografica>;
   export let cidadeSelectOptions: Opcao[];
   export let produtoSelectOptions: Opcao[];
-  export let tipoPacoteOptions: Opcao[];
   export let saveRecibo: () => void | Promise<void>;
   export let cancelEditRecibo: () => void;
 </script>

@@ -71,7 +71,6 @@
   let produtosCache: Record<string, { id: string; nome: string }> = {};
   let produtosBase: Array<{ id: string; nome: string; cidade_id?: string | null }> = [];
   let cidadesBase: Array<{ id: string; label?: string | null; nome?: string | null }> = [];
-  let tiposPacoteBase: Array<{ id: string; nome: string }> = [];
   let reciboBaseLoaded = false;
   let reciboBaseLoading: Promise<void> | null = null;
 
@@ -122,9 +121,6 @@
           label: item.label || item.nome || 'Cidade',
           nome: item.nome || 'Cidade'
         }));
-        tiposPacoteBase = (data.tiposPacote || [])
-          .map((item) => ({ id: String(item.id || item.nome || ''), nome: item.nome || '' }))
-          .filter((item) => item.nome);
         reciboBaseLoaded = true;
       } catch {
         // Nao bloqueia a tela principal.
@@ -157,10 +153,6 @@
       ];
     }
 
-    const tipoPacote = String(recibo?.tipo_pacote || '').trim();
-    if (tipoPacote && !tiposPacoteBase.some((item) => item.nome === tipoPacote)) {
-      tiposPacoteBase = [...tiposPacoteBase, { id: tipoPacote, nome: tipoPacote }];
-    }
   }
 
   function startEditRecibo(recibo: VendaReciboResumo) {
@@ -640,15 +632,6 @@
       )
       .map((cidade) => ({ value: cidade.id, label: cidade.label || cidade.nome || cidade.id }))
   ];
-  $: tipoPacoteOptions = [
-    { value: '', label: 'Selecione um tipo de pacote' },
-    ...tiposPacoteBase
-      .slice()
-      .sort((left, right) =>
-        PT_BR_COLLATOR.compare(String(left.nome || ''), String(right.nome || ''))
-      )
-      .map((tipo) => ({ value: tipo.nome, label: tipo.nome }))
-  ];
 </script>
 
 <svelte:head>
@@ -1053,7 +1036,6 @@
         {estadoCidadeRecibo}
         {cidadeSelectOptions}
         {produtoSelectOptions}
-        {tipoPacoteOptions}
         {saveRecibo}
         {cancelEditRecibo}
       />

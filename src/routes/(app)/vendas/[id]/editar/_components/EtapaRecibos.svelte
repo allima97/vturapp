@@ -11,7 +11,6 @@
   export let errors: Record<string, string>;
   export let cidades: Option[];
   export let tipos: Option[];
-  export let tiposPacote: Option[];
   export let addRecibo: () => void;
   export let removeRecibo: (index: number) => void;
   export let toggleReciboCidadePadrao: (index: number, checked: boolean) => void;

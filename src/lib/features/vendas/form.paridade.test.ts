@@ -204,6 +204,7 @@ function antigo(st: any) {
   }
 
   function getProdutosByTipo(tipoId: string) {
+    if (!tipoId) return [];
     return produtos.filter((item) => {
       const matchesTipo = produtoMatchesTipo(item, tipoId);
       return matchesTipo && isProdutoCompativelCidade(item);
@@ -211,6 +212,7 @@ function antigo(st: any) {
   }
 
   function getProdutosByTipoCidade(tipoId: string, cidadeId: string) {
+    if (!tipoId) return [];
     const filtered = produtos.filter((item) => {
       const matchesTipo = produtoMatchesTipo(item, tipoId);
       if (isValeViagemTipo(tipoId)) return matchesTipo || isValeViagemProduto(item);

@@ -47,7 +47,6 @@
     History,
     ImagePlus,
     KeyRound,
-    Layers3,
     LayoutDashboard,
     LogOut,
     Mail,
@@ -262,12 +261,6 @@
         { key: 'equipe', name: 'Equipe', href: '/parametros/equipe', icon: Network },
         { key: 'escalas', name: 'Escalas', href: '/parametros/escalas', icon: CalendarDays },
         { key: 'cambios', name: 'Câmbios', href: '/parametros/cambios', icon: RefreshCw },
-        {
-          key: 'tipo_pacotes',
-          name: 'Tipo Pacotes',
-          href: '/parametros/tipo-pacotes',
-          icon: Layers3
-        },
         {
           key: 'tipo_produtos',
           name: 'Tipo Produtos',

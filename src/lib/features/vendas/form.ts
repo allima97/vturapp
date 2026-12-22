@@ -228,6 +228,8 @@ export function filtrarProdutosPorTipo<T extends VendaFormOption>(
   tipoId: string,
   cidadeId: string
 ) {
+  // Fluxo: tipo de produto -> produto. Sem tipo escolhido, não há produtos a listar.
+  if (!tipoId) return [];
   return produtos.filter((item) => {
     const matchesTipo = produtoMatchesTipo(tipos, item, tipoId);
     return matchesTipo && isProdutoCompativelCidade(item, cidadeId);
@@ -240,6 +242,8 @@ export function filtrarProdutosPorTipoCidade<T extends VendaFormOption>(
   tipoId: string,
   cidadeId: string
 ): Array<T | VendaFormOption> {
+  // Fluxo: tipo de produto -> produto. Sem tipo escolhido, não há produtos a listar.
+  if (!tipoId) return [];
   const filtered = produtos.filter((item) => {
     const matchesTipo = produtoMatchesTipo(tipos, item, tipoId);
     if (isValeViagemTipo(tipos, tipoId)) return matchesTipo || isValeViagemProduto(item);

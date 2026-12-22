@@ -50,7 +50,6 @@
     cidades?: Option[];
     produtos?: Option[];
     tipos?: Option[];
-    tiposPacote?: Option[];
     formasPagamento?: Option[];
     empresas?: Option[];
   };
@@ -88,7 +87,6 @@
   let cidades: Option[] = [];
   let produtos: Option[] = [];
   let tipos: Option[] = [];
-  let tiposPacote: Option[] = [];
   let formasPagamento: Option[] = [];
   let vendedoresEquipe: Option[] = [];
   let empresas: Option[] = [];
@@ -275,7 +273,6 @@
       cidades = data.cidades || [];
       produtos = data.produtos || [];
       tipos = data.tipos || [];
-      tiposPacote = (data.tiposPacote || []).filter((item: Option) => item.ativo !== false);
       formasPagamento = data.formasPagamento || [];
       empresas = data.empresas || [];
       empresaId = data.user?.company_id || empresas[0]?.id || '';
@@ -806,7 +803,6 @@
         {errors}
         {cidades}
         {tipos}
-        {tiposPacote}
         {possuiValeViagemBase}
         {addRecibo}
         {removeRecibo}
