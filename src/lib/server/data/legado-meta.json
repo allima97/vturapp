@@ -4023,6 +4023,22 @@
         "circuito_id": {
           "kind": "text",
           "nullable": true
+        },
+        "telefone": {
+          "kind": "text",
+          "nullable": true
+        },
+        "whatsapp": {
+          "kind": "text",
+          "nullable": true
+        },
+        "email": {
+          "kind": "text",
+          "nullable": true
+        },
+        "site": {
+          "kind": "text",
+          "nullable": true
         }
       },
       "primaryKey": [

@@ -49,7 +49,6 @@ const base = {
   cidades: [{ id: 'lisboa', nome: 'Lisboa' }],
   produtos: [{ id: 'produto', nome: 'Produto', tipo_produto: 'tipo', todas_as_cidades: true }],
   tipos: [{ id: 'tipo', nome: 'Tipo' }],
-  tiposPacote: [{ id: 'tp', nome: 'Pacote' }],
   formasPagamento: [{ id: 'pix', nome: 'PIX' }]
 };
 
@@ -112,7 +111,6 @@ it('venda nova: as três etapas enviam o que foi preenchido', async () => {
     escolher(target, 'venda-nova-recibo-tipo-0', 'tipo');
     escolher(target, 'venda-nova-recibo-produto-0', 'produto');
     digitar(target, 'venda-nova-recibo-numero-0', 'REC-123');
-    escolher(target, 'venda-nova-recibo-pacote-0', 'Pacote');
     digitar(target, 'venda-nova-recibo-inicio-0', '2026-11-20');
     digitar(target, 'venda-nova-recibo-fim-0', '2026-11-25');
     digitar(target, 'venda-nova-recibo-total-0', '1500');
@@ -158,7 +156,6 @@ it('venda nova: as três etapas enviam o que foi preenchido', async () => {
       tipo_produto_id: 'tipo',
       produto_resolvido_id: 'produto',
       destino_cidade_id: 'lisboa',
-      tipo_pacote: 'Pacote',
       data_fim: '2026-11-25',
       valor_total: '15.00' // o campo de dinheiro lê os dígitos como centavos
     });

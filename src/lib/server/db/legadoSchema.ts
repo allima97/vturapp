@@ -1105,7 +1105,11 @@ export const legadoProdutos = sqliteTable('legado_produtos', {
   moeda: text('moeda'),
   cambio: real('cambio'),
   valorEmReais: real('valor_em_reais'),
-  circuitoId: text('circuito_id')
+  circuitoId: text('circuito_id'),
+  telefone: text('telefone'),
+  whatsapp: text('whatsapp'),
+  email: text('email'),
+  site: text('site')
 });
 
 export const legadoProdutosTarifas = sqliteTable('legado_produtos_tarifas', {

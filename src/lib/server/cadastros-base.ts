@@ -74,6 +74,10 @@ export type ProdutoBaseItem = {
   ativo: boolean | null;
   fornecedor_id?: string | null;
   circuito_id?: string | null;
+  telefone?: string | null;
+  whatsapp?: string | null;
+  email?: string | null;
+  site?: string | null;
   created_at: string | null;
   updated_at?: string | null;
   todas_as_cidades: boolean;
@@ -332,6 +336,10 @@ export async function fetchProdutoById(client: DataClient, id: string) {
           'ativo',
           'fornecedor_id',
           'circuito_id',
+          'telefone',
+          'whatsapp',
+          'email',
+          'site',
           'created_at',
           'updated_at',
           'todas_as_cidades',
@@ -456,6 +464,10 @@ export function sanitizeProdutoPayload(body: Record<string, unknown>) {
     ativo: body?.ativo !== false,
     fornecedor_id: isUuid(String(body?.fornecedor_id || '')) ? String(body.fornecedor_id) : null,
     circuito_id: isUuid(String(body?.circuito_id || '')) ? String(body.circuito_id) : null,
+    telefone: String(body?.telefone || '').trim() || null,
+    whatsapp: String(body?.whatsapp || '').trim() || null,
+    email: String(body?.email || '').trim() || null,
+    site: String(body?.site || '').trim() || null,
     todas_as_cidades: body?.todas_as_cidades === true,
     valor_neto: Number(body?.valor_neto || 0) || 0,
     margem: body?.margem == null || body?.margem === '' ? null : Number(body.margem),
